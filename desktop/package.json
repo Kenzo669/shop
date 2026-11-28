@@ -20,7 +20,7 @@
   },
   "build": {
     "appId": "app.equipia.desktop",
-    "productName": "Équipia",
+    "productName": "Equipia",
     "copyright": "Équipia",
     "directories": {
       "output": "dist",
@@ -63,7 +63,10 @@
       "category": "public.app-category.business",
       "artifactName": "Equipia-mac-${arch}.${ext}",
       "identity": "-",
-      "hardenedRuntime": false
+      "hardenedRuntime": false,
+      "extendInfo": {
+        "CFBundleDisplayName": "Équipia"
+      }
     },
     "dmg": {
       "title": "Équipia"
