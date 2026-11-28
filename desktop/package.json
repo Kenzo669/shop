@@ -1,7 +1,7 @@
 {
   "name": "equipia-desktop",
   "productName": "Équipia",
-  "version": "0.1.0",
+  "version": "0.1.2",
   "description": "Équipia : votre équipe d'agents IA, dans un bureau virtuel.",
   "author": "Équipia",
   "main": "main.js",
@@ -21,7 +21,6 @@
   "build": {
     "appId": "app.equipia.desktop",
     "productName": "Équipia",
-    "executableName": "equipia",
     "copyright": "Équipia",
     "directories": {
       "output": "dist",
@@ -63,7 +62,8 @@
       ],
       "category": "public.app-category.business",
       "artifactName": "Equipia-mac-${arch}.${ext}",
-      "identity": "-"
+      "identity": "-",
+      "hardenedRuntime": false
     },
     "dmg": {
       "title": "Équipia"
@@ -86,7 +86,8 @@
         "AppImage"
       ],
       "category": "Office",
-      "artifactName": "Equipia-linux.${ext}"
+      "artifactName": "Equipia-linux.${ext}",
+      "executableName": "equipia"
     }
   }
 }
