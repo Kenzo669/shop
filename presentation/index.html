@@ -228,7 +228,49 @@ body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-a
 .plan .price small { font-size: .85rem; font-weight: 500; color: var(--muted); }
 .plan ul { margin: 0; padding-left: 1.1em; color: var(--muted); font-size: .93rem; display: grid; gap: 4px; }
 .plan .tag { position: absolute; top: -11px; left: 20px; font-size: .75rem; font-weight: 600; padding: 3px 9px; border-radius: 999px; background: var(--ink); color: var(--bg); }
+.period { display: inline-flex; gap: 4px; padding: 4px; border-radius: 999px; background: var(--surface); border: 1px solid var(--line); margin: 18px 0 20px; }
+.period button { border: 0; background: transparent; color: var(--ink); font: 600 .9rem var(--body, system-ui); padding: 8px 16px; border-radius: 999px; cursor: pointer; }
+.period button[aria-pressed="true"] { background: var(--ink); color: var(--bg); }
+.period em { font-style: normal; color: var(--accent); margin-left: 4px; }
+.period button[aria-pressed="true"] em { color: inherit; opacity: .8; }
+.plan .yearly { color: var(--muted); font-size: .85rem; min-height: 1.3em; }
 .plans-note { color: var(--muted); font-size: .88rem; margin-top: 12px; }
+/* bureau 3D interactif */
+.stage.is-3d > img { display: none; }
+.office-canvas { display: block; width: 100%; cursor: grab; }
+.office-canvas:active { cursor: grabbing; }
+.office-labels { position: absolute; inset: 0; pointer-events: none; overflow: hidden; }
+.office-tag { position: absolute; left: 0; top: 0; pointer-events: auto; display: flex; align-items: center; gap: 6px; padding: 3px 9px 3px 3px; border-radius: 999px; border: 0; background: rgba(255,255,255,.92); color: #1b1530; font: 600 .72rem/1.1 var(--body, system-ui); box-shadow: 0 4px 14px rgba(27,21,48,.15); cursor: pointer; white-space: nowrap; transition: opacity .2s; }
+.office-tag i { width: 20px; height: 20px; border-radius: 50%; color: #fff; display: grid; place-items: center; font-style: normal; font-size: .68rem; }
+.office-tag small { display: block; font-weight: 500; color: #625c76; font-size: .64rem; }
+.office-tag span { text-align: left; }
+.office-hint { position: absolute; left: 50%; bottom: 14px; transform: translateX(-50%); padding: 7px 14px; border-radius: 999px; background: rgba(27,21,48,.78); color: #fff; font-size: .82rem; pointer-events: none; transition: opacity .4s; white-space: nowrap; }
+.stage:not(.is-3d) .office-hint, .stage.is-touched .office-hint { opacity: 0; }
+.office-info { position: absolute; left: 14px; bottom: 14px; max-width: min(320px, calc(100% - 28px)); padding: 10px 14px; border-radius: 14px; background: var(--surface); color: var(--ink); box-shadow: var(--shadow); font-size: .88rem; }
+.office-info b { display: block; }
+@media (max-width: 560px) { .office-tag small { display: none; } .office-tag { font-size: .66rem; } }
+
+/* incitation à s'abonner */
+.from { color: var(--muted); font-size: .92rem; }
+.from b { color: var(--ink); }
+.plan .cta { margin-top: 6px; text-align: center; }
+.plan.star .cta { background: var(--ink); color: var(--bg); }
+.vs { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 14px; margin-top: 22px; }
+.vs > div { padding: 22px; border-radius: 18px; border: 1px solid var(--line); background: var(--surface); display: grid; gap: 8px; align-content: start; }
+.vs .us { background: var(--ink); color: var(--bg); border-color: var(--ink); }
+.vs .us span { color: color-mix(in oklab, var(--bg) 75%, var(--ink)); }
+.vs b { font-size: 1.6rem; letter-spacing: -.02em; font-variant-numeric: tabular-nums; }
+.vs span { color: var(--muted); }
+.vs ul { margin: 0; padding-left: 1.1em; display: grid; gap: 4px; }
+.faq { display: grid; gap: 10px; margin-top: 22px; max-width: 820px; }
+.faq details { border: 1px solid var(--line); border-radius: 14px; background: var(--surface); padding: 14px 18px; }
+.faq summary { cursor: pointer; font-weight: 600; }
+.faq p { margin: 10px 0 0; color: var(--muted); }
+.stickybar { position: fixed; left: 0; right: 0; bottom: 0; z-index: 40; display: flex; align-items: center; justify-content: center; gap: 14px; flex-wrap: wrap; padding: 10px max(16px, env(safe-area-inset-right, 0px)) calc(10px + env(safe-area-inset-bottom, 0px)) max(16px, env(safe-area-inset-left, 0px)); background: color-mix(in oklab, var(--bg) 88%, transparent); backdrop-filter: blur(10px); border-top: 1px solid var(--line); transform: translateY(110%); transition: transform .35s ease; }
+.stickybar.show { transform: none; }
+.stickybar span { font-size: .92rem; color: var(--muted); }
+.stickybar span b { color: var(--ink); }
+@media (prefers-reduced-motion: reduce) { .stickybar { transition: none; } }
 footer { padding-block: 32px 48px; color: var(--muted); font-size: .88rem; display: flex; flex-wrap: wrap; gap: 12px 24px; justify-content: space-between; }
 
 /* agrandissement des captures */
@@ -265,22 +307,26 @@ dialog button { position: absolute; top: 10px; right: 10px; border: 0; border-ra
         <h1>Sept collègues IA qui font <span class="mark">vraiment</span> le travail.</h1>
         <p class="lead">Mails, compta, factures, TVA, prospection, marketing, plannings : confiez une tâche à un agent, regardez-le s'y mettre dans votre bureau en 3D, et validez le résultat. Rien ne part sans votre accord.</p>
         <div class="actions">
-          <a class="btn btn-primary" href="#telecharger">Télécharger Équipia</a>
+          <a class="btn btn-primary" href="#formules">Choisir ma formule</a>
+          <a class="btn btn-ghost" href="#telecharger">Télécharger</a>
           <a class="btn btn-ghost" href="#equipe">Rencontrer l'équipe</a>
           <a class="btn btn-ghost" href="#metiers">Voir pour mon métier</a>
         </div>
+        <p class="from">À partir de <b>39 € HT par mois</b>, l'IA comprise. Moins cher qu'une demi-journée de travail.</p>
         <div class="facts"><span>Restaurant, e-commerce, dropshipping, services</span><span>Vos comptes Google, Zapier, Notion, Stripe…</span><span>Budget IA plafonné</span></div>
       </div>
       <div>
         <div class="stage" id="stage">
           <img src="img/office-day.jpg" alt="Le bureau 3D en journée : sept agents à leur poste autour d'une table de réunion ; Nora délègue des tâches à Sami et Chloé, reliés par des rayons animés." width="1800" height="1067">
           <img class="night" src="img/office-night.jpg" alt="Le même bureau la nuit, lampes allumées." width="1800" height="1067" loading="lazy">
+          <span class="office-hint">Faites glisser pour tourner autour du bureau</span>
+          <div class="office-info" id="office-info" hidden></div>
           <div class="toggle" role="group" aria-label="Heure du bureau">
             <button type="button" id="day" aria-pressed="true">Jour</button>
             <button type="button" id="night" aria-pressed="false">Nuit</button>
           </div>
         </div>
-        <p class="caption">Le bureau suit votre heure : soleil le jour, lampes allumées le soir. Ici, Nora a découpé une demande et l'a confiée à Sami et Chloé.</p>
+        <p class="caption">Tournez autour du bureau et cliquez sur un agent. Ici, Nora a découpé une demande et l'a confiée à Sami et Chloé.</p>
       </div>
     </div>
   </section>
@@ -503,36 +549,84 @@ dialog button { position: absolute; top: 10px; right: 10px; border: 0; border-ra
     </div>
   </section>
 
+  <section id="comparer">
+    <div class="wrap">
+      <span class="eyebrow">Le calcul</span>
+      <h2>Une équipe de 7, pour moins cher qu'un stagiaire.</h2>
+      <div class="vs">
+        <div>
+          <span>Embaucher une personne</span>
+          <b>2 000 € et plus</b>
+          <span>par mois, charges comprises, pour un temps plein au SMIC</span>
+          <ul><li>Un seul métier</li><li>35 heures par semaine</li><li>Congés, recrutement, formation</li></ul>
+        </div>
+        <div class="us">
+          <span>Équipia Pro</span>
+          <b>79 € HT</b>
+          <span>par mois, IA comprise</span>
+          <ul><li>7 agents : mails, compta, marketing, prospection, documents, planning</li><li>Le soir et le week-end aussi</li><li>Vous validez tout avant envoi</li></ul>
+        </div>
+      </div>
+    </div>
+  </section>
+
   <section id="formules">
     <div class="wrap">
       <span class="eyebrow">Formules</span>
       <h2>Un abonnement, toute l'équipe. L'IA est comprise.</h2>
       <p class="lead">Pas de compte à créer ailleurs, pas de facture surprise : chaque formule inclut l'utilisation de l'IA jusqu'à sa limite du mois.</p>
+      <div class="period" role="group" aria-label="Paiement">
+        <button type="button" id="per-month" aria-pressed="true">Mensuel</button>
+        <button type="button" id="per-year" aria-pressed="false">Annuel <em>2 mois offerts</em></button>
+      </div>
       <div class="plans">
         <div class="plan">
           <h3>Essentiel</h3>
-          <div class="price">39 € <small>HT / mois</small></div>
+          <div class="price" data-month="39" data-year="32,50"><span class="amount">39</span> € <small>HT / mois</small></div>
+          <div class="yearly" data-year-text="soit 390 € HT par an, payés en une fois"></div>
           <ul><li>Les 7 agents</li><li>Environ 60 tâches par mois</li><li>Automatisations quotidiennes et hebdomadaires</li></ul>
+          <a class="btn btn-ghost cta" data-plan="essentiel" href="#telecharger">Choisir Essentiel</a>
         </div>
         <div class="plan star">
           <span class="tag">Le plus choisi</span>
           <h3>Pro</h3>
-          <div class="price">79 € <small>HT / mois</small></div>
+          <div class="price" data-month="79" data-year="65,83"><span class="amount">79</span> € <small>HT / mois</small></div>
+          <div class="yearly" data-year-text="soit 790 € HT par an, payés en une fois"></div>
           <ul><li>Environ 170 tâches par mois</li><li>Assistant conseil de votre métier</li><li>Outils connectés (Gmail, agenda…)</li></ul>
+          <a class="btn btn-primary cta" data-plan="pro" href="#telecharger">Choisir Pro</a>
         </div>
         <div class="plan">
           <h3>Business</h3>
-          <div class="price">149 € <small>HT / mois</small></div>
+          <div class="price" data-month="149" data-year="124,17"><span class="amount">149</span> € <small>HT / mois</small></div>
+          <div class="yearly" data-year-text="soit 1 490 € HT par an, payés en une fois"></div>
           <ul><li>Environ 400 tâches par mois</li><li>Plusieurs utilisateurs</li><li>Pour les équipes de 5 à 20 personnes</li></ul>
+          <a class="btn btn-ghost cta" data-plan="business" href="#telecharger">Choisir Business</a>
         </div>
         <div class="plan">
           <span class="tag">24h/24 · 7j/7</span>
           <h3>Non-stop</h3>
-          <div class="price">249 € <small>HT / mois</small></div>
+          <div class="price" data-month="249" data-year="207,50"><span class="amount">249</span> € <small>HT / mois</small></div>
+          <div class="yearly" data-year-text="soit 2 490 € HT par an, payés en une fois"></div>
           <ul><li>Veille toutes les heures, jour et nuit, week-end compris</li><li>Environ 1 000 tâches par mois</li><li>Un agent réagit dès qu'un mail ou une commande arrive</li></ul>
+          <a class="btn btn-ghost cta" data-plan="nonstop" href="#telecharger">Choisir Non-stop</a>
         </div>
       </div>
-      <p class="plans-note">Tarifs de lancement, hors TVA. Les nombres de tâches sont des moyennes : une tâche simple compte moins qu'une tâche longue. La veille 24/7 fonctionne tant que l'ordinateur reste allumé avec Équipia ouvert.</p>
+      <p class="plans-note">Tarifs de lancement, hors TVA. En annuel, vous payez 10 mois pour 12. Les nombres de tâches sont des moyennes : une tâche simple compte moins qu'une tâche longue. La veille 24/7 fonctionne tant que l'ordinateur reste allumé avec Équipia ouvert.</p>
+    </div>
+  </section>
+
+  <section id="faq" style="padding-top:0">
+    <div class="wrap">
+      <span class="eyebrow">Questions fréquentes</span>
+      <h2>Avant de vous lancer</h2>
+      <div class="faq">
+        <details open><summary>Faut-il créer un compte chez une entreprise d'IA ?</summary><p>Non. L'IA est comprise dans votre abonnement : vous collez la clé de licence reçue par mail, et vos agents se mettent au travail.</p></details>
+        <details><summary>Et si l'IA se trompe ?</summary><p>Rien ne part sans votre accord. Les agents préparent les mails, les relances, les publications ; vous relisez et vous validez d'un clic.</p></details>
+        <details><summary>Que se passe-t-il si j'atteins la limite de ma formule ?</summary><p>Vos agents se mettent en pause jusqu'au 1er du mois suivant. Aucun supplément n'est facturé : vous pouvez simplement passer à la formule au-dessus.</p></details>
+        <details><summary>Où sont mes données ?</summary><p>Sur votre ordinateur. Les accès à vos outils (Gmail, agenda…) sont chiffrés et ne sont jamais montrés à l'IA.</p></details>
+        <details><summary>Faut-il être à l'aise avec l'informatique ?</summary><p>Non. On installe Équipia comme n'importe quel logiciel, puis on écrit à ses agents en français, comme à un collègue.</p></details>
+        <details><summary>Ça marche pour mon métier ?</summary><p>Équipia s'adapte aux restaurants, à l'e-commerce, au dropshipping et aux métiers de services, avec des outils propres à chacun : coût de revient des plats, marge par produit, taux journalier…</p></details>
+      </div>
     </div>
   </section>
 
@@ -555,7 +649,7 @@ dialog button { position: absolute; top: 10px; right: 10px; border: 0; border-ra
         <div class="dl-steps">
           <div><b>1. Installez</b><span>Windows : ouvrez le fichier, Équipia s'installe et se lance. Mac : ouvrez le .dmg et glissez Équipia dans Applications.</span></div>
           <div><b>2. Premier lancement</b><span>Windows peut afficher « Windows a protégé votre ordinateur » : cliquez sur « Informations complémentaires », puis « Exécuter quand même ». Sur Mac : Réglages système → Confidentialité et sécurité → « Ouvrir quand même ».</span></div>
-          <div><b>3. Créez votre bureau</b><span>Votre nom, votre entreprise, votre métier. Puis collez votre clé API Claude (console.anthropic.com) : vous ne payez que ce que vos agents consomment.</span></div>
+          <div><b>3. Créez votre bureau</b><span>Votre nom, votre entreprise, votre métier. Puis collez la clé de licence reçue par mail après votre abonnement : c'est prêt.</span></div>
         </div>
       </div>
     </div>
@@ -566,6 +660,11 @@ dialog button { position: absolute; top: 10px; right: 10px; border: 0; border-ra
   <span>Équipia · bureau virtuel d'agents IA pour les petites entreprises</span>
   <span>Agents propulsés par Claude</span>
 </footer>
+
+<div class="stickybar" id="stickybar" aria-hidden="true">
+  <span>Votre équipe IA dès <b>39 € HT par mois</b>, l'IA comprise</span>
+  <a class="btn btn-primary" href="#formules" tabindex="-1">Choisir ma formule</a>
+</div>
 
 <dialog id="zoom" aria-label="Capture agrandie">
   <img id="zoom-img" alt="">
@@ -632,6 +731,58 @@ dialog button { position: absolute; top: 10px; right: 10px; border: 0; border-ra
   }
 })();
 </script>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}</script>
+<script type="module">
+// Bureau 3D interactif : remplace la photo dès que la 3D est prête (la photo reste si elle ne l'est pas).
+// Liens de paiement par formule (pages Lemon Squeezy) : à renseigner quand la boutique est prête.
+const CHECKOUT = {
+  month: { essentiel: "", pro: "", business: "", nonstop: "" },
+  year: { essentiel: "", pro: "", business: "", nonstop: "" },
+};
+let period = "month";
+function applyPeriod(p) {
+  period = p;
+  document.getElementById("per-month").setAttribute("aria-pressed", String(p === "month"));
+  document.getElementById("per-year").setAttribute("aria-pressed", String(p === "year"));
+  document.querySelectorAll(".plan .price").forEach((el) => { el.querySelector(".amount").textContent = el.dataset[p]; });
+  document.querySelectorAll(".plan .yearly").forEach((el) => { el.textContent = p === "year" ? el.dataset.yearText : ""; });
+  document.querySelectorAll(".cta[data-plan]").forEach((a) => {
+    const u = CHECKOUT[p][a.dataset.plan];
+    a.href = u || "#telecharger";
+    if (u) { a.target = "_blank"; a.rel = "noopener"; } else { a.removeAttribute("target"); }
+  });
+}
+document.getElementById("per-month").addEventListener("click", () => applyPeriod("month"));
+document.getElementById("per-year").addEventListener("click", () => applyPeriod("year"));
+applyPeriod("month");
+
+// Barre « Choisir ma formule » : visible après le haut de page, masquée sur les formules et le téléchargement.
+const bar = document.getElementById("stickybar");
+const hero = document.querySelector(".hero"), zones = [document.getElementById("formules"), document.getElementById("telecharger")];
+const seen = new Map();
+const io = new IntersectionObserver((entries) => {
+  entries.forEach((e) => seen.set(e.target, e.isIntersecting));
+  const show = !seen.get(hero) && !zones.some((z) => seen.get(z));
+  bar.classList.toggle("show", show);
+  bar.setAttribute("aria-hidden", String(!show));
+  bar.querySelector("a").tabIndex = show ? 0 : -1;
+});
+[hero, ...zones].forEach((el) => el && io.observe(el));
+
+try {
+  const { mountOffice } = await import("./office3d.js");
+  const stage = document.getElementById("stage");
+  const info = document.getElementById("office-info");
+  const office = mountOffice(stage, {
+    onSelect: (a) => { info.hidden = false; info.innerHTML = `<b>${a.name} · ${a.role}</b>${a.name} ${a.job}.`; },
+  });
+  if (office) {
+    document.getElementById("day").addEventListener("click", () => office.setNight(false));
+    document.getElementById("night").addEventListener("click", () => office.setNight(true));
+  }
+} catch (e) { console.warn("Bureau 3D indisponible :", e); /* la photo du bureau reste affichée */ }
+</script>
+
 
 </body>
 </html>
