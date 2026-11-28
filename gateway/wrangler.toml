@@ -1,0 +1,22 @@
+# Passerelle Équipia (Cloudflare Workers, offre gratuite).
+name = "equipia-gateway"
+main = "src/index.js"
+compatibility_date = "2025-09-01"
+
+[vars]
+# Limite de consommation Claude par licence et par mois, en dollars, si la formule n'en précise pas.
+DEFAULT_LIMIT_USD = "10"
+
+[[durable_objects.bindings]]
+name = "LICENSES"
+class_name = "LicenseState"
+
+[[migrations]]
+tag = "v1"
+new_sqlite_classes = ["LicenseState"]
+
+# Secrets à définir dans Cloudflare (Workers → equipia-gateway → Settings → Variables and Secrets) :
+#   ANTHROPIC_API_KEY      votre clé API Claude (jamais dans le logiciel du client)
+#   MANUAL_LICENSES        licences offertes ou de test, ex. {"EQP-TEST-1234": {"plan": "test", "limit_usd": 5}}
+#   LEMONSQUEEZY_STORE_ID  identifiant de votre boutique Lemon Squeezy (licences vendues)
+#   PLANS                  formules par variante Lemon Squeezy, ex. {"123456": {"name": "Pro", "limit_usd": 15}}

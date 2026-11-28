@@ -222,7 +222,7 @@ export async function chat(userId: number, conversationId: string | null, messag
   const blocked = budgetBlockReason();
   if (blocked) return emit({ type: "error", message: blocked });
   if (!aiConfigured()) {
-    return emit({ type: "error", message: "Clé API Claude absente : cliquez sur « Clé API manquante » en haut de l'écran pour l'ajouter." });
+    return emit({ type: "error", message: "Équipia n'est pas encore activé : cliquez sur « Activer Équipia » en haut de l'écran." });
   }
   const conv = conversationId ?? crypto.randomBytes(8).toString("hex");
   // Historique en texte simple (les étapes d'outils ne sont pas rejouées : moins de tokens).

@@ -21,6 +21,7 @@ function GET_handler() {
     working: working.map((w) => w.agent_id),
     aiConfigured: aiConfigured(),
     desktop: desktopMode(),
+    shopUrl: process.env.EQUIPIA_SHOP_URL ?? "",
     smtpConfigured: smtpConfigured(),
     mcpCount: listMcp().length,
     sector: getSector(),

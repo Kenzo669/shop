@@ -88,7 +88,7 @@ async function runTask(taskId: number, depth: number): Promise<string> {
   db.prepare("UPDATE tasks SET status = 'running' WHERE id = ?").run(taskId);
 
   if (!aiConfigured()) {
-    const msg = "Clé API Claude absente : cliquez sur « Clé API manquante » en haut de l'écran pour l'ajouter.";
+    const msg = "Équipia n'est pas encore activé : cliquez sur « Activer Équipia » en haut de l'écran.";
     finish(taskId, "error", msg);
     return msg;
   }

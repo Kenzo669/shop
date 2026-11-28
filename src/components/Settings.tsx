@@ -350,8 +350,16 @@ export function RecurringModal({ onClose }: { onClose: () => void }) {
   );
 }
 
-/** Saisie de la clé API Claude (application de bureau uniquement). */
-export function ApiKeyModal({ configured, onClose }: { configured: boolean; onClose: (saved: boolean) => void }) {
+/** Activation d'Équipia : clé de licence (ou clé API Claude personnelle). Application de bureau uniquement. */
+export function ApiKeyModal({
+  configured,
+  shopUrl,
+  onClose,
+}: {
+  configured: boolean;
+  shopUrl: string;
+  onClose: (saved: boolean) => void;
+}) {
   const [key, setKey] = useState("");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
@@ -369,31 +377,31 @@ export function ApiKeyModal({ configured, onClose }: { configured: boolean; onCl
   };
   return (
     <Modal
-      title={configured ? "Changer la clé API Claude" : "Dernière étape : votre clé API Claude"}
-      subtitle="C'est elle qui fait travailler vos agents. Vous ne payez que ce que vous consommez, directement à Anthropic."
+      title={configured ? "Changer de clé de licence" : "Activez Équipia"}
+      subtitle="Collez la clé de licence reçue par mail après votre abonnement. Vos agents se mettent au travail aussitôt."
       onClose={() => onClose(false)}
     >
-      <ol className="mb-3 list-decimal space-y-1 pl-5 text-sm text-slate-600">
-        <li>
-          Ouvrez{" "}
-          <a className="text-violet-700 underline" href="https://console.anthropic.com/settings/keys" target="_blank" rel="noreferrer">
-            console.anthropic.com
-          </a>{" "}
-          et créez un compte (ajoutez quelques euros de crédit).
-        </li>
-        <li>Cliquez sur « Create Key », puis copiez la clé (elle commence par sk-ant-).</li>
-        <li>Collez-la ci-dessous. Elle reste chiffrée sur cet ordinateur.</li>
-      </ol>
       <input
-        type="password"
+        type="text"
         autoFocus
+        spellCheck={false}
+        autoComplete="off"
         className="w-full rounded-md border px-3 py-2 font-mono text-sm"
-        placeholder="sk-ant-..."
+        placeholder="Votre clé de licence Équipia"
         value={key}
         onChange={(e) => setKey(e.target.value)}
         onKeyDown={(e) => e.key === "Enter" && key && !busy && save()}
       />
       {error && <p className="mt-2 text-sm text-red-600">{error}</p>}
+      {shopUrl && (
+        <p className="mt-3 text-sm text-slate-600">
+          Pas encore d&apos;abonnement ?{" "}
+          <a className="text-violet-700 underline" href={shopUrl} target="_blank" rel="noreferrer">
+            Choisir une formule
+          </a>
+        </p>
+      )}
+      <p className="mt-1 text-xs text-slate-400">Utilisateur avancé : une clé API Claude personnelle (sk-ant-…) fonctionne aussi.</p>
       <div className="mt-3 flex justify-end gap-2">
         <button className="rounded-md px-3 py-1.5 text-sm text-slate-600 hover:bg-slate-100" onClick={() => onClose(false)}>
           Plus tard
@@ -403,7 +411,7 @@ export function ApiKeyModal({ configured, onClose }: { configured: boolean; onCl
           disabled={!key.trim() || busy}
           onClick={save}
         >
-          {busy ? "Vérification…" : "Enregistrer"}
+          {busy ? "Vérification…" : "Activer"}
         </button>
       </div>
     </Modal>

@@ -74,6 +74,7 @@ type State = {
   working: string[];
   aiConfigured: boolean;
   desktop: boolean;
+  shopUrl: string;
   smtpConfigured: boolean;
   connections: { provider: string; account_email: string }[];
   mcpCount: number;
@@ -187,14 +188,14 @@ export default function Dashboard({
             }`}
             title={
               state?.aiConfigured
-                ? "Clé API Claude configurée"
+                ? "IA active"
                 : state?.desktop
-                  ? "Cliquez pour ajouter votre clé API Claude"
+                  ? "Cliquez pour activer Équipia avec votre clé de licence"
                   : "Ajoutez ANTHROPIC_API_KEY dans .env.local"
             }
           >
             <span className={`h-1.5 w-1.5 rounded-full ${state?.aiConfigured ? "bg-emerald-500" : "bg-amber-500"}`} />
-            {state?.aiConfigured ? "IA connectée" : "Clé API manquante"}
+            {state?.aiConfigured ? (state.desktop ? "Équipia activé" : "IA connectée") : state?.desktop ? "Activer Équipia" : "Clé API manquante"}
           </button>
           <HeaderButton onClick={() => setShowUsage(true)} icon="💰">
             {state ? usd(state.monthSpend) : "…"}
@@ -327,6 +328,7 @@ export default function Dashboard({
       {(showApiKey || (state?.desktop && isOwner && !state.aiConfigured && !apiKeyPrompted)) && (
         <ApiKeyModal
           configured={Boolean(state?.aiConfigured)}
+          shopUrl={state?.shopUrl ?? ""}
           onClose={() => {
             setShowApiKey(false);
             setApiKeyPrompted(true);

@@ -3,6 +3,8 @@ const { app, BrowserWindow, shell, utilityProcess, dialog } = require("electron"
 const net = require("net");
 const path = require("path");
 const fs = require("fs");
+// Adresses du service Équipia (passerelle IA et page d'abonnement), renseignées dans desktop/package.json.
+const { equipia: SERVICE = {} } = require("./package.json");
 
 // Dossier des données : nom sans accent, identique sur toutes les plateformes.
 app.setName("Équipia");
@@ -92,6 +94,8 @@ async function start() {
       DATA_DIR: dataDir,
       APP_URL: origin,
       EQUIPIA_DESKTOP: "1",
+      EQUIPIA_GATEWAY_URL: process.env.EQUIPIA_GATEWAY_URL || SERVICE.gatewayUrl || "",
+      EQUIPIA_SHOP_URL: process.env.EQUIPIA_SHOP_URL || SERVICE.shopUrl || "",
       NEXT_TELEMETRY_DISABLED: "1",
     },
   });

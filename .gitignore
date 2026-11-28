@@ -48,3 +48,6 @@ next-env.d.ts
 /desktop/node_modules
 /desktop/dist
 /desktop/server
+/gateway/node_modules
+/gateway/.wrangler
+/gateway/.dev.vars
