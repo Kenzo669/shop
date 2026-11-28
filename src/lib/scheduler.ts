@@ -1,13 +1,13 @@
 import { db, runAsOrg } from "./db";
 import { allOrgIds } from "./auth";
-import { createTask, startTask } from "./runner";
+import { WATCH_PREFIX, createTask, startTask } from "./runner";
 import { budgetBlockReason } from "./billing";
 
 export type Recurring = {
   id: number;
   agent_id: string;
   instruction: string;
-  frequency: "daily" | "weekly" | "monthly";
+  frequency: "hourly" | "daily" | "weekly" | "monthly";
   weekday: number | null; // 1 = lundi … 7 = dimanche
   monthday: number | null;
   hour: number;
@@ -35,8 +35,14 @@ export function localNow(now = new Date()) {
   return { date: `${parts.year}-${parts.month}-${parts.day}`, hour: Number(parts.hour), weekday, monthday: Number(parts.day) };
 }
 
+/** Repère du dernier passage : le jour, ou le jour et l'heure pour la veille horaire. */
+const slot = (r: Pick<Recurring, "frequency">, now: ReturnType<typeof localNow>) =>
+  r.frequency === "hourly" ? `${now.date} ${String(now.hour).padStart(2, "0")}` : now.date;
+
 export function isDue(r: Recurring, now = localNow()) {
-  if (!r.enabled || r.last_run === now.date || now.hour < r.hour) return false;
+  if (!r.enabled || r.last_run === slot(r, now)) return false;
+  if (r.frequency === "hourly") return true;
+  if (now.hour < r.hour) return false;
   if (r.frequency === "weekly") return r.weekday === now.weekday;
   if (r.frequency === "monthly") return r.monthday === now.monthday;
   return true;
@@ -47,8 +53,9 @@ export function runDueTasks(now = localNow()) {
   if (!due.length || budgetBlockReason()) return [];
   const started: number[] = [];
   for (const r of due) {
-    db.prepare("UPDATE recurring SET last_run = ? WHERE id = ?").run(now.date, r.id);
-    const id = createTask(r.agent_id, `[Automatique] ${r.instruction}`);
+    db.prepare("UPDATE recurring SET last_run = ? WHERE id = ?").run(slot(r, now), r.id);
+    const prefix = r.frequency === "hourly" ? WATCH_PREFIX : "[Automatique]";
+    const id = createTask(r.agent_id, `${prefix} ${r.instruction}`);
     void startTask(id);
     started.push(id);
   }

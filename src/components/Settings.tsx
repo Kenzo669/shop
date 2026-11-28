@@ -210,7 +210,7 @@ type Recurring = {
   id: number;
   agent_id: string;
   instruction: string;
-  frequency: "daily" | "weekly" | "monthly";
+  frequency: "hourly" | "daily" | "weekly" | "monthly";
   weekday: number | null;
   monthday: number | null;
   hour: number;
@@ -221,6 +221,12 @@ type Recurring = {
 const WEEKDAYS = ["lundi", "mardi", "mercredi", "jeudi", "vendredi", "samedi", "dimanche"];
 
 const SUGGESTIONS: { agent_id: string; instruction: string; frequency: Recurring["frequency"]; weekday?: number; monthday?: number; hour: number }[] = [
+  {
+    agent_id: "mail",
+    instruction: "Vérifie les nouveaux mails ; s'il y a une demande urgente d'un client, prépare la réponse ou confie-la au bon collègue",
+    frequency: "hourly",
+    hour: 0,
+  },
   { agent_id: "mail", instruction: "Lis les mails non lus d'hier et prépare les réponses en brouillon", frequency: "daily", hour: 8 },
   { agent_id: "compta", instruction: "Prépare les relances des factures en retard", frequency: "weekly", weekday: 1, hour: 9 },
   { agent_id: "rh", instruction: "Fais le planning de la semaine prochaine et corrige les alertes", frequency: "weekly", weekday: 4, hour: 10 },
@@ -229,7 +235,9 @@ const SUGGESTIONS: { agent_id: string; instruction: string; frequency: Recurring
 ];
 
 const describe = (r: Pick<Recurring, "frequency" | "weekday" | "monthday" | "hour">) =>
-  (r.frequency === "daily"
+  r.frequency === "hourly"
+    ? "Toutes les heures, jour et nuit"
+    : (r.frequency === "daily"
     ? "Chaque jour"
     : r.frequency === "weekly"
       ? `Chaque ${WEEKDAYS[(r.weekday ?? 1) - 1]}`
@@ -238,9 +246,17 @@ const describe = (r: Pick<Recurring, "frequency" | "weekday" | "monthday" | "hou
 export function RecurringModal({ onClose }: { onClose: () => void }) {
   const [d, reload] = usePoll<{ recurring: Recurring[] }>("/api/recurring", 10000);
   const [f, setF] = useState({ agent_id: "mail", instruction: "", frequency: "weekly" as Recurring["frequency"], weekday: 1, monthday: 1, hour: 9 });
+  const [error, setError] = useState("");
   const add = async (body: unknown) => {
-    await postJson("/api/recurring", body);
-    reload();
+    setError("");
+    try {
+      await postJson("/api/recurring", body);
+      reload();
+      return true;
+    } catch (e) {
+      setError((e as Error).message);
+      return false;
+    }
   };
   const list = d?.recurring ?? [];
   return (
@@ -258,7 +274,10 @@ export function RecurringModal({ onClose }: { onClose: () => void }) {
                 <div className="truncate">{r.instruction}</div>
                 <div className="text-xs text-gray-500">
                   {a?.name} · {describe(r)}
-                  {r.last_run && ` · dernière fois le ${new Date(r.last_run).toLocaleDateString("fr-FR")}`}
+                  {r.last_run &&
+                    (r.frequency === "hourly"
+                      ? ` · dernier passage à ${Number(r.last_run.slice(11, 13))} h`
+                      : ` · dernière fois le ${new Date(r.last_run).toLocaleDateString("fr-FR")}`)}
                 </div>
               </div>
               <button
@@ -304,6 +323,7 @@ export function RecurringModal({ onClose }: { onClose: () => void }) {
           ))}
         </select>
         <select className="rounded border p-1.5" value={f.frequency} onChange={(e) => setF({ ...f, frequency: e.target.value as Recurring["frequency"] })}>
+          <option value="hourly">Toutes les heures (24/7)</option>
           <option value="daily">Chaque jour</option>
           <option value="weekly">Chaque semaine</option>
           <option value="monthly">Chaque mois</option>
@@ -322,9 +342,11 @@ export function RecurringModal({ onClose }: { onClose: () => void }) {
             le <input type="number" min={1} max={28} className="w-14 rounded border p-1.5" value={f.monthday} onChange={(e) => setF({ ...f, monthday: Number(e.target.value) })} />
           </label>
         )}
-        <label>
-          à <input type="number" min={0} max={23} className="w-14 rounded border p-1.5" value={f.hour} onChange={(e) => setF({ ...f, hour: Number(e.target.value) })} /> h
-        </label>
+        {f.frequency !== "hourly" && (
+          <label>
+            à <input type="number" min={0} max={23} className="w-14 rounded border p-1.5" value={f.hour} onChange={(e) => setF({ ...f, hour: Number(e.target.value) })} /> h
+          </label>
+        )}
         <input
           className="min-w-64 flex-1 rounded border p-1.5"
           placeholder="Consigne, ex. « Fais le point sur les impayés »"
@@ -335,16 +357,17 @@ export function RecurringModal({ onClose }: { onClose: () => void }) {
           className="rounded-md bg-slate-800 px-3 py-1.5 font-semibold text-white disabled:opacity-40"
           disabled={!f.instruction.trim()}
           onClick={async () => {
-            await add(f);
-            setF({ ...f, instruction: "" });
+            if (await add(f)) setF({ ...f, instruction: "" });
           }}
         >
           Ajouter
         </button>
       </div>
+      {error && <p className="mt-2 text-sm text-red-600">{error}</p>}
       <p className="mt-3 text-xs text-gray-500">
-        Les automatisations consomment des tokens comme une tâche normale et respectent le budget mensuel. Elles ne tournent
-        que si le serveur est allumé.
+        Les automatisations consomment de l&apos;IA comme une tâche normale et respectent le budget mensuel. La veille 24/7
+        utilise le modèle le plus économique et ne réveille un collègue que s&apos;il y a quelque chose à faire. Elles tournent
+        tant qu&apos;Équipia est ouvert.
       </p>
     </Modal>
   );

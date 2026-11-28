@@ -187,7 +187,7 @@ function open(orgId: number): Database.Database {
       id INTEGER PRIMARY KEY AUTOINCREMENT,
       agent_id TEXT NOT NULL,
       instruction TEXT NOT NULL,
-      frequency TEXT NOT NULL,  -- daily | weekly | monthly
+      frequency TEXT NOT NULL,  -- hourly | daily | weekly | monthly
       weekday INTEGER,          -- 1 = lundi … 7 = dimanche (weekly)
       monthday INTEGER,         -- 1..28 (monthly)
       hour INTEGER NOT NULL,    -- 0..23

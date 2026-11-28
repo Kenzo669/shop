@@ -19,6 +19,16 @@ Petit serveur (Cloudflare Workers, gratuit) entre le logiciel des clients et Cla
    - `ANTHROPIC_API_KEY` : votre clé API Claude ;
    - `MANUAL_LICENSES` : vos licences de test, par exemple `{"EQP-TEST-0001": {"plan": "test", "limit_usd": 5}}` ;
    - plus tard, avec Lemon Squeezy : `LEMONSQUEEZY_STORE_ID` et `PLANS` (limite par formule).
+   Exemple de `PLANS` (les numéros sont les « variant ID » de vos formules dans Lemon Squeezy) :
+   ```json
+   {
+     "111111": { "name": "Essentiel", "limit_usd": 7 },
+     "222222": { "name": "Pro", "limit_usd": 17 },
+     "333333": { "name": "Business", "limit_usd": 40 },
+     "444444": { "name": "Non-stop 24/7", "limit_usd": 110, "hourly": true }
+   }
+   ```
+   `limit_usd` est la consommation Claude maximale par mois et par licence ; `hourly` autorise la veille toutes les heures.
 7. Copiez l'adresse du worker (`https://equipia-gateway.<vous>.workers.dev`) dans `desktop/package.json`, champ `equipia.gatewayUrl`, puis publiez une nouvelle version de l'application.
 
 ## Tester en local

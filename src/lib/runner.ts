@@ -9,6 +9,7 @@ import { SECTOR_BY_ID } from "./sector-info";
 import { budgetBlockReason, getAgentSettings, getSetting, recordUsage } from "./billing";
 import { loadStoredApiKey } from "./apikey";
 const MAX_DELEGATION_DEPTH = 2;
+export const WATCH_PREFIX = "[Veille 24/7]";
 
 let client: Anthropic | null = null;
 let clientKey: string | undefined;
@@ -98,7 +99,12 @@ async function runTask(taskId: number, depth: number): Promise<string> {
     return blocked;
   }
 
-  const { model, effort } = getAgentSettings()[agent.id];
+  // Veille 24h/24 : passages fréquents sur le modèle le plus économique ; l'agent délègue
+  // à un collègue (modèle habituel) seulement quand il y a vraiment quelque chose à faire.
+  const watch = task.instruction.startsWith(WATCH_PREFIX);
+  const settings = getAgentSettings()[agent.id];
+  const model = watch ? "claude-haiku-5-5" : settings.model;
+  const effort = watch ? "low" : settings.effort;
   const taskCap = getSetting<number>("task_cap_usd", 3);
   db.prepare("UPDATE tasks SET model = ? WHERE id = ?").run(model, taskId);
   // Outils externes connectés (MCP) autorisés pour cet agent.

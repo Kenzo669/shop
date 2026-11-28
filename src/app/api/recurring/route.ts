@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { db } from "@/lib/db";
 import { AGENT_BY_ID } from "@/lib/agents";
 import { authed } from "@/lib/auth";
+import { hourlyAllowed } from "@/lib/apikey";
 
 export const dynamic = "force-dynamic";
 
@@ -13,15 +14,21 @@ async function POST_handler(req: Request) {
   const b = (await req.json()) as {
     agent_id: string;
     instruction: string;
-    frequency: "daily" | "weekly" | "monthly";
+    frequency: "hourly" | "daily" | "weekly" | "monthly";
     weekday?: number;
     monthday?: number;
     hour: number;
   };
-  if (!AGENT_BY_ID[b.agent_id] || !b.instruction?.trim() || !["daily", "weekly", "monthly"].includes(b.frequency)) {
+  if (!AGENT_BY_ID[b.agent_id] || !b.instruction?.trim() || !["hourly", "daily", "weekly", "monthly"].includes(b.frequency)) {
     return NextResponse.json({ error: "champs invalides" }, { status: 400 });
   }
-  const hour = Math.min(23, Math.max(0, Math.round(b.hour)));
+  if (b.frequency === "hourly" && !(await hourlyAllowed())) {
+    return NextResponse.json(
+      { error: "La veille 24h/24 (toutes les heures) est incluse dans la formule Non-stop 24/7." },
+      { status: 403 },
+    );
+  }
+  const hour = Math.min(23, Math.max(0, Math.round(b.hour ?? 0)));
   db.prepare(
     "INSERT INTO recurring (agent_id, instruction, frequency, weekday, monthday, hour) VALUES (?, ?, ?, ?, ?, ?)",
   ).run(

@@ -208,6 +208,16 @@ body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-a
 .dl-steps div { padding: 16px; border-radius: 14px; background: color-mix(in oklab, var(--bg) 8%, var(--ink)); font-size: .93rem; }
 .dl-steps b { display: block; margin-bottom: 4px; color: var(--bg); }
 .dl-steps span { color: color-mix(in oklab, var(--bg) 72%, var(--ink)); }
+/* formules */
+.plans { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 14px; }
+.plan { position: relative; padding: 22px; border-radius: 18px; background: var(--surface); border: 1px solid var(--line); display: grid; gap: 10px; align-content: start; }
+.plan.star { border-color: var(--ink); box-shadow: 0 0 0 1px var(--ink); }
+.plan h3 { margin: 0; font-size: 1.15rem; }
+.plan .price { font-size: 2rem; font-weight: 700; letter-spacing: -.02em; font-variant-numeric: tabular-nums; }
+.plan .price small { font-size: .85rem; font-weight: 500; color: var(--muted); }
+.plan ul { margin: 0; padding-left: 1.1em; color: var(--muted); font-size: .93rem; display: grid; gap: 4px; }
+.plan .tag { position: absolute; top: -11px; left: 20px; font-size: .75rem; font-weight: 600; padding: 3px 9px; border-radius: 999px; background: var(--ink); color: var(--bg); }
+.plans-note { color: var(--muted); font-size: .88rem; margin-top: 12px; }
 footer { padding-block: 32px 48px; color: var(--muted); font-size: .88rem; display: flex; flex-wrap: wrap; gap: 12px 24px; justify-content: space-between; }
 
 /* agrandissement des captures */
@@ -228,6 +238,7 @@ dialog button { position: absolute; top: 10px; right: 10px; border: 0; border-ra
       <li><a href="#assistant">L'assistant</a></li>
       <li><a href="#gestion">Gestion</a></li>
       <li><a href="#connexions">Connexions</a></li>
+      <li><a href="#formules">Formules</a></li>
       <li><a class="dl" href="#telecharger">Télécharger</a></li>
     </ul>
   </div>
@@ -476,6 +487,39 @@ dialog button { position: absolute; top: 10px; right: 10px; border: 0; border-ra
         <div><b>Validation humaine</b><span>Mails, actions externes, enregistrements de l'assistant : rien sans votre accord.</span></div>
         <div><b>Équipe et rôles</b><span>Invitez vos collègues ; budget et connexions restent réservés au propriétaire.</span></div>
       </div>
+    </div>
+  </section>
+
+  <section id="formules">
+    <div class="wrap">
+      <span class="eyebrow">Formules</span>
+      <h2>Un abonnement, toute l'équipe. L'IA est comprise.</h2>
+      <p class="lead">Pas de compte à créer ailleurs, pas de facture surprise : chaque formule inclut l'utilisation de l'IA jusqu'à sa limite du mois.</p>
+      <div class="plans">
+        <div class="plan">
+          <h3>Essentiel</h3>
+          <div class="price">39 € <small>HT / mois</small></div>
+          <ul><li>Les 7 agents</li><li>Environ 60 tâches par mois</li><li>Automatisations quotidiennes et hebdomadaires</li></ul>
+        </div>
+        <div class="plan star">
+          <span class="tag">Le plus choisi</span>
+          <h3>Pro</h3>
+          <div class="price">79 € <small>HT / mois</small></div>
+          <ul><li>Environ 170 tâches par mois</li><li>Assistant conseil de votre métier</li><li>Outils connectés (Gmail, agenda…)</li></ul>
+        </div>
+        <div class="plan">
+          <h3>Business</h3>
+          <div class="price">149 € <small>HT / mois</small></div>
+          <ul><li>Environ 400 tâches par mois</li><li>Plusieurs utilisateurs</li><li>Pour les équipes de 5 à 20 personnes</li></ul>
+        </div>
+        <div class="plan">
+          <span class="tag">24h/24 · 7j/7</span>
+          <h3>Non-stop</h3>
+          <div class="price">249 € <small>HT / mois</small></div>
+          <ul><li>Veille toutes les heures, jour et nuit, week-end compris</li><li>Environ 1 000 tâches par mois</li><li>Un agent réagit dès qu'un mail ou une commande arrive</li></ul>
+        </div>
+      </div>
+      <p class="plans-note">Tarifs de lancement, hors TVA. Les nombres de tâches sont des moyennes : une tâche simple compte moins qu'une tâche longue. La veille 24/7 fonctionne tant que l'ordinateur reste allumé avec Équipia ouvert.</p>
     </div>
   </section>
 

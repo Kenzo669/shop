@@ -44,7 +44,7 @@ function manualLicense(env, key) {
   try {
     const all = JSON.parse(env.MANUAL_LICENSES || "{}");
     const l = all[key];
-    if (l) return { valid: true, plan: l.plan || "test", limitUsd: Number(l.limit_usd ?? l.limit ?? env.DEFAULT_LIMIT_USD ?? 10) };
+    if (l) return { valid: true, plan: l.plan || "test", limitUsd: Number(l.limit_usd ?? l.limit ?? env.DEFAULT_LIMIT_USD ?? 10), hourly: Boolean(l.hourly) };
   } catch {}
   return null;
 }
@@ -67,7 +67,12 @@ async function lemonSqueezyLicense(env, key) {
   let plans = {};
   try { plans = JSON.parse(env.PLANS || "{}"); } catch {}
   const plan = plans[String(meta.variant_id)] || {};
-  return { valid: true, plan: plan.name || meta.variant_name || "abonnement", limitUsd: Number(plan.limit_usd ?? env.DEFAULT_LIMIT_USD ?? 10) };
+  return {
+    valid: true,
+    plan: plan.name || meta.variant_name || "abonnement",
+    limitUsd: Number(plan.limit_usd ?? env.DEFAULT_LIMIT_USD ?? 10),
+    hourly: Boolean(plan.hourly),
+  };
 }
 
 // ---------------------------------------------------------------- État par licence (consommation du mois)
@@ -202,7 +207,13 @@ export default {
     const usage = await (await stub(env, key).fetch("https://l/usage")).json();
     // Tableau de bord du logiciel : formule et consommation du mois.
     if (url.pathname === "/equipia/license") {
-      return json({ plan: license.plan, limit_usd: license.limitUsd, spent_usd: Math.round(usage.spent * 100) / 100, month: usage.month });
+      return json({
+        plan: license.plan,
+        limit_usd: license.limitUsd,
+        spent_usd: Math.round(usage.spent * 100) / 100,
+        month: usage.month,
+        features: { hourly: Boolean(license.hourly) },
+      });
     }
     if (usage.spent >= license.limitUsd) {
       return apiError(403, "permission_error", "Vous avez atteint la limite d'utilisation de votre formule pour ce mois. Elle se renouvelle le 1er du mois.");

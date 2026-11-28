@@ -59,7 +59,7 @@ export function saveApiKey(key: string) {
   loaded = true;
 }
 
-export type LicenseInfo = { plan: string; limit_usd: number; spent_usd: number; month: string };
+export type LicenseInfo = { plan: string; limit_usd: number; spent_usd: number; month: string; features?: { hourly?: boolean } };
 
 /** Vérifie une clé de licence auprès de la passerelle. */
 export async function checkLicense(key: string): Promise<{ ok: true; info: LicenseInfo } | { ok: false; error: string; network?: boolean }> {
@@ -82,4 +82,16 @@ export async function currentLicense(): Promise<LicenseInfo | null> {
   if (!desktopMode() || !key || looksLikeApiKey(key)) return null;
   const r = await checkLicense(key);
   return r.ok ? r.info : null;
+}
+
+/**
+ * Veille toutes les heures : réservée à la formule Non-stop 24/7 quand le logiciel fonctionne avec une licence.
+ * Avec une clé API Claude personnelle ou en hébergement propre, chacun paie sa consommation : pas de restriction.
+ */
+export async function hourlyAllowed() {
+  loadStoredApiKey();
+  const key = process.env.ANTHROPIC_API_KEY;
+  if (!desktopMode() || !key || looksLikeApiKey(key)) return true;
+  const r = await checkLicense(key);
+  return r.ok && Boolean(r.info.features?.hourly);
 }
