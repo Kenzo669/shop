@@ -18,10 +18,12 @@ S'y ajoutent `404.html`, `sitemap.xml` et `robots.txt`.
 
 - [ ] **Avis clients** : copier au moins 3 vrais avis (Google, Tripadvisor) dans la liste `AVIS` en haut de `app.js`. Ils s'affichent automatiquement dans le carrousel 3D de l'accueil. Tant que la liste est vide, seuls la note et les boutons Google sont visibles.
 - [ ] **Note Google** : « 4,7 sur plus de 200 avis » vient d'un agrégateur. À vérifier sur la fiche Google, puis à corriger dans `index.html` (section `#avis`).
-- [ ] **Prix manquants** sur la carte (`menu/index.html`) : entrecôte, pièce de bœuf, desserts. Ajouter aussi les autres plats (poisson, entrées…).
-- [ ] **Horaires** à confirmer. Ils sont à modifier à 4 endroits : `HORAIRES` dans `app.js`, le tableau `.hours` de `index.html` et de `réservations/index.html`, le pied de page, et `openingHoursSpecification` dans `index.html`.
-- [ ] **4ᵉ burger** (chèvre, miel, espelette) : son vrai nom n'a pas été trouvé. Il s'appelle « Le Chèvre-Miel » en attendant.
+- [x] **Horaires** : confirmés d'après le site Wix. Si ça change, les modifier à 4 endroits : `HORAIRES` dans `app.js`, le tableau `.hours` de `index.html` et de `réservations/index.html`, le pied de page, et `openingHoursSpecification` dans `index.html`.
 - [ ] **Réservations en ligne** : brancher Netlify Forms ou Formspree via `FORM_ENDPOINT` dans `app.js`.
+
+## La carte
+
+La carte complète (`menu/index.html`) reprend celle du site Wix, avec les prix. Pour changer un prix, modifier la ligne du plat ainsi que les données Google (`application/ld+json`) en haut de la même page.
 
 ## Photos
 
