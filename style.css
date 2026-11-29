@@ -263,3 +263,14 @@ section { padding: clamp(80px, 10vw, 140px) 0; }
 .hero--photo .hero-logo { width: clamp(130px, 14vw, 190px); }
 @keyframes facade-in { to { transform: scale(1); } }
 @media (prefers-reduced-motion: reduce) { .hero-media img { transform: none; } }
+
+/* ---------- Réservations par téléphone ---------- */
+.btn svg { flex: none; }
+.mobile-bar { grid-template-columns: 2fr 1fr; }
+.mobile-bar a.main { flex-direction: row; justify-content: center; gap: 10px; font-size: .8rem; }
+.call-card { display: flex; flex-direction: column; gap: 14px; }
+.call-card h3 { margin: 0; }
+.call-card p { margin: 0; }
+.call-number { font-family: var(--font-title); font-size: clamp(2.4rem, 6vw, 3.4rem); line-height: 1; color: var(--gold); text-decoration: none; letter-spacing: .02em; }
+.call-number:hover { color: var(--text); }
+.small { font-size: .88rem; }

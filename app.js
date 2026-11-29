@@ -19,10 +19,6 @@ const HORAIRES = {
    Tant que la liste est vide, seuls la note et les liens vers Google s'affichent. */
 const AVIS = [];
 
-/* ---- RÉSERVATIONS EN LIGNE ----
-   Vide : le formulaire invite à appeler. Pour recevoir les demandes par e-mail,
-   coller l'adresse d'un formulaire Formspree, ex. "https://formspree.io/f/abcdwxyz". */
-const FORM_ENDPOINT = "";
 
 const TEL = "+41273211425";
 const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -130,39 +126,6 @@ document.querySelectorAll("[data-open-status]").forEach((el) => {
 });
 document.querySelectorAll(".hours tr[data-day]").forEach((tr) => { if (+tr.dataset.day === nowInSion().day) tr.classList.add("today"); });
 
-/* ---------- Formulaire de réservation ---------- */
-const form = document.querySelector("#resa-form");
-if (form) {
-  const date = form.querySelector('[name="date"]');
-  if (date) date.min = new Date().toISOString().slice(0, 10);
-  const msg = form.querySelector(".form-msg");
-  form.addEventListener("submit", async (e) => {
-    e.preventDefault();
-    msg.className = "form-msg";
-    const data = Object.fromEntries(new FormData(form));
-    if (data.date && !(HORAIRES[new Date(data.date + "T12:00:00").getDay()] || []).length) {
-      msg.className = "form-msg err";
-      msg.textContent = "Le restaurant est fermé ce jour-là. Merci de choisir une autre date.";
-      return;
-    }
-    if (!FORM_ENDPOINT) {
-      msg.className = "form-msg ok";
-      msg.innerHTML = `Merci ${esc(data.nom || "")} ! Pour confirmer votre table pour ${esc(data.personnes || "")} personne(s), appelez-nous au <a href="tel:${TEL}"><strong>027 321 14 25</strong></a>.`;
-      return;
-    }
-    try {
-      const res = await fetch(FORM_ENDPOINT, { method: "POST", headers: { Accept: "application/json" }, body: new FormData(form) });
-      if (!res.ok) throw new Error();
-      form.reset();
-      msg.className = "form-msg ok";
-      msg.textContent = "Demande envoyée ! Nous vous recontactons rapidement pour confirmer votre table.";
-    } catch {
-      msg.className = "form-msg err";
-      msg.innerHTML = `L'envoi n'a pas fonctionné. Appelez-nous au <a href="tel:${TEL}">027 321 14 25</a>.`;
-    }
-  });
-}
-function esc(s) { return String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c])); }
 
 /* ---------- Carte : un raccourci ouvre la catégorie visée ---------- */
 const openTarget = () => {
