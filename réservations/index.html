@@ -6,7 +6,7 @@
   <title>Réservations · La Fabrik' à Sion · 027 321 14 25</title>
   <meta name="description" content="Réservez votre table à La Fabrik' à Sion, Rue du Rhône 11 : par téléphone au 027 321 14 25 ou en ligne. Midi et soir, terrasse, groupes bienvenus.">
   <link rel="canonical" href="https://www.lafabrikasion.com/r%C3%A9servations">
-  <meta name="theme-color" content="#44523a">
+  <meta name="theme-color" content="#121110">
   <meta property="og:type" content="website">
   <meta property="og:locale" content="fr_CH">
   <meta property="og:site_name" content="La Fabrik' à Sion">
@@ -14,41 +14,42 @@
   <meta property="og:description" content="Réservez votre table à La Fabrik' à Sion, Rue du Rhône 11 : par téléphone au 027 321 14 25 ou en ligne. Midi et soir, terrasse, groupes bienvenus.">
   <meta property="og:url" content="https://www.lafabrikasion.com/r%C3%A9servations">
   <meta property="og:image" content="https://www.lafabrikasion.com/images/facade.jpg">
-  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='18' fill='%2344523a'/%3E%3Ctext x='50' y='72' font-family='Georgia' font-size='64' text-anchor='middle' fill='%23f7f1e6'%3EF%3C/text%3E%3C/svg%3E">
+  <link rel="icon" type="image/webp" href="/images/logo.webp">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@500&family=DM+Serif+Display&family=Karla:wght@400;600;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=Jost:wght@400;500&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="/style.css">
-
 </head>
 <body>
   <a class="skip" href="#main">Aller au contenu</a>
 
   <header class="header">
     <div class="wrap">
-      <a class="logo" href="/"><b>La Fabrik'</b><small>à Sion · Restaurant</small></a>
+      <a class="logo" href="/"><img src="/images/logo.webp" alt="" width="400" height="328"><span>La Fabrik'<small>à Sion · Restaurant & Café</small></span></a>
       <button class="menu-toggle" aria-label="Ouvrir le menu" aria-expanded="false">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
       </button>
       <nav class="nav" aria-label="Navigation principale">
         <a href="/">Accueil</a>
         <a href="/menu">La carte</a>
         <a href="/experiences">Le lieu</a>
-        <a href="/#infos">Infos & accès</a>
-        <a class="btn btn-primary" href="/réservations">Réserver</a>
+        <a href="/#avis">Avis</a>
+        <a href="/#infos">Accès</a>
+        <a class="btn btn-red" href="/réservations">Réserver</a>
       </nav>
     </div>
   </header>
 
   <main id="main">
     <section class="page-hero">
+      <img src="/images/terrasse.webp" alt="">
       <div class="wrap">
         <span class="kicker">Réservations</span>
-        <h1>Réservez votre table</h1>
-        <p>Le plus rapide : appelez-nous au <a class="terra" href="tel:+41273211425"><strong>027 321 14 25</strong></a>. Vous pouvez aussi nous laisser une demande ci-dessous, nous vous confirmons rapidement.</p>
+        <h1>Réservez <em>votre table</em></h1>
+        <p>Le plus rapide : appelez-nous au <a href="tel:+41273211425"><strong>027 321 14 25</strong></a>. Vous pouvez aussi nous laisser une demande ci-dessous, nous vous confirmons rapidement.</p>
       </div>
     </section>
-    <section style="padding-top:50px">
+    <section style="padding-top:40px">
       <div class="wrap info-grid">
         <div class="info-card reveal">
           <form id="resa-form" class="form" novalidate>
@@ -69,7 +70,7 @@
             <div><label for="pref">Préférence</label>
               <select id="pref" name="preference"><option>Peu importe</option><option>Terrasse</option><option>Intérieur</option></select></div>
             <div class="full"><label for="message">Message (allergies, anniversaire…)</label><textarea id="message" name="message" rows="3"></textarea></div>
-            <div class="full"><button class="btn btn-primary" type="submit" style="width:100%">Envoyer ma demande</button></div>
+            <div class="full"><button class="btn btn-red" type="submit" style="width:100%">Envoyer ma demande</button></div>
             <div class="form-msg" role="status" aria-live="polite"></div>
           </form>
         </div>
@@ -84,10 +85,10 @@
               <tr data-day="6"><td>Samedi</td><td>11h – 14h30 · 18h – 22h</td></tr>
               <tr data-day="0"><td>Dimanche</td><td>Fermé</td></tr>
             </table>
-          <p style="margin-top:18px"><span class="status" data-open-status>Horaires</span></p>
-          <h3 style="margin-top:26px">Groupes</h3>
-          <p class="soft">Anniversaire, sortie d'équipe, repas de famille : appelez-nous pour organiser votre venue.</p>
-          <p class="soft">Rue du Rhône 11, 1950 Sion</p>
+          <p style="margin-top:20px"><span class="status" data-open-status>Horaires</span></p>
+          <h3 style="margin-top:28px">Groupes</h3>
+          <p class="muted">Anniversaire, sortie d'équipe, repas de famille : appelez-nous pour organiser votre venue.</p>
+          <p class="muted">Rue du Rhône 11, 1950 Sion</p>
         </div>
       </div>
     </section>
@@ -96,10 +97,10 @@
   <footer class="footer">
     <div class="wrap footer-grid">
       <div>
-        <a class="logo" href="/"><b>La Fabrik'</b><small>à Sion · Restaurant</small></a>
-        <p style="margin-top:16px">Rue du Rhône 11, 1950 Sion<br><a href="tel:+41273211425">027 321 14 25</a></p>
+        <a class="logo" href="/"><img src="/images/logo.webp" alt="La Fabrik' à Sion" width="400" height="328"></a>
+        <p style="margin-top:18px">Restaurant & Café<br>Rue du Rhône 11, 1950 Sion<br><a href="tel:+41273211425">027 321 14 25</a></p>
         <div class="socials">
-          <a href="https://www.instagram.com/la_fabrik_a_sion/" target="_blank" rel="noopener" aria-label="Instagram"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="1" fill="currentColor"/></svg></a>
+          <a href="https://www.instagram.com/la_fabrik_a_sion/" target="_blank" rel="noopener" aria-label="Instagram"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="1" fill="currentColor"/></svg></a>
           <a href="https://www.facebook.com/Lafabrikasion" target="_blank" rel="noopener" aria-label="Facebook"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M14 8h3V4h-3c-2.8 0-5 2.2-5 5v2H7v4h2v9h4v-9h3l1-4h-4V9c0-.6.4-1 1-1z"/></svg></a>
         </div>
       </div>
@@ -109,24 +110,25 @@
           <li><a href="/menu">La carte</a></li>
           <li><a href="/experiences">Le lieu</a></li>
           <li><a href="/réservations">Réservations</a></li>
+          <li><a href="/#avis">Avis clients</a></li>
         </ul>
       </div>
       <div>
         <h4>Horaires</h4>
         <ul>
-          <li>Lun & jeu : midi</li>
+          <li>Lundi & jeudi : midi</li>
           <li>Mar, mer, ven, sam : midi & soir</li>
           <li>Dimanche : fermé</li>
         </ul>
-        <p style="margin-top:16px">© <span data-year>2026</span> La Fabrik' à Sion</p>
+        <p style="margin-top:18px">© <span data-year>2026</span> La Fabrik' à Sion</p>
       </div>
     </div>
   </footer>
 
   <nav class="mobile-bar" aria-label="Actions rapides">
-    <a href="tel:+41273211425"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1.9.4 1.8.7 2.7a2 2 0 0 1-.5 2.1L8 9.8a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.4c.9.3 1.8.6 2.7.7a2 2 0 0 1 1.7 2z"/></svg>Appeler</a>
-    <a class="main" href="/réservations"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="17" rx="2"/><path d="M3 9h18M8 2v4M16 2v4"/></svg>Réserver</a>
-    <a href="https://www.google.com/maps/dir/?api=1&destination=Rue+du+Rh%C3%B4ne+11+1950+Sion" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s7-6.2 7-12a7 7 0 1 0-14 0c0 5.8 7 12 7 12z"/><circle cx="12" cy="10" r="2.5"/></svg>Itinéraire</a>
+    <a href="tel:+41273211425"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1.9.4 1.8.7 2.7a2 2 0 0 1-.5 2.1L8 9.8a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.4c.9.3 1.8.6 2.7.7a2 2 0 0 1 1.7 2z"/></svg>Appeler</a>
+    <a class="main" href="/réservations"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="3" y="4" width="18" height="17" rx="2"/><path d="M3 9h18M8 2v4M16 2v4"/></svg>Réserver</a>
+    <a href="https://www.google.com/maps/dir/?api=1&destination=Rue+du+Rh%C3%B4ne+11+1950+Sion" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M12 22s7-6.2 7-12a7 7 0 1 0-14 0c0 5.8 7 12 7 12z"/><circle cx="12" cy="10" r="2.5"/></svg>Itinéraire</a>
   </nav>
 
   <script src="/app.js" defer></script>

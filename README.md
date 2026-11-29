@@ -1,7 +1,7 @@
 # La Fabrik' à Sion — site du restaurant
 
 Site du restaurant **La Fabrik' à Sion** (Rue du Rhône 11, 1950 Sion), qui remplace le site Wix.
-HTML/CSS/JS pur, effets de profondeur en CSS 3D, sans bibliothèque. Aucun abonnement, aucun outil à installer.
+HTML/CSS/JS pur, thème sombre, effets 3D en CSS (carrousel des plats, parallaxe), sans bibliothèque. Aucun abonnement, aucun outil à installer.
 
 ## Pages (mêmes adresses que l'ancien site Wix, pour garder le référencement Google)
 
@@ -16,11 +16,16 @@ S'y ajoutent `404.html`, `sitemap.xml` et `robots.txt`.
 
 ## À vérifier ou compléter avec le restaurant
 
-- [ ] **Assiettes détourées** : déposer les PNG à fond transparent dans `images/plats/` sous les noms `entrecote.png`, `burger.png`, `pates-boeuf.png` et `profiteroles.png`. La section « Dans nos assiettes » de l'accueil n'apparaît qu'une fois les fichiers présents.
-- [ ] **Prix manquants** sur la carte (`menu/index.html`) : entrecôte, profiteroles, plats du jour. Ajouter aussi les autres plats : poisson, entrées, desserts, vins.
-- [ ] **Horaires** à confirmer. Ils sont à modifier à 4 endroits : `HORAIRES` en haut de `app.js`, le tableau `.hours` de `index.html` et de `réservations/index.html`, le pied de page, et `openingHoursSpecification` dans `index.html`.
+- [ ] **Avis clients** : copier 3 à 6 vrais avis (Google, Tripadvisor) dans la liste `AVIS` en haut de `app.js`. Ils apparaissent automatiquement sur l'accueil.
+- [ ] **Note Google** : « 4,7 sur plus de 200 avis » vient d'un agrégateur. À vérifier sur la fiche Google, puis à corriger dans `index.html` (section `#avis`).
+- [ ] **Prix manquants** sur la carte (`menu/index.html`) : entrecôte, pièce de bœuf, desserts. Ajouter aussi les autres plats (poisson, entrées…).
+- [ ] **Horaires** à confirmer. Ils sont à modifier à 4 endroits : `HORAIRES` dans `app.js`, le tableau `.hours` de `index.html` et de `réservations/index.html`, le pied de page, et `openingHoursSpecification` dans `index.html`.
 - [ ] **4ᵉ burger** (chèvre, miel, espelette) : son vrai nom n'a pas été trouvé. Il s'appelle « Le Chèvre-Miel » en attendant.
-- [ ] **Réservations en ligne** : brancher Netlify Forms ou Formspree via `FORM_ENDPOINT` dans `app.js`, avec l'e-mail de la personne qui reçoit les réservations.
+- [ ] **Réservations en ligne** : brancher Netlify Forms ou Formspree via `FORM_ENDPOINT` dans `app.js`.
+
+## Photos
+
+Toutes les photos sont dans `images/`, et les plats dans `images/plats/`. Pour en changer une, il suffit de remplacer le fichier en gardant le même nom (format WebP conseillé, environ 1400 px de large).
 
 ## Mise en ligne (gratuite) sans perdre le référencement
 
