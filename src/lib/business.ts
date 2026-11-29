@@ -3,20 +3,26 @@
 import fs from "fs";
 import path from "path";
 import { db, filesDir, getCompanyProfile, getSetting } from "./db";
+import { formatMoney, type VatRegime } from "./country";
+import { getCountry, getCountryInfo } from "./company";
 
 const round = (n: number) => Math.round(n * 100) / 100;
-const eur = (n: number) => n.toLocaleString("fr-FR", { style: "currency", currency: "EUR" });
+const eur = (n: number) => formatMoney(n, getCountry());
 const esc = (s: string) => s.replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]!);
 
 // ---------------------------------------------------------------- TVA
 
-export type VatRegime = "mensuel" | "trimestriel" | "franchise";
-export const getVatRegime = () => getSetting<VatRegime>("vat_regime", "mensuel");
+export type { VatRegime };
+export function getVatRegime(): VatRegime {
+  const c = getCountryInfo();
+  const r = getSetting<VatRegime>("vat_regime", c.defaultRegime);
+  return c.regimes.some((x) => x.id === r) ? r : c.defaultRegime;
+}
 
 type Tx = { date: string; label: string; category: string; amount: number; vat_rate: number };
 
 /**
- * Prépare les montants de la déclaration de TVA (formulaire CA3) à partir du journal,
+ * Prépare les montants de la déclaration de TVA (CA3 en France, décompte AFC en Suisse, grilles en Belgique) à partir du journal,
  * en comptabilité d'encaissements : recettes = ventes encaissées, dépenses = achats payés (TTC).
  */
 export function vatReturn(from: string, to: string) {
@@ -42,14 +48,42 @@ export function vatReturn(from: string, to: string) {
     else deductibleOther += -vat;
   }
   const line = (rate: number) => ({ base: round(sales[rate]?.base ?? 0), tva: round(sales[rate]?.vat ?? 0) });
-  const collected = round(Object.values(sales).reduce((s, x) => s + x.vat, 0));
+  const totalBase = round(Object.values(sales).reduce((t, x) => t + x.base, 0));
+  const collected = round(Object.values(sales).reduce((t, x) => t + x.vat, 0));
   const deductible = round(deductibleAssets + deductibleOther);
   const net = round(collected - deductible);
-  return {
-    periode: { du: from, au: to },
-    nb_ecritures: rows.length,
-    ca3: {
-      "A1 — Ventes et prestations (HT)": round(Object.values(sales).reduce((s, x) => s + x.base, 0)),
+  const country = getCountryInfo();
+  let lignes: Record<string, number | { base: number; tva: number }>;
+  if (country.id === "CH") {
+    lignes = {
+      "200 — Total des contre-prestations (hors TVA)": round(totalBase + exempt),
+      "220 — Prestations exonérées": round(exempt),
+      "289 — Total des déductions": round(exempt),
+      "299 — Chiffre d'affaires imposable": totalBase,
+      "303 — Taux normal 8,1 %": line(8.1),
+      "313 — Taux réduit 2,6 %": line(2.6),
+      "343 — Taux spécial hébergement 3,8 %": line(3.8),
+      "399 — Total de l'impôt dû": collected,
+      "400 — Impôt préalable sur coûts en matériel et prestations": round(deductibleOther),
+      "405 — Impôt préalable sur investissements": round(deductibleAssets),
+      "479 — Total impôt préalable": deductible,
+      "500 — Montant à payer": net > 0 ? net : 0,
+      "510 — Solde en faveur de l'entreprise": net < 0 ? -net : 0,
+    };
+  } else if (country.id === "BE") {
+    lignes = {
+      "00 — Opérations à 0 %": round(exempt),
+      "01 — Opérations à 6 %": line(6),
+      "02 — Opérations à 12 %": line(12),
+      "03 — Opérations à 21 %": line(21),
+      "54 — TVA due sur les opérations": collected,
+      "59 — TVA déductible": deductible,
+      "71 — Taxe due à l'État": net > 0 ? net : 0,
+      "72 — Somme due par l'État": net < 0 ? -net : 0,
+    };
+  } else {
+    lignes = {
+      "A1 — Ventes et prestations (HT)": totalBase,
       "E — Opérations non imposables": round(exempt),
       "08 — Taux normal 20 %": line(20),
       "9B — Taux réduit 10 %": line(10),
@@ -61,11 +95,18 @@ export function vatReturn(from: string, to: string) {
       "23 — Total TVA déductible": deductible,
       "25 — Crédit de TVA": net < 0 ? -net : 0,
       "28 — TVA nette due": net > 0 ? net : 0,
-    },
+    };
+  }
+  return {
+    pays: country.label,
+    devise: country.currency,
+    formulaire: country.vatFormName,
+    periode: { du: from, au: to },
+    nb_ecritures: rows.length,
+    lignes,
     a_payer: net > 0 ? net : 0,
     credit: net < 0 ? -net : 0,
-    avertissement:
-      "Montants préparés automatiquement à partir du journal (régime des encaissements). À vérifier avant de déclarer sur impots.gouv.fr ou avec votre expert-comptable.",
+    avertissement: `Montants préparés automatiquement à partir du journal (contre-prestations encaissées). À vérifier avant de les reporter sur ${country.vatPortal} ou de les transmettre à votre fiduciaire / expert-comptable.`,
   };
 }
 
@@ -73,29 +114,30 @@ export function vatReturn(from: string, to: string) {
 export function nextVatDeadline(today = new Date()) {
   const regime = getVatRegime();
   if (regime === "franchise") return null;
+  const country = getCountry();
   const y = today.getFullYear();
   const m = today.getMonth(); // 0-11
   const iso = (d: Date) => d.toISOString().slice(0, 10);
-  if (regime === "mensuel") {
-    const from = new Date(Date.UTC(y, m - 1, 1));
-    const to = new Date(Date.UTC(y, m, 0));
-    const month = from.toLocaleDateString("fr-FR", { month: "long", year: "numeric" });
-    return {
-      label: `TVA ${/^[aeiouyh]/i.test(month) ? "d'" : "de "}${month}`,
-      from: iso(from),
-      to: iso(to),
-      deadline: `entre le 15 et le 24 ${new Date(Date.UTC(y, m, 1)).toLocaleDateString("fr-FR", { month: "long" })} (selon votre SIREN)`,
-    };
+  const longDate = (d: Date) => d.toLocaleDateString("fr-FR", { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" });
+  const months = regime === "mensuel" ? 1 : regime === "trimestriel" ? 3 : 6;
+  const k = Math.floor(m / months); // période en cours ; on déclare la précédente
+  const from = new Date(Date.UTC(y, (k - 1) * months, 1));
+  const to = new Date(Date.UTC(y, k * months, 0));
+  const label =
+    months === 1
+      ? (() => { const mo = from.toLocaleDateString("fr-FR", { month: "long", year: "numeric", timeZone: "UTC" }); return `TVA ${/^[aeiouyh]/i.test(mo) ? "d'" : "de "}${mo}`; })()
+      : months === 3
+        ? `TVA du ${Math.floor(from.getUTCMonth() / 3) + 1}${from.getUTCMonth() === 0 ? "er" : "e"} trimestre ${from.getUTCFullYear()}`
+        : `TVA du ${from.getUTCMonth() === 0 ? "1er" : "2e"} semestre ${from.getUTCFullYear()}`;
+  let deadline: string;
+  if (country === "CH") {
+    deadline = `au plus tard le ${longDate(new Date(Date.UTC(to.getUTCFullYear(), to.getUTCMonth(), to.getUTCDate() + 60)))} (60 jours après la fin de la période)`;
+  } else if (country === "BE") {
+    deadline = `au plus tard le ${longDate(new Date(Date.UTC(to.getUTCFullYear(), to.getUTCMonth() + 1, 20)))}`;
+  } else {
+    deadline = `entre le 15 et le 24 ${new Date(Date.UTC(to.getUTCFullYear(), to.getUTCMonth() + 1, 1)).toLocaleDateString("fr-FR", { month: "long", timeZone: "UTC" })} (selon votre SIREN)`;
   }
-  const q = Math.floor(m / 3); // trimestre en cours ; on déclare le précédent
-  const from = new Date(Date.UTC(y, (q - 1) * 3, 1));
-  const to = new Date(Date.UTC(y, q * 3, 0));
-  return {
-    label: `TVA du ${Math.floor(from.getUTCMonth() / 3) + 1}${from.getUTCMonth() === 0 ? "er" : "e"} trimestre ${from.getUTCFullYear()}`,
-    from: iso(from),
-    to: iso(to),
-    deadline: `entre le 15 et le 24 ${new Date(Date.UTC(y, q * 3, 1)).toLocaleDateString("fr-FR", { month: "long" })} (selon votre SIREN)`,
-  };
+  return { label, from: iso(from), to: iso(to), deadline };
 }
 
 // ---------------------------------------------------------------- Factures
@@ -186,6 +228,7 @@ function invoiceHtml(d: {
   totals: { ht: number; vat: number; ttc: number };
 }) {
   const company = getCompanyProfile();
+  const country = getCountryInfo();
   const noVat = d.lines.every((l) => l.vat_rate === 0);
   const rows = d.lines
     .map(
@@ -208,9 +251,9 @@ th,td{padding:8px;border-bottom:1px solid #ddd;text-align:left}.r{text-align:rig
 <tr><td colspan="4" class="r">Total HT</td><td class="r">${eur(d.totals.ht)}</td></tr>
 <tr><td colspan="4" class="r">TVA</td><td class="r">${eur(d.totals.vat)}</td></tr>
 <tr><td colspan="4" class="r">Total TTC</td><td class="r">${eur(d.totals.ttc)}</td></tr></tfoot></table>
-<div class="legal">${noVat ? "TVA non applicable, art. 293 B du CGI.<br>" : ""}
-Paiement à réception, au plus tard le ${fr(d.dueDate)}. Pas d'escompte pour paiement anticipé.<br>
-En cas de retard : pénalités au taux de 3 fois le taux d'intérêt légal, et indemnité forfaitaire pour frais de recouvrement de 40 € (art. L441-10 du Code de commerce).</div>
+<div class="legal">${noVat ? esc(country.franchiseMention) + "<br>" : ""}
+Paiement au plus tard le ${fr(d.dueDate)}.${country.id === "FR" ? " Pas d'escompte pour paiement anticipé." : ""}<br>
+${esc(country.latePaymentMention)}</div>
 </body></html>`;
 }
 
@@ -293,6 +336,7 @@ export function weekPlanning(anyDate: string) {
  * au moins un jour de repos par semaine, pas de créneau pendant une absence.
  */
 export function checkPlanning(from: string, employees: Employee[], shifts: Shift[], leaves: Leave[]) {
+  const { dayMax, weekMax, restMin } = getCountryInfo().work;
   const fr = (d: string) =>
     new Date(d + "T12:00:00Z").toLocaleDateString("fr-FR", { weekday: "short", day: "numeric", month: "short", timeZone: "UTC" });
   const alerts: { employee: string; level: "erreur" | "info"; message: string }[] = [];
@@ -303,9 +347,9 @@ export function checkPlanning(from: string, employees: Employee[], shifts: Shift
     const week = mine.reduce((t, s) => t + shiftHours(s), 0);
     perDay.forEach((list, i) => {
       const h = list.reduce((t, s) => t + shiftHours(s), 0);
-      if (h > 10) alerts.push({ employee: e.name, level: "erreur", message: `${round(h)} h le ${fr(days[i])} (max 10 h par jour)` });
+      if (h > dayMax) alerts.push({ employee: e.name, level: "erreur", message: `${round(h)} h le ${fr(days[i])} (max ${dayMax} h par jour)` });
     });
-    if (week > 48) alerts.push({ employee: e.name, level: "erreur", message: `${round(week)} h sur la semaine (max 48 h)` });
+    if (week > weekMax) alerts.push({ employee: e.name, level: "erreur", message: `${round(week)} h sur la semaine (max ${weekMax} h)` });
     else if (week > e.weekly_hours)
       alerts.push({ employee: e.name, level: "info", message: `${round(week - e.weekly_hours)} h au-delà du contrat (${e.weekly_hours} h) : heures supplémentaires` });
     if (mine.length && perDay.every((l) => l.length > 0))
@@ -318,7 +362,7 @@ export function checkPlanning(from: string, employees: Employee[], shifts: Shift
       const lastEnd = Math.max(...today.map((s) => toMin(s.start) + shiftHours(s) * 60));
       const firstStart = Math.min(...tomorrow.map((s) => toMin(s.start))) + 24 * 60;
       const rest = (firstStart - lastEnd) / 60;
-      if (rest < 11) alerts.push({ employee: e.name, level: "erreur", message: `seulement ${round(rest)} h de repos entre le ${fr(days[i])} et le ${fr(days[i + 1])} (min 11 h)` });
+      if (rest < restMin) alerts.push({ employee: e.name, level: "erreur", message: `seulement ${round(rest)} h de repos entre le ${fr(days[i])} et le ${fr(days[i + 1])} (min ${restMin} h)` });
     }
     for (const l of leaves.filter((l) => l.employee_id === e.id)) {
       const clash = mine.filter((s) => s.date >= l.start_date && s.date <= l.end_date);

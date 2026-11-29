@@ -1,7 +1,8 @@
 "use client";
 
 import { useState } from "react";
-import { AskButton, Stat, eur, postJson, usePoll } from "./shared";
+import { AskButton, Stat, eur, postJson, useCountry, usePoll } from "./shared";
+import { COUNTRIES, type CountryId } from "@/lib/country";
 
 type Transaction = { id: number; date: string; label: string; category: string; amount: number; vat_rate: number };
 type Invoice = {
@@ -19,9 +20,18 @@ type Invoice = {
 };
 type VatLine = number | { base: number; tva: number };
 type VatData = {
-  regime: "mensuel" | "trimestriel" | "franchise";
+  regime: string;
+  regimes: { id: string; label: string }[];
+  country: CountryId;
   next: { label: string; from: string; to: string; deadline: string } | null;
-  result: { ca3: Record<string, VatLine>; a_payer: number; credit: number; nb_ecritures: number; avertissement: string } | null;
+  result: {
+    lignes: Record<string, VatLine>;
+    formulaire: string;
+    a_payer: number;
+    credit: number;
+    nb_ecritures: number;
+    avertissement: string;
+  } | null;
 };
 
 const fr = (d: string) => new Date(d + "T12:00:00").toLocaleDateString("fr-FR");
@@ -218,7 +228,9 @@ function InvoiceForm({ onDone }: { onDone: () => void }) {
   const [email, setEmail] = useState("");
   const [address, setAddress] = useState("");
   const [dueDays, setDueDays] = useState(30);
-  const [lines, setLines] = useState([{ label: "", qty: 1, unit_price_ht: 0, vat_rate: 20 }]);
+  const country = useCountry();
+  const std = COUNTRIES[country].standardRate;
+  const [lines, setLines] = useState([{ label: "", qty: 1, unit_price_ht: 0, vat_rate: std }]);
   const [err, setErr] = useState<string | null>(null);
   const ht = lines.reduce((t, l) => t + l.qty * l.unit_price_ht, 0);
   const ttc = lines.reduce((t, l) => t + l.qty * l.unit_price_ht * (1 + l.vat_rate / 100), 0);
@@ -237,7 +249,7 @@ function InvoiceForm({ onDone }: { onDone: () => void }) {
           <input className="rounded border p-2" type="number" min={0} step="any" value={l.qty} onChange={(e) => set(i, { qty: Number(e.target.value) })} aria-label="Quantité" />
           <input className="rounded border p-2" type="number" min={0} step="any" value={l.unit_price_ht} onChange={(e) => set(i, { unit_price_ht: Number(e.target.value) })} aria-label="Prix unitaire HT" />
           <select className="rounded border p-2" value={l.vat_rate} onChange={(e) => set(i, { vat_rate: Number(e.target.value) })} aria-label="TVA">
-            {[20, 10, 5.5, 2.1, 0].map((r) => (
+            {COUNTRIES[country].vatRates.map((r) => (
               <option key={r} value={r}>
                 {r} %
               </option>
@@ -246,7 +258,7 @@ function InvoiceForm({ onDone }: { onDone: () => void }) {
         </div>
       ))}
       <div className="flex flex-wrap items-center gap-3">
-        <button className="text-xs text-slate-600 underline" onClick={() => setLines((ls) => [...ls, { label: "", qty: 1, unit_price_ht: 0, vat_rate: 20 }])}>
+        <button className="text-xs text-slate-600 underline" onClick={() => setLines((ls) => [...ls, { label: "", qty: 1, unit_price_ht: 0, vat_rate: std }])}>
           + ajouter une ligne
         </button>
         <label className="text-xs text-gray-600">
@@ -296,9 +308,11 @@ function Vat({ onAsked }: { onAsked: (taskId: number, agentId: string) => void }
               reload();
             }}
           >
-            <option value="mensuel">Réel normal — mensuel</option>
-            <option value="trimestriel">Trimestriel</option>
-            <option value="franchise">Franchise en base (pas de TVA)</option>
+            {d.regimes.map((r) => (
+              <option key={r.id} value={r.id}>
+                {r.label}
+              </option>
+            ))}
           </select>
         </label>
         {d.regime !== "franchise" && (
@@ -317,8 +331,7 @@ function Vat({ onAsked }: { onAsked: (taskId: number, agentId: string) => void }
 
       {d.regime === "franchise" ? (
         <p className="rounded-md bg-slate-50 p-3 text-sm">
-          En franchise en base, vous ne facturez pas de TVA et n&apos;avez pas de déclaration à faire. Les factures portent la mention
-          « TVA non applicable, art. 293 B du CGI ».
+          Vous ne facturez pas de TVA et n&apos;avez pas de déclaration à faire. Les factures portent la mention « {COUNTRIES[d.country].franchiseMention} »
         </p>
       ) : (
         d.result && (
@@ -337,14 +350,14 @@ function Vat({ onAsked }: { onAsked: (taskId: number, agentId: string) => void }
               <table className="w-full text-sm">
                 <thead className="bg-slate-50 text-left text-xs text-gray-500">
                   <tr>
-                    <th className="p-2">Ligne du formulaire CA3</th>
+                    <th className="p-2">Ligne du {d.result.formulaire}</th>
                     <th className="p-2 text-right">Base HT</th>
                     <th className="p-2 text-right">Montant</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y">
-                  {Object.entries(d.result.ca3).map(([k, v]) => (
-                    <tr key={k} className={/^(16|23|28)/.test(k) ? "font-semibold" : ""}>
+                  {Object.entries(d.result.lignes).map(([k, v]) => (
+                    <tr key={k} className={/^(16|23|28|399|479|500|54|59|71) /.test(k) ? "font-semibold" : ""}>
                       <td className="p-2">{k}</td>
                       <td className="p-2 text-right text-gray-500">{typeof v === "object" ? eur(v.base) : ""}</td>
                       <td className="p-2 text-right">{eur(typeof v === "object" ? v.tva : v)}</td>
@@ -357,7 +370,7 @@ function Vat({ onAsked }: { onAsked: (taskId: number, agentId: string) => void }
             <AskButton
               agentId="compta"
               label="Faire vérifier et préparer le récapitulatif par Marc"
-              instruction={`Prépare ma déclaration de TVA du ${from} au ${to} : utilise vat_return, vérifie les écritures inhabituelles (taux, catégories, doublons), puis enregistre un récapitulatif clair en HTML imprimable avec les montants à reporter ligne par ligne sur impots.gouv.fr.`}
+              instruction={`Prépare ma déclaration de TVA du ${from} au ${to} : utilise vat_return, vérifie les écritures inhabituelles (taux, catégories, doublons), puis enregistre un récapitulatif clair en HTML imprimable avec les montants à reporter ligne par ligne sur ${COUNTRIES[d.country].vatPortal}.`}
               onAsked={onAsked}
             />
           </>

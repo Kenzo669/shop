@@ -3,7 +3,8 @@
 import dynamic from "next/dynamic";
 import { useEffect, useState } from "react";
 import { AGENTS, AGENT_BY_ID } from "@/lib/agents";
-import { usd, usePoll } from "./shared";
+import { setCurrentCountry, usd, useCountry, usePoll } from "./shared";
+import { COUNTRY_LIST, type CountryId } from "@/lib/country";
 import Today from "./Today";
 import ComptaPanel from "./Compta";
 import Team from "./Team";
@@ -74,6 +75,7 @@ type State = {
   working: string[];
   aiConfigured: boolean;
   desktop: boolean;
+  country: CountryId;
   shopUrl: string;
   smtpConfigured: boolean;
   connections: { provider: string; account_email: string }[];
@@ -113,6 +115,9 @@ export default function Dashboard({
 }) {
   const isOwner = me.role === "owner";
   const [state, reloadState] = usePoll<State>("/api/state", 2000);
+  useEffect(() => {
+    if (state?.country) setCurrentCountry(state.country);
+  }, [state?.country]);
   const [data, reloadData] = usePoll<Data>("/api/data", 4000);
   const [selectedAgent, setSelectedAgent] = useState<string>("direction");
   const [selectedTask, setSelectedTask] = useState<number | null>(null);
@@ -1099,6 +1104,41 @@ function SectorPicker() {
   );
 }
 
+function CountryPicker() {
+  const country = useCountry();
+  const [saved, setSaved] = useState(false);
+  return (
+    <div className="mt-4 border-t pt-3">
+      <h3 className="text-sm font-semibold">Pays de l&apos;entreprise</h3>
+      <p className="mb-2 text-xs text-gray-500">
+        Règle la devise, les taux et la déclaration de TVA, les mentions des factures et les contrôles du planning.
+      </p>
+      <div className="flex flex-wrap gap-1.5">
+        {COUNTRY_LIST.map((c) => (
+          <button
+            key={c.id}
+            onClick={async () => {
+              const r = await fetch("/api/company", {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ country: c.id }),
+              });
+              if (r.ok) {
+                setCurrentCountry(c.id);
+                setSaved(true);
+              }
+            }}
+            className={`rounded-full border px-3 py-1 text-xs ${country === c.id ? "border-slate-800 bg-slate-800 text-white" : "hover:bg-gray-50"}`}
+          >
+            {c.flag} {c.label} · {c.currency}
+          </button>
+        ))}
+      </div>
+      {saved && <p className="mt-1 text-xs text-emerald-700">Pays enregistré ✓</p>}
+    </div>
+  );
+}
+
 function CompanyModal({
   onClose,
   isOwner,
@@ -1173,6 +1213,7 @@ function CompanyModal({
             Enregistrer
           </button>
         </div>
+        {isOwner && <CountryPicker />}
         {isOwner && <SectorPicker />}
         <Members isOwner={isOwner} />
       </div>

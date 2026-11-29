@@ -1,8 +1,31 @@
 "use client";
 
 import { useCallback, useEffect, useState, type ReactNode } from "react";
+import { currencySymbol, formatMoney, type CountryId } from "@/lib/country";
 
-export const eur = (n: number) => n.toLocaleString("fr-FR", { style: "currency", currency: "EUR" });
+// Devise et formats du pays de l'entreprise (réglé par le tableau de bord dès que l'état est chargé).
+let currentCountry: CountryId = "FR";
+const countryListeners = new Set<() => void>();
+export function setCurrentCountry(c: CountryId) {
+  if (c === currentCountry) return;
+  currentCountry = c;
+  countryListeners.forEach((f) => f());
+}
+export function useCountry(): CountryId {
+  const [c, setC] = useState(currentCountry);
+  useEffect(() => {
+    const f = () => setC(currentCountry);
+    countryListeners.add(f);
+    f();
+    return () => {
+      countryListeners.delete(f);
+    };
+  }, []);
+  return c;
+}
+/** Montant dans la devise de l'entreprise (euros ou francs suisses). */
+export const eur = (n: number) => formatMoney(n, currentCountry);
+export const moneySymbol = () => currencySymbol(currentCountry);
 export const usd = (n: number) =>
   `${n.toLocaleString("fr-FR", { minimumFractionDigits: 2, maximumFractionDigits: n < 1 ? 3 : 2 })} $`;
 

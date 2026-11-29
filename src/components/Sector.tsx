@@ -1,7 +1,7 @@
 "use client";
 
 import { Fragment, useState } from "react";
-import { AskButton, Stat, eur, postJson, usePoll } from "./shared";
+import { AskButton, Stat, eur, moneySymbol, postJson, usePoll } from "./shared";
 
 type RecipeLine = { ingredient: string; quantity: number; unit: string; cost: number };
 type Recipe = {
@@ -274,7 +274,7 @@ function Ingredients({ ingredients, reload }: { ingredients: Ingredient[]; reloa
       <div className="mb-2 flex flex-wrap items-center gap-2 text-sm">
         <input className="w-44 rounded border p-1.5" placeholder="Ingrédient" value={f.name} onChange={(e) => setF({ ...f, name: e.target.value })} />
         <input className="w-24 rounded border p-1.5" type="number" step="0.01" value={f.price_ht} onChange={(e) => setF({ ...f, price_ht: Number(e.target.value) })} aria-label="Prix HT" title="Prix d'achat HT" />
-        € HT /
+        {moneySymbol()} HT /
         <select className="rounded border p-1.5" value={f.unit} onChange={(e) => setF({ ...f, unit: e.target.value })}>
           <option>kg</option>
           <option>L</option>
@@ -522,9 +522,9 @@ function ProductForm({ product, dropshipping, onDone }: { product: Product | nul
 // ------------------------------------------------------------------ Services / freelance
 
 const RATE_FIELDS: { key: keyof Rates; label: string; suffix: string }[] = [
-  { key: "revenu_net_annuel", label: "Revenu net souhaité par an", suffix: "€" },
+  { key: "revenu_net_annuel", label: "Revenu net souhaité par an", suffix: "devise" },
   { key: "taux_charges_sociales_pct", label: "Cotisations et impôts (part du CA)", suffix: "%" },
-  { key: "charges_fixes_annuelles", label: "Charges fixes par an (logiciels, local, comptable…)", suffix: "€" },
+  { key: "charges_fixes_annuelles", label: "Charges fixes par an (logiciels, local, comptable…)", suffix: "devise" },
   { key: "jours_travailles_an", label: "Jours travaillés par an", suffix: "j" },
   { key: "taux_facturable_pct", label: "Part des jours facturés aux clients", suffix: "%" },
   { key: "heures_par_jour", label: "Heures par jour", suffix: "h" },
@@ -548,7 +548,7 @@ function RatesView({ rates, reload, onAsked }: { rates: Rates; reload: () => voi
                 reload();
               }}
             />
-            <span className="w-4 text-gray-400">{f.suffix}</span>
+            <span className="min-w-4 text-gray-400">{f.suffix === "devise" ? moneySymbol() : f.suffix}</span>
           </label>
         ))}
         <p className="pt-2 text-xs text-gray-500">

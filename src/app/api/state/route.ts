@@ -8,6 +8,7 @@ import { getSector } from "@/lib/sectors";
 import { getBudget, monthSpend } from "@/lib/billing";
 import { authed } from "@/lib/auth";
 import { desktopMode } from "@/lib/apikey";
+import { getCountry } from "@/lib/company";
 
 export const dynamic = "force-dynamic";
 
@@ -21,6 +22,7 @@ function GET_handler() {
     working: working.map((w) => w.agent_id),
     aiConfigured: aiConfigured(),
     desktop: desktopMode(),
+    country: getCountry(),
     shopUrl: process.env.EQUIPIA_SHOP_URL ?? "",
     smtpConfigured: smtpConfigured(),
     mcpCount: listMcp().length,

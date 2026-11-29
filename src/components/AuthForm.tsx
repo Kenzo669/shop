@@ -3,11 +3,12 @@
 import Link from "next/link";
 import { useState } from "react";
 import { SECTORS } from "@/lib/sector-info";
+import { COUNTRY_LIST } from "@/lib/country";
 
 type Mode = "login" | "signup" | "join";
 
 export default function AuthForm({ mode, token, orgName }: { mode: Mode; token?: string; orgName?: string }) {
-  const [f, setF] = useState({ name: "", email: "", password: "", orgName: "", sector: "general" });
+  const [f, setF] = useState({ name: "", email: "", password: "", orgName: "", sector: "general", country: "FR" });
   const [hasAccount, setHasAccount] = useState(false);
   const [err, setErr] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
@@ -59,6 +60,23 @@ export default function AuthForm({ mode, token, orgName }: { mode: Mode; token?:
           )}
           {mode === "signup" && (
             <Field label="Nom de votre entreprise" value={f.orgName} onChange={(v) => setF({ ...f, orgName: v })} autoComplete="organization" />
+          )}
+          {mode === "signup" && (
+            <label className="block text-sm">
+              <span className="text-gray-600">Pays de l&apos;entreprise</span>
+              <select
+                value={f.country}
+                onChange={(e) => setF({ ...f, country: e.target.value })}
+                className="mt-1 w-full rounded-lg border p-2.5 outline-none focus:ring-2 focus:ring-slate-300"
+              >
+                {COUNTRY_LIST.map((c) => (
+                  <option key={c.id} value={c.id}>
+                    {c.flag} {c.label} ({c.currency})
+                  </option>
+                ))}
+              </select>
+              <span className="text-xs text-gray-400">Règle la devise, la TVA, les factures et les règles du planning.</span>
+            </label>
           )}
           {mode === "signup" && (
             <label className="block text-sm">

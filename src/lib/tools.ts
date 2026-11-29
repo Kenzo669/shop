@@ -8,6 +8,7 @@ import { addLog, db, filesDir } from "./db";
 import { AGENTS, type AgentDef } from "./agents";
 import { calendarCreate, calendarList, gmailRead, gmailSearch, googleConnected } from "./google";
 import { addDays, createInvoice, listInvoices, markInvoicePaid, mondayOf, vatReturn, weekPlanning } from "./business";
+import { getCountryInfo } from "./company";
 import {
   getRateInputs,
   getSector,
@@ -203,12 +204,12 @@ function comptaTools(): AnyTool[] {
         label: z.string(),
         category: z.string().describe("ex. Ventes, Logiciels, Loyer, Déplacements, Salaires"),
         amount: z.number().describe("TTC ; positif = recette, négatif = dépense"),
-        vat_rate: z.number().optional().describe("Taux de TVA en %, 20 par défaut"),
+        vat_rate: z.number().optional().describe(`Taux de TVA en % : ${getCountryInfo().vatRateHelp} ; ${getCountryInfo().standardRate} par défaut`),
       }),
       run: async ({ date, label, category, amount, vat_rate }) => {
         const r = db
           .prepare("INSERT INTO transactions (date, label, category, amount, vat_rate) VALUES (?, ?, ?, ?, ?)")
-          .run(date, label, category, amount, vat_rate ?? 20);
+          .run(date, label, category, amount, vat_rate ?? getCountryInfo().standardRate);
         return `Écriture n°${r.lastInsertRowid} enregistrée.`;
       },
     }),
@@ -277,7 +278,7 @@ function invoiceTools(): AnyTool[] {
               label: z.string(),
               qty: z.number(),
               unit_price_ht: z.number(),
-              vat_rate: z.number().describe("20, 10, 5.5, 2.1 ou 0"),
+              vat_rate: z.number().describe(getCountryInfo().vatRateHelp),
             }),
           )
           .min(1),
@@ -515,7 +516,7 @@ export function sectorTools(canEdit: boolean): AnyTool[] {
           category: z.string().optional().describe("Entrée, Plat, Dessert, Boisson…"),
           portions: z.number().positive(),
           price_ttc: z.number().min(0).describe("Prix de vente TTC d'une portion"),
-          vat_rate: z.number().optional().describe("10 sur place par défaut"),
+          vat_rate: z.number().optional().describe(`Taux de TVA du plat en % (${getCountryInfo().vatRateHelp})`),
           items: z.array(z.object({ ingredient: z.string(), quantity: z.number().positive() })).min(1),
         }),
         run: async (r) => {
