@@ -23,7 +23,16 @@ S'y ajoutent `404.html`, `sitemap.xml` et `robots.txt`.
 
 ## La carte
 
-La carte complète (`menu/index.html`) reprend celle du site Wix, avec les prix. Pour changer un prix, modifier la ligne du plat ainsi que les données Google (`application/ld+json`) en haut de la même page.
+La carte (`menu/index.html`) reprend **mot pour mot** celle du site Wix. Elle est générée à partir de `outils/carte.py` :
+
+1. Modifier un plat, un prix ou une description dans `outils/carte.py`.
+2. Lancer `python3 outils/build_menu.py` : la page et les données Google sont mises à jour.
+
+Photos des plats : `images/carte/<nom>.webp` (format 4:3, assiette noire sur ardoise sombre, vue de trois quarts, lumière chaude). Un plat dont la photo existe l'affiche automatiquement à la prochaine génération.
+
+- [x] Faites : entrecote, daurade, filet-mignon
+- [ ] À retoucher depuis les photos Wix : cote-de-boeuf, vacherin, tartiflette, profiteroles, danemark, kinder-bueno, cafe-glace, caramelita, fruitiere, fraisier, limoncello, valaisan, williams
+- [ ] À générer (pas de photo sur Wix) : salade-verte, salade-melee, burger-du-mois, paulette, josette, ginette, jeanine, bernard, jean, fernand, lucien, dede, augustin, burger-gamin, steak-hache, poulet-pane, tiramisu, tarte-tatin, panacotta, cafe-gourmand
 
 ## Photos
 

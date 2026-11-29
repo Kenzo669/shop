@@ -177,10 +177,19 @@ section { padding: clamp(80px, 10vw, 140px) 0; }
 .menu-jump a:hover { color: var(--text); border-color: var(--gold); }
 .menu-section { scroll-margin-top: 100px; }
 .menu-section > p { color: var(--muted); }
-.menu-item { display: grid; grid-template-columns: 1fr auto; gap: 4px 20px; padding: 20px 0; border-bottom: 1px solid var(--line); }
-.menu-item h3 { margin: 0; font-size: 1.45rem; }
-.menu-item .price { font-family: var(--font-title); font-size: 1.4rem; color: var(--gold); white-space: nowrap; }
+.menu-item { display: flex; gap: 22px; align-items: flex-start; padding: 22px 0; border-bottom: 1px solid var(--line); }
+.menu-item .dish { flex: none; width: 150px; height: auto; aspect-ratio: 4 / 3; object-fit: cover; border-radius: 3px; background: var(--card); }
+.menu-item .txt { flex: 1; display: grid; grid-template-columns: 1fr auto; gap: 6px 20px; align-content: start; }
+.menu-item h3 { margin: 0; font-family: var(--font-body); font-weight: 500; font-size: 1rem; letter-spacing: .06em; line-height: 1.4; }
+.menu-item .price { font-family: var(--font-title); font-size: 1.3rem; color: var(--gold); white-space: nowrap; line-height: 1.1; }
 .menu-item p { grid-column: 1 / -1; margin: 0; color: var(--muted); font-size: .97rem; }
+.menu-section .sub { color: var(--muted); margin: -8px 0 8px; font-style: italic; font-family: var(--font-title); font-size: 1.15rem; }
+.price-lines { grid-column: 1 / -1; list-style: none; padding: 0; margin: 6px 0 0; }
+.price-lines li { display: flex; justify-content: space-between; gap: 16px; padding: 4px 0; color: var(--muted); }
+.saveur-title { margin-top: 14px !important; color: var(--text) !important; }
+.saveurs { grid-column: 1 / -1; list-style: none; padding: 0; margin: 4px 0 0; display: flex; flex-wrap: wrap; gap: 8px; }
+.saveurs li { font-size: .78rem; letter-spacing: .1em; border: 1px solid var(--line); border-radius: 999px; padding: .35em .9em; color: var(--muted); }
+@media (max-width: 640px) { .menu-item .dish { width: 104px; } .menu-item { gap: 14px; } }
 .note { border-left: 2px solid var(--gold); padding: 6px 20px; color: var(--muted); }
 .features { display: grid; grid-template-columns: repeat(3, 1fr); gap: 22px; }
 .feature { background: var(--card); border: 1px solid var(--line); padding: 32px; }
