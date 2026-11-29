@@ -3,21 +3,21 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>La Fabrik' à Sion · Restaurant & burgers maison · Vieille ville de Sion</title>
-  <meta name="description" content="Restaurant La Fabrik' à Sion, Rue du Rhône 11 en vieille ville : burgers maison au bœuf 150 g, raclette, reblochon, option végétarienne, frites maison, terrasse. Réservez au 027 321 14 25.">
+  <title>La Fabrik' à Sion · Restaurant en vieille ville · Plats du jour, plancha, burgers</title>
+  <meta name="description" content="Restaurant La Fabrik' à Sion, Rue du Rhône 11 en vieille ville : plats du jour à midi, viandes à la plancha, poisson, burgers maison, desserts et vins du Valais. Terrasse. Réservez au 027 321 14 25.">
   <link rel="canonical" href="https://www.lafabrikasion.com/">
-  <meta name="theme-color" content="#15110d">
+  <meta name="theme-color" content="#44523a">
   <meta property="og:type" content="restaurant">
   <meta property="og:locale" content="fr_CH">
   <meta property="og:site_name" content="La Fabrik' à Sion">
-  <meta property="og:title" content="La Fabrik' à Sion · Burgers maison en vieille ville">
-  <meta property="og:description" content="Burgers maison, frites maison et terrasse au cœur de la vieille ville de Sion. Réservez votre table.">
+  <meta property="og:title" content="La Fabrik' à Sion · Restaurant en vieille ville">
+  <meta property="og:description" content="Plats du jour, plancha, burgers maison et terrasse au cœur de la vieille ville de Sion.">
   <meta property="og:url" content="https://www.lafabrikasion.com/">
-  <meta property="og:image" content="https://www.lafabrikasion.com/images/burger.jpg">
-  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E🍔%3C/text%3E%3C/svg%3E">
+  <meta property="og:image" content="https://www.lafabrikasion.com/images/facade.jpg">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='18' fill='%2344523a'/%3E%3Ctext x='50' y='72' font-family='Georgia' font-size='64' text-anchor='middle' fill='%23f7f1e6'%3EF%3C/text%3E%3C/svg%3E">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;800&family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@500&family=DM+Serif+Display&family=Karla:wght@400;600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="/style.css">
 
   <script type="application/ld+json">
@@ -26,10 +26,10 @@
     "@type": "Restaurant",
     "name": "La Fabrik' à Sion",
     "url": "https://www.lafabrikasion.com/",
-    "image": "https://www.lafabrikasion.com/images/burger.jpg",
+    "image": ["https://www.lafabrikasion.com/images/facade.jpg"],
     "telephone": "+41 27 321 14 25",
-    "servesCuisine": ["Burgers", "Cuisine suisse", "Grillades", "Végétarien"],
-    "priceRange": "CHF 17–28",
+    "servesCuisine": ["Brasserie", "Cuisine suisse", "Grillades", "Burgers", "Végétarien"],
+    "priceRange": "CHF 17–40",
     "acceptsReservations": "True",
     "menu": "https://www.lafabrikasion.com/menu",
     "address": {
@@ -54,14 +54,14 @@
 
   <header class="header">
     <div class="wrap">
-      <a class="logo" href="/">La Fabrik<span>'</span> à Sion</a>
+      <a class="logo" href="/"><b>La Fabrik'</b><small>à Sion · Restaurant</small></a>
       <button class="menu-toggle" aria-label="Ouvrir le menu" aria-expanded="false">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
       </button>
       <nav class="nav" aria-label="Navigation principale">
         <a href="/" aria-current="page">Accueil</a>
-        <a href="/menu">Menu</a>
-        <a href="/experiences">Expérience</a>
+        <a href="/menu">La carte</a>
+        <a href="/experiences">Le lieu</a>
         <a href="/#infos">Infos & accès</a>
         <a class="btn btn-primary" href="/réservations">Réserver</a>
       </nav>
@@ -69,151 +69,154 @@
   </header>
 
   <main id="main">
-    <!-- ===== HÉROS 3D ===== -->
+    <!-- ===== HÉROS ===== -->
     <section class="hero">
       <div class="wrap hero-grid">
-        <div class="hero-text">
-          <span class="eyebrow reveal">Restaurant · Vieille ville de Sion</span>
-          <h1 class="reveal d1">Des burgers <span class="accent">faits maison</span>, au cœur de Sion.</h1>
-          <p class="lead reveal d2">Bœuf 150 g, raclette du Valais, reblochon, frites maison et une terrasse dans la vieille ville. Ici, tout est fabriqué sur place.</p>
+        <div>
+          <span class="kicker reveal">Vieille ville de Sion</span>
+          <h1 class="reveal d1">Une cuisine <span class="terra">généreuse</span>, faite maison, au cœur de Sion.</h1>
+          <p class="lead reveal d2">Plats du jour à midi, viandes à la plancha, poisson, burgers et desserts maison. Avec un verre de vin du Valais, en salle ou en terrasse.</p>
           <div class="hero-cta reveal d3">
-            <a class="btn btn-primary" href="/réservations">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="17" rx="2"/><path d="M3 9h18M8 2v4M16 2v4"/></svg>
-              Réserver une table
-            </a>
-            <a class="btn btn-ghost" href="/menu">Voir le menu</a>
+            <a class="btn btn-primary" href="/réservations">Réserver une table</a>
+            <a class="btn btn-outline" href="/menu">Voir la carte</a>
           </div>
-          <div class="hero-badges reveal d3">
-            <span class="badge" data-open-status>Horaires</span>
-            <span class="badge">📍 Rue du Rhône 11</span>
-            <span class="badge">☀️ Terrasse</span>
+          <div class="hero-meta reveal d3">
+            <span class="status" data-open-status>Horaires</span>
+            <span>Rue du Rhône 11</span>
+            <a href="tel:+41273211425">027 321 14 25</a>
           </div>
         </div>
-        <div id="burger-stage" aria-hidden="true">
-          <canvas id="burger-canvas"></canvas>
-          <div class="burger-fallback">🍔</div>
+
+        <div class="stack intro" id="stack" aria-hidden="true">
+          <div class="stack-inner">
+            <figure class="plate p1"><img src="/images/emince-poulet.webp" alt="" width="1239" height="1269"><figcaption>Le plat du jour</figcaption></figure>
+            <figure class="plate p2"><img src="/images/assiette-valaisanne.webp" alt="" width="896" height="1195"><figcaption>Saveurs du Valais</figcaption></figure>
+            <figure class="plate p3"><img src="/images/entrecote.webp" alt="" width="1522" height="1600"><figcaption>À la plancha</figcaption></figure>
+          </div>
         </div>
       </div>
-      <div class="scroll-hint">Défiler</div>
     </section>
 
-    <div class="marquee" aria-hidden="true">
-      <div class="marquee-track">
-        <span>Burgers maison</span><span>Frites maison</span><span>Raclette du Valais</span><span>Terrasse</span><span>Vins du Valais</span><span>Burger du mois</span>
-        <span>Burgers maison</span><span>Frites maison</span><span>Raclette du Valais</span><span>Terrasse</span><span>Vins du Valais</span><span>Burger du mois</span>
+    <div class="band" aria-hidden="true">
+      <div class="band-track">
+        <span>Plats du jour</span><span>Viandes à la plancha</span><span>Poisson</span><span>Burgers maison</span><span>Frites maison</span><span>Desserts</span><span>Vins du Valais</span><span>Terrasse</span>
+        <span>Plats du jour</span><span>Viandes à la plancha</span><span>Poisson</span><span>Burgers maison</span><span>Frites maison</span><span>Desserts</span><span>Vins du Valais</span><span>Terrasse</span>
       </div>
     </div>
 
-    <!-- ===== CONCEPT ===== -->
+    <!-- ===== LA CARTE EN BREF ===== -->
     <section>
       <div class="wrap">
         <div class="section-head reveal">
-          <span class="eyebrow">La Fabrik'</span>
-          <h2>Une cuisine généreuse, un lieu chaleureux.</h2>
-          <p>Burgers, viandes à la plancha, poisson et options végétariennes : une carte variée à partager entre amis, en famille ou en groupe, dans une ambiance conviviale.</p>
+          <span class="kicker">La carte</span>
+          <h2>De la pause de midi au dîner entre amis.</h2>
+          <p>Une carte variée, avec de la viande, du poisson et des options végétariennes, pour tous les appétits et tous les âges.</p>
         </div>
-        <div class="features">
-          <article class="feature reveal">
-            <div class="ico">🥩</div>
-            <h3>Fait maison</h3>
-            <p>Steak de bœuf de 150 g, sauce maison, compotée d'oignons et frites maison avec chaque burger.</p>
+        <div class="cats">
+          <article class="cat tilt reveal">
+            <div class="ph"><img src="/images/emince-poulet.webp" alt="Émincé de poulet sauce crème, penne et haricots verts" loading="lazy" width="1239" height="1269"></div>
+            <div class="body"><span class="chip">À midi</span><h3>Les plats du jour</h3><p>Des menus du jour variés et un service rapide, pour la pause de midi.</p></div>
           </article>
-          <article class="feature reveal d1">
-            <div class="ico">🧀</div>
-            <h3>Saveurs du terroir</h3>
-            <p>Raclette, jambon cru, reblochon, chèvre et miel. Et chaque mois, un nouveau burger de saison.</p>
+          <article class="cat tilt reveal d1">
+            <div class="ph"><img src="/images/entrecote.webp" alt="Entrecôte grillée, beurre aux herbes, frites maison et haricots verts" loading="lazy" width="1522" height="1600"></div>
+            <div class="body"><span class="chip">Midi & soir</span><h3>Plancha & grillades</h3><p>Viandes à la plancha, poisson grillé, frites maison et légumes de saison.</p></div>
           </article>
-          <article class="feature reveal d2">
-            <div class="ico">🍷</div>
-            <h3>Terrasse en vieille ville</h3>
-            <p>Une terrasse à deux pas des châteaux, avec une sélection de vins du Valais pour accompagner le repas.</p>
+          <article class="cat tilt reveal d2">
+            <div class="ph"><img src="/images/assiette-valaisanne.webp" alt="Assiette de saucisse, salade verte et sauce au fromage" loading="lazy" width="896" height="1195"></div>
+            <div class="body"><span class="chip">Maison</span><h3>Burgers & terroir</h3><p>Raclette, reblochon, jambon cru : nos burgers maison et les saveurs de la région.</p></div>
           </article>
         </div>
+        <p class="reveal" style="margin-top:40px"><a class="btn btn-outline" href="/menu">Toute la carte →</a></p>
       </div>
     </section>
 
-    <!-- ===== BURGERS STARS ===== -->
-    <section class="alt">
+    <!-- ===== ASSIETTES EN RELIEF (photos détourées, s'affiche quand les fichiers sont dans images/plats/) ===== -->
+    <section class="alt floating" id="floating" hidden>
       <div class="wrap">
         <div class="section-head reveal">
-          <span class="eyebrow">Nos stars</span>
-          <h2>Les burgers qui font revenir.</h2>
-          <p>Tous servis avec frites maison. Survolez les cartes 👀</p>
+          <span class="kicker">Dans nos assiettes</span>
+          <h2>Ça se passe en cuisine.</h2>
         </div>
-        <div class="burgers">
-          <article class="burger-card reveal">
-            <span class="tag">Du mois</span>
-            <div class="emoji">✨</div>
-            <h3>Le burger du mois</h3>
-            <p>Il change au fil des mois et des saisons. Demandez celui du moment !</p>
-            <div class="price">27.–</div>
-          </article>
-          <article class="burger-card reveal d1">
-            <div class="emoji">🏔️</div>
-            <h3>Jean le Valaisan</h3>
-            <p>Bœuf 150 g, raclette, tranches de jambon cru grillées, compotée d'oignons, salade, tomate, sauce maison.</p>
-            <div class="price">28.–</div>
-          </article>
-          <article class="burger-card reveal d2">
-            <div class="emoji">🧀</div>
-            <h3>Bernard le Savoyard</h3>
-            <p>Bœuf 150 g, reblochon, lard grillé, compotée d'oignons, salade, tomate, sauce maison.</p>
-            <div class="price">28.–</div>
-          </article>
-          <article class="burger-card reveal d3">
-            <span class="tag veg">Végé</span>
-            <div class="emoji">🌱</div>
-            <h3>Augustin le Végétarien</h3>
-            <p>Steak de légumineuses, raclette, compotée d'oignons, salade, tomate, sauce maison.</p>
-            <div class="price">28.–</div>
-          </article>
+        <div class="float-grid">
+          <figure class="float"><img src="/images/plats/entrecote.png" alt="Entrecôte, beurre maison, frites et haricots" loading="lazy"><figcaption>Entrecôte, beurre maison</figcaption></figure>
+          <figure class="float"><img src="/images/plats/burger.png" alt="Burger maison et rösti" loading="lazy"><figcaption>Burger maison & rösti</figcaption></figure>
+          <figure class="float"><img src="/images/plats/pates-boeuf.png" alt="Tagliatelles et ragoût de bœuf" loading="lazy"><figcaption>Tagliatelles au bœuf mijoté</figcaption></figure>
+          <figure class="float"><img src="/images/plats/profiteroles.png" alt="Profiteroles, glace vanille et chocolat chaud" loading="lazy"><figcaption>Profiteroles</figcaption></figure>
         </div>
-        <p class="reveal" style="margin-top:36px"><a class="btn btn-ghost" href="/menu">Voir toute la carte →</a></p>
       </div>
     </section>
 
-    <!-- ===== GALERIE ===== -->
+    <!-- ===== ARDOISE ===== -->
+    <section class="alt">
+      <div class="wrap slate-wrap">
+        <div class="reveal">
+          <span class="kicker">Chaque jour</span>
+          <h2>L'ardoise change, l'accueil reste.</h2>
+          <p class="soft">À midi, retrouvez nos plats du jour sur l'ardoise. Et chaque mois, le chef imagine un nouveau burger de saison.</p>
+          <p class="soft">Pour les enfants jusqu'à 10 ans, un menu « gamins » à 17.–.</p>
+          <a class="btn btn-primary" href="/réservations">Réserver pour midi</a>
+        </div>
+        <div class="slate reveal d1" role="img" aria-label="Ardoise du restaurant">
+          <h3>Sur l'ardoise</h3>
+          <ul>
+            <li><span>Le plat du jour</span><span>midi</span></li>
+            <li><span>Le burger du mois</span><span>27.–</span></li>
+            <li><span>Nos burgers maison</span><span>28.–</span></li>
+            <li><span>La plancha du moment</span><span>soir</span></li>
+            <li><span>Menu des gamins</span><span>17.–</span></li>
+          </ul>
+          <p class="foot">+ les vins du Valais au verre</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===== LA FAÇADE / LE LIEU ===== -->
+    <section class="place">
+      <div class="pic"><img src="/images/facade.webp" alt="Façade et terrasse de La Fabrik' à Sion, Rue du Rhône" loading="lazy" data-parallax width="1200" height="1600"></div>
+      <div class="txt">
+        <span class="kicker">Le lieu</span>
+        <h2 class="reveal">Une terrasse au cœur de la vieille ville.</h2>
+        <p class="reveal d1">Volets rouges, balcons en fer forgé et pavés : La Fabrik' vous accueille Rue du Rhône, à deux pas des châteaux de Valère et Tourbillon.</p>
+        <div class="facts reveal d2">
+          <div><strong>Terrasse</strong><span>aux beaux jours</span></div>
+          <div><strong>Groupes</strong><span>sur réservation</span></div>
+          <div><strong>Familles</strong><span>menu enfant 17.–</span></div>
+          <div><strong>Vins</strong><span>du Valais</span></div>
+        </div>
+        <a class="btn btn-light reveal d3" href="/experiences">Découvrir le lieu</a>
+      </div>
+    </section>
+
+    <!-- ===== LA SALLE ===== -->
     <section>
-      <div class="wrap">
-        <div class="section-head reveal">
-          <span class="eyebrow">En images</span>
-          <h2>Venez voir par vous-même.</h2>
+      <div class="wrap room">
+        <div class="reveal">
+          <span class="kicker">En salle</span>
+          <h2>Bois, brique et lumière douce.</h2>
+          <p class="soft">Une salle chaleureuse pour les déjeuners d'affaires, les repas de famille ou les soirées entre amis. Pour un anniversaire ou une sortie d'équipe, appelez-nous : on s'occupe de tout.</p>
+          <div class="hero-cta">
+            <a class="btn btn-primary" href="/réservations">Réserver</a>
+            <a class="btn btn-outline" href="tel:+41273211425">027 321 14 25</a>
+          </div>
         </div>
-        <div class="gallery">
-          <figure class="reveal"><div class="ph">🍔</div><img src="/images/burger.jpg" alt="Burger maison de La Fabrik' à Sion" loading="lazy" onerror="this.remove()" style="position:absolute;inset:0"><figcaption>Nos burgers</figcaption></figure>
-          <figure class="reveal d1"><div class="ph">🍟</div><img src="/images/frites.jpg" alt="Frites maison" loading="lazy" onerror="this.remove()" style="position:absolute;inset:0"><figcaption>Frites maison</figcaption></figure>
-          <figure class="reveal d2"><div class="ph">🪑</div><img src="/images/salle.jpg" alt="Salle du restaurant La Fabrik'" loading="lazy" onerror="this.remove()" style="position:absolute;inset:0"><figcaption>La salle</figcaption></figure>
-          <figure class="reveal d1"><div class="ph">☀️</div><img src="/images/terrasse.jpg" alt="Terrasse de La Fabrik' dans la vieille ville de Sion" loading="lazy" onerror="this.remove()" style="position:absolute;inset:0"><figcaption>La terrasse</figcaption></figure>
-          <figure class="reveal d2"><div class="ph">🍷</div><img src="/images/vins.jpg" alt="Vins du Valais" loading="lazy" onerror="this.remove()" style="position:absolute;inset:0"><figcaption>Vins du Valais</figcaption></figure>
-          <figure class="reveal d3"><div class="ph">🏰</div><img src="/images/vieille-ville.jpg" alt="Vieille ville de Sion" loading="lazy" onerror="this.remove()" style="position:absolute;inset:0"><figcaption>Vieille ville</figcaption></figure>
-        </div>
-      </div>
-    </section>
-
-    <!-- ===== CHIFFRES ===== -->
-    <section class="alt">
-      <div class="wrap stats">
-        <div class="stat reveal"><strong>150 g</strong><span>de bœuf par burger</span></div>
-        <div class="stat reveal d1"><strong>100 %</strong><span>frites maison</span></div>
-        <div class="stat reveal d2"><strong>1</strong><span>nouveau burger chaque mois</span></div>
-        <div class="stat reveal d3"><strong>17.–</strong><span>menu enfant (jusqu'à 10 ans)</span></div>
+        <img class="pic reveal d1" src="/images/salle.webp" alt="La salle du restaurant La Fabrik' : tables en bois, chaises bistrot, mur de briques et ardoises" loading="lazy" width="1080" height="1068">
       </div>
     </section>
 
     <!-- ===== INFOS PRATIQUES ===== -->
-    <section id="infos">
+    <section id="infos" class="alt">
       <div class="wrap">
         <div class="section-head reveal">
-          <span class="eyebrow">Infos & accès</span>
+          <span class="kicker">Infos & accès</span>
           <h2>On vous attend.</h2>
         </div>
         <div class="info-grid">
           <div class="info-card reveal">
             <h3>Contact</h3>
             <ul class="contact-list">
-              <li>📍 <a href="https://www.google.com/maps/search/?api=1&query=La+Fabrik+%C3%A0+Sion+Rue+du+Rh%C3%B4ne+11+1950+Sion" target="_blank" rel="noopener">Rue du Rhône 11, 1950 Sion</a></li>
-              <li>📞 <a href="tel:+41273211425">027 321 14 25</a></li>
-              <li>📸 <a href="https://www.instagram.com/la_fabrik_a_sion/" target="_blank" rel="noopener">@la_fabrik_a_sion</a></li>
+              <li><a href="https://www.google.com/maps/search/?api=1&query=La+Fabrik+%C3%A0+Sion+Rue+du+Rh%C3%B4ne+11+1950+Sion" target="_blank" rel="noopener">Rue du Rhône 11, 1950 Sion</a></li>
+              <li><a href="tel:+41273211425">027 321 14 25</a></li>
+              <li><a href="https://www.instagram.com/la_fabrik_a_sion/" target="_blank" rel="noopener">@la_fabrik_a_sion</a></li>
             </ul>
             <h3>Horaires</h3>
             <table class="hours">
@@ -234,17 +237,14 @@
       </div>
     </section>
 
-    <!-- ===== CTA FINAL ===== -->
-    <section style="padding-top:0">
-      <div class="wrap">
-        <div class="cta-band reveal">
-          <h2>Une table pour ce soir ?</h2>
-          <p class="muted">Réservez en un clic ou appelez-nous directement.</p>
-          <div class="hero-cta">
-            <a class="btn btn-primary" href="/réservations">Réserver</a>
-            <a class="btn btn-ghost" href="tel:+41273211425">📞 027 321 14 25</a>
-          </div>
-        </div>
+    <!-- ===== APPEL FINAL ===== -->
+    <section class="cta-band">
+      <img src="/images/salle.webp" alt="" loading="lazy">
+      <h2>Une table pour ce midi ou ce soir ?</h2>
+      <p>Réservez en ligne ou appelez-nous directement.</p>
+      <div class="hero-cta">
+        <a class="btn btn-primary" href="/réservations">Réserver</a>
+        <a class="btn btn-light" href="tel:+41273211425">027 321 14 25</a>
       </div>
     </section>
   </main>
@@ -252,25 +252,29 @@
   <footer class="footer">
     <div class="wrap footer-grid">
       <div>
-        <a class="logo" href="/">La Fabrik<span class="accent">'</span> à Sion</a>
-        <p style="margin-top:12px">Restaurant & burgers maison<br>Rue du Rhône 11, 1950 Sion</p>
+        <a class="logo" href="/"><b>La Fabrik'</b><small>à Sion · Restaurant</small></a>
+        <p style="margin-top:16px">Rue du Rhône 11, 1950 Sion<br><a href="tel:+41273211425">027 321 14 25</a></p>
         <div class="socials">
           <a href="https://www.instagram.com/la_fabrik_a_sion/" target="_blank" rel="noopener" aria-label="Instagram"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="1" fill="currentColor"/></svg></a>
           <a href="https://www.facebook.com/Lafabrikasion" target="_blank" rel="noopener" aria-label="Facebook"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M14 8h3V4h-3c-2.8 0-5 2.2-5 5v2H7v4h2v9h4v-9h3l1-4h-4V9c0-.6.4-1 1-1z"/></svg></a>
         </div>
       </div>
       <div>
+        <h4>Le restaurant</h4>
         <ul>
-          <li><a href="/menu">Menu</a></li>
-          <li><a href="/experiences">Expérience</a></li>
+          <li><a href="/menu">La carte</a></li>
+          <li><a href="/experiences">Le lieu</a></li>
           <li><a href="/réservations">Réservations</a></li>
         </ul>
       </div>
       <div>
+        <h4>Horaires</h4>
         <ul>
-          <li><a href="tel:+41273211425">027 321 14 25</a></li>
-          <li>© <span data-year>2026</span> La Fabrik' à Sion</li>
+          <li>Lun & jeu : midi</li>
+          <li>Mar, mer, ven, sam : midi & soir</li>
+          <li>Dimanche : fermé</li>
         </ul>
+        <p style="margin-top:16px">© <span data-year>2026</span> La Fabrik' à Sion</p>
       </div>
     </div>
   </footer>
@@ -281,8 +285,6 @@
     <a href="https://www.google.com/maps/dir/?api=1&destination=Rue+du+Rh%C3%B4ne+11+1950+Sion" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s7-6.2 7-12a7 7 0 1 0-14 0c0 5.8 7 12 7 12z"/><circle cx="12" cy="10" r="2.5"/></svg>Itinéraire</a>
   </nav>
 
-  <script type="importmap">{ "imports": { "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js" } }</script>
-  <script type="module" src="/burger.js"></script>
   <script src="/app.js" defer></script>
 </body>
 </html>

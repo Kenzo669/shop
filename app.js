@@ -45,16 +45,74 @@ const io = new IntersectionObserver(
 );
 document.querySelectorAll(".reveal").forEach((el) => io.observe(el));
 
-/* ---------- Cartes en 3D qui suivent la souris ---------- */
-if (window.matchMedia("(hover: hover)").matches) {
-  document.querySelectorAll(".burger-card").forEach((card) => {
+/* ---------- Effets 3D ---------- */
+const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+const finePointer = window.matchMedia("(hover: hover)").matches;
+
+// Cartes et assiettes qui s'inclinent sous la souris
+if (finePointer && !reduce) {
+  document.querySelectorAll(".tilt, .float").forEach((card) => {
     card.addEventListener("mousemove", (e) => {
       const r = card.getBoundingClientRect();
       const x = (e.clientX - r.left) / r.width - 0.5;
       const y = (e.clientY - r.top) / r.height - 0.5;
-      card.style.transform = `rotateY(${x * 14}deg) rotateX(${-y * 14}deg) translateZ(10px)`;
+      card.style.transform = `rotateY(${x * 12}deg) rotateX(${-y * 12}deg)`;
     });
     card.addEventListener("mouseleave", () => (card.style.transform = ""));
+  });
+}
+
+// Pile de photos du héros : arrivée, suit la souris, s'ouvre en éventail au défilement
+const stack = document.getElementById("stack");
+if (stack) {
+  const inner = stack.querySelector(".stack-inner");
+  const plates = stack.querySelectorAll(".plate");
+  const base = ["translateZ(-60px) rotate(-7deg)", "translateZ(-20px) rotate(6deg)", "translateZ(40px) rotate(-1deg)"]; // = style.css
+  requestAnimationFrame(() => setTimeout(() => stack.classList.remove("intro"), 150));
+  let mx = 0, my = 0;
+  if (finePointer && !reduce) {
+    window.addEventListener("pointermove", (e) => {
+      mx = e.clientX / innerWidth - 0.5; my = e.clientY / innerHeight - 0.5;
+      inner.style.transform = `rotateY(${mx * 14}deg) rotateX(${-my * 10}deg)`;
+    }, { passive: true });
+  }
+  if (!reduce) {
+    const spread = [[-1, -1], [1, -0.6], [0, 1]];
+    window.addEventListener("scroll", () => {
+      if (stack.classList.contains("intro")) return;
+      const k = Math.min(1, scrollY / 500);
+      plates.forEach((p, i) => {
+        const [sx, sy] = spread[i];
+        p.style.transform = `${base[i]} translate(${sx * k * 40}px, ${sy * k * 30}px) translateZ(${k * 30 * (i - 1)}px)`;
+      });
+    }, { passive: true });
+  }
+}
+
+// Parallaxe de la façade
+const par = document.querySelectorAll("[data-parallax]");
+if (par.length && !reduce) {
+  const tick = () => par.forEach((img) => {
+    const r = img.parentElement.getBoundingClientRect();
+    if (r.bottom < 0 || r.top > innerHeight) return;
+    const k = (r.top + r.height / 2 - innerHeight / 2) / innerHeight;
+    img.style.transform = `translateY(${k * -60}px) scale(1.05)`;
+  });
+  window.addEventListener("scroll", tick, { passive: true });
+  tick();
+}
+
+// Section des assiettes détourées : n'apparaît que si les photos sont présentes
+const floating = document.getElementById("floating");
+if (floating) {
+  const imgs = floating.querySelectorAll("img");
+  imgs.forEach((img) => {
+    const show = () => { floating.hidden = false; };
+    const hide = () => img.closest("figure").remove();
+    if (img.complete) (img.naturalWidth ? show() : hide());
+    img.addEventListener("load", show);
+    img.addEventListener("error", hide);
+    img.loading = "eager";
   });
 }
 

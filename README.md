@@ -1,7 +1,7 @@
 # La Fabrik' à Sion — site du restaurant
 
 Site du restaurant **La Fabrik' à Sion** (Rue du Rhône 11, 1950 Sion), qui remplace le site Wix.
-HTML/CSS/JS pur avec un burger 3D (Three.js). Aucun abonnement, aucun outil à installer.
+HTML/CSS/JS pur, effets de profondeur en CSS 3D, sans bibliothèque. Aucun abonnement, aucun outil à installer.
 
 ## Pages (mêmes adresses que l'ancien site Wix, pour garder le référencement Google)
 
@@ -16,12 +16,11 @@ S'y ajoutent `404.html`, `sitemap.xml` et `robots.txt`.
 
 ## À vérifier ou compléter avec le restaurant
 
-- [ ] **Photos** : déposer dans `images/` les fichiers `burger.jpg`, `frites.jpg`, `salle.jpg`, `terrasse.jpg`, `vins.jpg` et `vieille-ville.jpg` (format paysage, environ 1600 px de large, moins de 300 Ko). Tant qu'une photo manque, un emoji s'affiche à sa place.
-- [ ] **Horaires** : ils sont repris du site Wix, mais d'autres annuaires donnent des horaires différents. Ils sont à confirmer, puis à modifier à 3 endroits : `HORAIRES` en haut de `app.js`, les tableaux `.hours` de `index.html` et de `réservations/index.html`, et `openingHoursSpecification` dans `index.html`.
-- [ ] **4ᵉ burger** (chèvre, miel, sauce espelette) : son vrai nom n'a pas été trouvé. Il s'appelle « Le Chèvre-Miel » en attendant.
-- [ ] **Reste de la carte** : entrées, plats à la plancha, poisson, desserts, boissons et vins (avec leurs prix) sont à ajouter dans `menu/index.html`.
-- [ ] **Réservations en ligne** : créer un formulaire gratuit sur formspree.io et coller son adresse dans `FORM_ENDPOINT` (`app.js`). Sans ça, le formulaire invite le client à appeler.
-- [ ] **E-mail** du restaurant, à ajouter dans le pied de page si besoin.
+- [ ] **Assiettes détourées** : déposer les PNG à fond transparent dans `images/plats/` sous les noms `entrecote.png`, `burger.png`, `pates-boeuf.png` et `profiteroles.png`. La section « Dans nos assiettes » de l'accueil n'apparaît qu'une fois les fichiers présents.
+- [ ] **Prix manquants** sur la carte (`menu/index.html`) : entrecôte, profiteroles, plats du jour. Ajouter aussi les autres plats : poisson, entrées, desserts, vins.
+- [ ] **Horaires** à confirmer. Ils sont à modifier à 4 endroits : `HORAIRES` en haut de `app.js`, le tableau `.hours` de `index.html` et de `réservations/index.html`, le pied de page, et `openingHoursSpecification` dans `index.html`.
+- [ ] **4ᵉ burger** (chèvre, miel, espelette) : son vrai nom n'a pas été trouvé. Il s'appelle « Le Chèvre-Miel » en attendant.
+- [ ] **Réservations en ligne** : brancher Netlify Forms ou Formspree via `FORM_ENDPOINT` dans `app.js`, avec l'e-mail de la personne qui reçoit les réservations.
 
 ## Mise en ligne (gratuite) sans perdre le référencement
 
