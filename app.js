@@ -72,43 +72,60 @@ if (slides.length) {
   restart();
 }
 
-/* ---------- Carrousel 3D des assiettes ---------- */
-const carousel = document.querySelector(".carousel");
-if (carousel) {
+/* ---------- Carrousel 3D (avis clients) ---------- */
+function initCarousel(carousel) {
   const ring = carousel.querySelector(".ring");
   const items = [...ring.children];
-  const n = items.length, step = 360 / n;
-  let angle = 0, velocity = 0, dragging = false, lastX = 0, radius = 0, tiltX = -8;
-
+  const n = items.length;
+  if (n < 3) return; // pas assez d'avis pour faire un cercle : simple affichage
+  const step = 360 / n;
+  let angle = 0, velocity = 0, dragging = false, lastX = 0, radius = 0, tiltX = -6;
   const layout = () => {
     const w = items[0].offsetWidth;
-    radius = Math.round((w / 2) / Math.tan(Math.PI / n)) + 40;
+    radius = Math.round((w / 2) / Math.tan(Math.PI / n)) + 50;
     items.forEach((it, i) => (it.style.transform = `rotateY(${i * step}deg) translateZ(${radius}px)`));
   };
   layout();
   window.addEventListener("resize", layout);
-
   carousel.addEventListener("pointerdown", (e) => { dragging = true; lastX = e.clientX; velocity = 0; carousel.classList.add("dragging"); carousel.setPointerCapture(e.pointerId); });
   carousel.addEventListener("pointermove", (e) => {
     const r = carousel.getBoundingClientRect();
-    tiltX = -8 + ((e.clientY - r.top) / r.height - 0.5) * -10;
+    tiltX = -6 + ((e.clientY - r.top) / r.height - 0.5) * -8;
     if (!dragging) return;
-    const dx = e.clientX - lastX; lastX = e.clientX;
-    velocity = dx * 0.25; angle += velocity;
+    velocity = (e.clientX - lastX) * 0.25; lastX = e.clientX; angle += velocity;
   });
   const end = () => { dragging = false; carousel.classList.remove("dragging"); };
   carousel.addEventListener("pointerup", end);
   carousel.addEventListener("pointercancel", end);
-
   let visible = false;
   new IntersectionObserver(([e]) => (visible = e.isIntersecting)).observe(carousel);
   const loop = () => {
     requestAnimationFrame(loop);
     if (!visible) return;
-    if (!dragging) { velocity *= 0.95; angle += velocity + (reduce ? 0 : 0.12); }
+    if (!dragging) { velocity *= 0.95; angle += velocity + (reduce ? 0 : 0.1); }
     ring.style.transform = `translateZ(-${radius}px) rotateX(${tiltX}deg) rotateY(${angle}deg)`;
   };
   loop();
+}
+
+const reviewsCarousel = document.querySelector(".reviews-carousel");
+if (reviewsCarousel && AVIS.length) {
+  const ring = reviewsCarousel.querySelector(".ring");
+  // au moins 6 cartes pour un beau cercle : on répète les avis si besoin
+  const list = [];
+  while (list.length < Math.max(6, AVIS.length)) list.push(...AVIS);
+  list.slice(0, Math.max(6, AVIS.length)).forEach((a) => {
+    const el = document.createElement("article");
+    el.className = "review";
+    el.innerHTML = `<div class="stars" aria-label="5 étoiles">★★★★★</div><blockquote></blockquote><footer><strong></strong> · <span></span></footer>`;
+    el.querySelector("blockquote").textContent = `« ${a.texte} »`;
+    el.querySelector("strong").textContent = a.auteur;
+    el.querySelector("span").textContent = a.source || "Google";
+    ring.appendChild(el);
+  });
+  reviewsCarousel.hidden = false;
+  document.querySelector(".reviews-carousel + .carousel-hint")?.removeAttribute("hidden");
+  initCarousel(reviewsCarousel);
 }
 
 /* ---------- Parallaxe des photos du lieu ---------- */
@@ -122,21 +139,6 @@ if (par.length && !reduce) {
   });
   window.addEventListener("scroll", tick, { passive: true });
   tick();
-}
-
-/* ---------- Avis clients ---------- */
-const reviewsBox = document.querySelector(".reviews");
-if (reviewsBox) {
-  if (!AVIS.length) reviewsBox.remove();
-  else AVIS.forEach((a) => {
-    const el = document.createElement("article");
-    el.className = "review reveal visible";
-    el.innerHTML = `<div class="stars" aria-label="5 étoiles">★★★★★</div><blockquote></blockquote><footer><strong></strong> · <span></span></footer>`;
-    el.querySelector("blockquote").textContent = `« ${a.texte} »`;
-    el.querySelector("strong").textContent = a.auteur;
-    el.querySelector("span").textContent = a.source || "Google";
-    reviewsBox.appendChild(el);
-  });
 }
 
 /* ---------- Ouvert / fermé maintenant (heure de Sion) ---------- */

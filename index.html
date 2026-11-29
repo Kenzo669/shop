@@ -119,19 +119,19 @@
           <h2>Fait maison, <em>servi généreusement</em>.</h2>
         </div>
       </div>
-      <div class="carousel reveal" aria-label="Photos de nos plats">
-        <div class="ring">
-          <figure><img src="/images/plats/entrecote.webp" alt="Entrecôte, beurre maison, frites et haricots verts" loading="lazy"><figcaption>Entrecôte, beurre maison</figcaption></figure>
-          <figure><img src="/images/plats/burger-frites.webp" alt="Burger maison et frites maison" loading="lazy"><figcaption>Burger & frites maison</figcaption></figure>
-          <figure><img src="/images/plats/galettes.webp" alt="Galettes de légumes et salade composée" loading="lazy"><figcaption>Assiette végétarienne</figcaption></figure>
-          <figure><img src="/images/plats/coupe-glacee.webp" alt="Coupe glacée" loading="lazy"><figcaption>Coupe glacée</figcaption></figure>
-          <figure><img src="/images/plats/burger.webp" alt="Burger maison et bâtonnets croustillants" loading="lazy"><figcaption>Le burger du mois</figcaption></figure>
-          <figure><img src="/images/plats/steak-sauce.webp" alt="Pièce de bœuf sauce, légumes et frites" loading="lazy"><figcaption>Bœuf, sauce maison</figcaption></figure>
-          <figure><img src="/images/plats/dessert-fruits.webp" alt="Dessert aux fruits frais" loading="lazy"><figcaption>Dessert aux fruits</figcaption></figure>
-          <figure><img src="/images/plats/profiteroles.webp" alt="Profiteroles, glace vanille et chocolat chaud" loading="lazy"><figcaption>Profiteroles</figcaption></figure>
+      <div class="wrap">
+        <div class="dish-grid">
+          <figure class="reveal"><img src="/images/plats/entrecote.webp" alt="Entrecôte, beurre maison, frites et haricots verts" loading="lazy"><figcaption>Entrecôte, beurre maison</figcaption></figure>
+          <figure class="reveal"><img src="/images/plats/burger-frites.webp" alt="Burger maison et frites maison" loading="lazy"><figcaption>Burger & frites maison</figcaption></figure>
+          <figure class="reveal"><img src="/images/plats/galettes.webp" alt="Galettes de légumes et salade composée" loading="lazy"><figcaption>Assiette végétarienne</figcaption></figure>
+          <figure class="reveal"><img src="/images/plats/coupe-glacee.webp" alt="Coupe glacée" loading="lazy"><figcaption>Coupe glacée</figcaption></figure>
+          <figure class="reveal"><img src="/images/plats/burger.webp" alt="Burger maison et bâtonnets croustillants" loading="lazy"><figcaption>Burger maison</figcaption></figure>
+          <figure class="reveal"><img src="/images/plats/steak-sauce.webp" alt="Pièce de bœuf sauce, légumes et frites" loading="lazy"><figcaption>Bœuf, sauce maison</figcaption></figure>
+          <figure class="reveal"><img src="/images/plats/dessert-fruits.webp" alt="Dessert aux fruits frais" loading="lazy"><figcaption>Dessert aux fruits</figcaption></figure>
+          <figure class="reveal"><img src="/images/plats/profiteroles.webp" alt="Profiteroles, glace vanille et chocolat chaud" loading="lazy"><figcaption>Profiteroles</figcaption></figure>
         </div>
+        <p class="reveal" style="margin-top:44px;text-align:center"><a class="btn btn-line" href="/menu">Voir la carte</a></p>
       </div>
-      <p class="carousel-hint">Faites glisser pour tourner</p>
     </section>
 
     <!-- ===== LA CARTE EN BREF ===== -->
@@ -181,7 +181,10 @@
           <div class="stars" aria-hidden="true">★★★★★</div>
           <div class="muted">sur Google · plus de 200 avis</div>
         </div>
-        <div class="reviews"></div>
+        <div class="carousel reviews-carousel" aria-label="Avis de nos clients" hidden>
+          <div class="ring"></div>
+        </div>
+        <p class="carousel-hint" hidden>Faites glisser pour tourner</p>
         <div class="reviews-cta reveal">
           <a class="btn btn-line" href="https://www.google.com/maps/search/?api=1&query=La+Fabrik'+%C3%A0+Sion+Rue+du+Rh%C3%B4ne+11+Sion" target="_blank" rel="noopener">Lire les avis Google</a>
           <a class="btn btn-red" href="https://www.google.com/maps/search/?api=1&query=La+Fabrik'+%C3%A0+Sion+Rue+du+Rh%C3%B4ne+11+Sion" target="_blank" rel="noopener">Laisser un avis</a>
