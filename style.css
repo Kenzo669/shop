@@ -235,3 +235,8 @@ section { padding: clamp(80px, 10vw, 140px) 0; }
   .page-hero p { font-size: 1.02rem; }
   .menu-section summary { padding: 22px 34px 18px 0; gap: 10px; }
 }
+@media (max-width: 920px) {
+  .menu-jump { flex-wrap: nowrap; overflow-x: auto; margin-inline: -16px; padding: 0 16px 6px; scrollbar-width: none; }
+  .menu-jump::-webkit-scrollbar { display: none; }
+  .menu-jump a { flex: none; }
+}
