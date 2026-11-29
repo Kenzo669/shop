@@ -240,3 +240,5 @@ section { padding: clamp(80px, 10vw, 140px) 0; }
   .menu-jump::-webkit-scrollbar { display: none; }
   .menu-jump a { flex: none; }
 }
+.menu-layout > * { min-width: 0; }
+.menu-section .menu-item:last-child { border-bottom: 0; }
