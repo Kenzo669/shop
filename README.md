@@ -31,7 +31,7 @@ La carte (`menu/index.html`) reprend **mot pour mot** celle du site Wix. Elle es
 Photos des plats : `images/carte/<nom>.webp` (format 4:3, assiette noire sur ardoise sombre, vue de trois quarts, lumière chaude). Un plat dont la photo existe l'affiche automatiquement à la prochaine génération.
 
 - [x] Avec photo (18) : entrecote, daurade, filet-mignon, cote-de-boeuf, burger-du-mois, vacherin, tartiflette, jeanine, profiteroles et les 9 coupes de glace
-- [ ] Sans photo pour l'instant (16) : salade-verte, salade-melee, paulette, josette, ginette, bernard, jean, fernand, lucien, dede, augustin, burger-gamin, steak-hache, poulet-pane, tiramisu, tarte-tatin, panacotta, cafe-gourmand
+- [ ] Sans photo pour l'instant (18) : salade-verte, salade-melee, paulette, josette, ginette, bernard, jean, fernand, lucien, dede, augustin, burger-gamin, steak-hache, poulet-pane, tiramisu, tarte-tatin, panacotta, cafe-gourmand
 
 Toutes les photos sont harmonisées par `outils/harmoniser_photos.py` : le plat est détouré puis posé sur le même fond ardoise, avec la même assiette noire, la même lumière et la même ombre.
 
