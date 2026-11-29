@@ -51,27 +51,6 @@ const io = new IntersectionObserver(
 );
 document.querySelectorAll(".reveal").forEach((el) => io.observe(el));
 
-/* ---------- Héros : fondu entre façade, terrasse et salle ---------- */
-const slides = document.querySelectorAll(".hero-slides img");
-if (slides.length) {
-  const dots = document.querySelector(".hero-dots");
-  let cur = 0, timer;
-  const show = (i) => {
-    slides[cur].classList.remove("on"); dots?.children[cur]?.classList.remove("on");
-    cur = (i + slides.length) % slides.length;
-    slides[cur].classList.add("on"); dots?.children[cur]?.classList.add("on");
-  };
-  if (dots) slides.forEach((_, i) => {
-    const b = document.createElement("button");
-    b.setAttribute("aria-label", `Photo ${i + 1}`);
-    b.addEventListener("click", () => { show(i); restart(); });
-    dots.appendChild(b);
-  });
-  const restart = () => { clearInterval(timer); if (!reduce) timer = setInterval(() => show(cur + 1), 6500); };
-  requestAnimationFrame(() => show(0));
-  restart();
-}
-
 /* ---------- Carrousel 3D (avis clients) ---------- */
 function initCarousel(carousel) {
   const ring = carousel.querySelector(".ring");
@@ -126,19 +105,6 @@ if (reviewsCarousel && AVIS.length) {
   reviewsCarousel.hidden = false;
   document.querySelector(".reviews-carousel + .carousel-hint")?.removeAttribute("hidden");
   initCarousel(reviewsCarousel);
-}
-
-/* ---------- Parallaxe des photos du lieu ---------- */
-const par = document.querySelectorAll("[data-parallax]");
-if (par.length && !reduce) {
-  const tick = () => par.forEach((img) => {
-    const r = img.parentElement.getBoundingClientRect();
-    if (r.bottom < 0 || r.top > innerHeight) return;
-    const k = (r.top + r.height / 2 - innerHeight / 2) / innerHeight;
-    img.style.transform = `translateY(${k * -50}px)`;
-  });
-  window.addEventListener("scroll", tick, { passive: true });
-  tick();
 }
 
 /* ---------- Ouvert / fermé maintenant (heure de Sion) ---------- */

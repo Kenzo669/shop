@@ -1,7 +1,7 @@
 # La Fabrik' à Sion — site du restaurant
 
 Site du restaurant **La Fabrik' à Sion** (Rue du Rhône 11, 1950 Sion), qui remplace le site Wix.
-HTML/CSS/JS pur, thème sombre, effets 3D en CSS (carrousel des avis, parallaxe), sans bibliothèque. Aucun abonnement, aucun outil à installer.
+HTML/CSS/JS pur, thème sombre et typographique, carrousel 3D des avis en CSS, sans bibliothèque. Aucun abonnement, aucun outil à installer.
 
 ## Pages (mêmes adresses que l'ancien site Wix, pour garder le référencement Google)
 
@@ -25,7 +25,7 @@ S'y ajoutent `404.html`, `sitemap.xml` et `robots.txt`.
 
 ## Photos
 
-Toutes les photos sont dans `images/`, et les plats dans `images/plats/`. Pour en changer une, il suffit de remplacer le fichier en gardant le même nom (format WebP conseillé, environ 1400 px de large).
+Le site n'utilise pour l'instant aucune photo : seulement le logo (`images/logo.webp`) et l'image d'aperçu pour les réseaux sociaux (`images/og.jpg`). Les anciennes photos restent récupérables dans l'historique git si besoin.
 
 ## Mise en ligne (gratuite) sans perdre le référencement
 

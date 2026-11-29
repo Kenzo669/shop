@@ -13,13 +13,13 @@
   <meta property="og:title" content="La Fabrik' à Sion · Restaurant & Café">
   <meta property="og:description" content="Plats du jour, plancha, burgers maison et terrasse au cœur de la vieille ville de Sion.">
   <meta property="og:url" content="https://www.lafabrikasion.com/">
-  <meta property="og:image" content="https://www.lafabrikasion.com/images/facade.jpg">
+  <meta property="og:image" content="https://www.lafabrikasion.com/images/og.jpg">
   <link rel="icon" type="image/webp" href="/images/logo.webp">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=Jost:wght@400;500&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="/style.css">
-  <link rel="preload" as="image" href="/images/facade.webp">
+  <link rel="preload" as="image" href="/images/logo.webp">
 
   <script type="application/ld+json">
   {
@@ -28,7 +28,7 @@
     "name": "La Fabrik' à Sion",
     "url": "https://www.lafabrikasion.com/",
     "logo": "https://www.lafabrikasion.com/images/logo.webp",
-    "image": ["https://www.lafabrikasion.com/images/facade.jpg"],
+    "image": ["https://www.lafabrikasion.com/images/og.jpg"],
     "telephone": "+41 27 321 14 25",
     "servesCuisine": ["Brasserie", "Cuisine suisse", "Grillades", "Burgers", "Végétarien"],
     "priceRange": "CHF 17–40",
@@ -67,13 +67,10 @@
   <main id="main">
     <!-- ===== HÉROS : façade, terrasse et salle en fondu ===== -->
     <section class="hero">
-      <div class="hero-slides" aria-hidden="true">
-        <img src="/images/facade.webp" alt="" width="1360" height="1020" fetchpriority="high">
-        <img src="/images/salle.webp" alt="" width="765" height="1020" loading="lazy">
-        <img src="/images/terrasse.webp" alt="" width="765" height="1020" loading="lazy">
-      </div>
-      <div class="wrap">
-        <span class="kicker reveal">Restaurant & Café<span class="long"> · Vieille ville de Sion</span></span>
+      <div class="hero-bg" aria-hidden="true"><span>Fabrik'</span></div>
+      <div class="wrap hero-inner">
+        <img class="hero-logo reveal" src="/images/logo.webp" alt="Logo La Fabrik' à Sion, restaurant et café" width="400" height="328" fetchpriority="high">
+        <span class="kicker reveal d1">Restaurant & Café<span class="long"> · Vieille ville de Sion</span></span>
         <h1 class="reveal d1">La Fabrik' <em>à Sion</em></h1>
         <p class="lead reveal d2">Une cuisine généreuse et faite maison, une terrasse sur les pavés de la Rue du Rhône, et un accueil qui donne envie de revenir.</p>
         <div class="hero-cta reveal d3">
@@ -86,16 +83,14 @@
           <a href="tel:+41273211425">027 321 14 25</a>
         </div>
       </div>
-      <div class="hero-dots" aria-label="Choisir la photo"></div>
     </section>
 
     <!-- ===== INTRODUCTION ===== -->
     <section>
       <div class="wrap intro">
-        <div class="pics reveal">
-          <img class="a" src="/images/salle-soir.webp" alt="La salle de La Fabrik' : tables en bois, chaises bistrot et mur de briques" loading="lazy" width="1080" height="1068">
-          <img class="b" src="/images/vitrine.webp" alt="La vitrine de La Fabrik' avec son logo" loading="lazy" width="451" height="450">
-          <img class="badge" src="/images/logo.webp" alt="Logo La Fabrik' à Sion" loading="lazy" width="400" height="328">
+        <div class="intro-quote reveal">
+          <p>« Une cuisine <em>de quartier</em>, généreuse et faite maison. »</p>
+          <span>Rue du Rhône 11 · Sion</span>
         </div>
         <div>
           <span class="kicker reveal">Bienvenue</span>
@@ -107,30 +102,6 @@
             <div><strong>17.–</strong><span>menu enfant</span></div>
           </div>
         </div>
-      </div>
-    </section>
-
-    <!-- ===== CARROUSEL 3D DES ASSIETTES ===== -->
-    <section class="alt">
-      <div class="wrap">
-        <div class="section-head center reveal">
-          <div class="divider"></div>
-          <span class="kicker">Dans nos assiettes</span>
-          <h2>Fait maison, <em>servi généreusement</em>.</h2>
-        </div>
-      </div>
-      <div class="wrap">
-        <div class="dish-grid">
-          <figure class="reveal"><img src="/images/plats/entrecote.webp" alt="Entrecôte, beurre maison, frites et haricots verts" loading="lazy"><figcaption>Entrecôte, beurre maison</figcaption></figure>
-          <figure class="reveal"><img src="/images/plats/burger-frites.webp" alt="Burger maison et frites maison" loading="lazy"><figcaption>Burger & frites maison</figcaption></figure>
-          <figure class="reveal"><img src="/images/plats/galettes.webp" alt="Galettes de légumes et salade composée" loading="lazy"><figcaption>Assiette végétarienne</figcaption></figure>
-          <figure class="reveal"><img src="/images/plats/coupe-glacee.webp" alt="Coupe glacée" loading="lazy"><figcaption>Coupe glacée</figcaption></figure>
-          <figure class="reveal"><img src="/images/plats/burger.webp" alt="Burger maison et bâtonnets croustillants" loading="lazy"><figcaption>Burger maison</figcaption></figure>
-          <figure class="reveal"><img src="/images/plats/steak-sauce.webp" alt="Pièce de bœuf sauce, légumes et frites" loading="lazy"><figcaption>Bœuf, sauce maison</figcaption></figure>
-          <figure class="reveal"><img src="/images/plats/dessert-fruits.webp" alt="Dessert aux fruits frais" loading="lazy"><figcaption>Dessert aux fruits</figcaption></figure>
-          <figure class="reveal"><img src="/images/plats/profiteroles.webp" alt="Profiteroles, glace vanille et chocolat chaud" loading="lazy"><figcaption>Profiteroles</figcaption></figure>
-        </div>
-        <p class="reveal" style="margin-top:44px;text-align:center"><a class="btn btn-line" href="/menu">Voir la carte</a></p>
       </div>
     </section>
 
@@ -159,11 +130,10 @@
           <span class="kicker">Le lieu</span>
           <h2>Dedans <em>ou</em> dehors.</h2>
         </div>
-        <div class="place">
-          <figure class="reveal"><img src="/images/terrasse.webp" alt="La terrasse de La Fabrik' sur la place pavée de la Rue du Rhône" loading="lazy" data-parallax width="765" height="1020">
-            <figcaption><h3>La terrasse</h3><p>Sur les pavés de la vieille ville, à deux pas des châteaux.</p></figcaption></figure>
-          <figure class="reveal d1"><img src="/images/salle.webp" alt="La salle lumineuse de La Fabrik' avec ses grandes baies vitrées" loading="lazy" data-parallax width="765" height="1020">
-            <figcaption><h3>La salle</h3><p>Lumineuse le midi, chaleureuse le soir.</p></figcaption></figure>
+        <div class="features">
+          <article class="feature reveal"><span class="kicker">Dehors</span><h3>La terrasse</h3><p>Sur les pavés de la vieille ville, à deux pas des châteaux de Valère et Tourbillon.</p></article>
+          <article class="feature reveal d1"><span class="kicker">Dedans</span><h3>La salle</h3><p>Lumineuse le midi, chaleureuse le soir : bois, brique et chaises bistrot.</p></article>
+          <article class="feature reveal d2"><span class="kicker">Ensemble</span><h3>Familles & groupes</h3><p>Menu enfant à 17.–, anniversaires et sorties d'équipe sur réservation.</p></article>
         </div>
       </div>
     </section>
@@ -228,7 +198,6 @@
 
     <!-- ===== APPEL FINAL ===== -->
     <section class="cta-band">
-      <img src="/images/salle-soir.webp" alt="" loading="lazy">
       <span class="kicker">Réservations</span>
       <h2>Une table pour <em>ce midi</em> ou <em>ce soir</em> ?</h2>
       <div class="hero-cta">

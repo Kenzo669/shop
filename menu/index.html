@@ -13,7 +13,7 @@
   <meta property="og:title" content="La carte · Plats du jour, plancha, burgers · La Fabrik' à Sion">
   <meta property="og:description" content="La carte de La Fabrik' à Sion : plats du jour à midi, entrecôte et plancha, burgers maison dès 27.–, menu enfant 17.–, desserts maison et vins du Valais.">
   <meta property="og:url" content="https://www.lafabrikasion.com/menu">
-  <meta property="og:image" content="https://www.lafabrikasion.com/images/facade.jpg">
+  <meta property="og:image" content="https://www.lafabrikasion.com/images/og.jpg">
   <link rel="icon" type="image/webp" href="/images/logo.webp">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -57,7 +57,7 @@
 
   <main id="main">
     <section class="page-hero">
-      <img src="/images/salle-soir.webp" alt="">
+      <div class="hero-bg" aria-hidden="true"><span>Fabrik'</span></div>
       <div class="wrap">
         <span class="kicker">La carte</span>
         <h1>Notre <em>carte</em></h1>
@@ -106,10 +106,12 @@
           <p class="note reveal">Allergies ou intolérances ? Signalez-le à notre équipe, nous vous renseignons volontiers sur la composition de nos plats.</p>
         </div>
         <aside class="menu-aside">
-          <img src="/images/plats/entrecote.webp" alt="Entrecôte, beurre maison et frites maison" loading="lazy" width="1360" height="1020">
-          <img src="/images/plats/burger-frites.webp" alt="Burger maison et frites" loading="lazy" width="1360" height="816">
-          <img src="/images/plats/profiteroles.webp" alt="Profiteroles" loading="lazy" width="1276" height="1020">
-          <a class="btn btn-red" href="/réservations" style="grid-column:1/-1">Réserver une table</a>
+          <div class="info-card">
+            <h3>Réserver</h3>
+            <p class="muted">Midi et soir, en salle ou en terrasse.</p>
+            <a class="btn btn-red" href="/réservations" style="width:100%">Réserver une table</a>
+            <p style="margin:16px 0 0"><a href="tel:+41273211425">027 321 14 25</a></p>
+          </div>
         </aside>
       </div>
     </section>
