@@ -164,4 +164,13 @@ if (form) {
 }
 function esc(s) { return String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c])); }
 
+/* ---------- Carte : un raccourci ouvre la catégorie visée ---------- */
+const openTarget = () => {
+  const el = location.hash && document.querySelector(location.hash);
+  if (el && el.tagName === "DETAILS") el.open = true;
+};
+document.querySelectorAll(".menu-jump a").forEach((a) => a.addEventListener("click", () => setTimeout(openTarget, 0)));
+window.addEventListener("hashchange", openTarget);
+openTarget();
+
 document.querySelectorAll("[data-year]").forEach((el) => (el.textContent = new Date().getFullYear()));

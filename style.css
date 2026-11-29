@@ -162,7 +162,20 @@ section { padding: clamp(80px, 10vw, 140px) 0; }
 .menu-layout { display: grid; grid-template-columns: 1fr 360px; gap: 70px; align-items: start; }
 .menu-aside { position: sticky; top: 110px; }
 @media (max-width: 920px) { .menu-layout { grid-template-columns: 1fr; } .menu-aside { position: static; } }
-.menu-section { margin-bottom: 70px; }
+.menu-section { border-bottom: 1px solid var(--line); }
+.menu-section summary { list-style: none; cursor: pointer; display: flex; align-items: baseline; gap: 16px; padding: 28px 40px 24px 0; position: relative; }
+.menu-section summary::-webkit-details-marker { display: none; }
+.menu-section summary .kicker { margin: 0; min-width: 2.6em; }
+.menu-section summary h2 { margin: 0; font-size: clamp(1.9rem, 4vw, 2.8rem); transition: color .2s; }
+.menu-section summary:hover h2 { color: var(--gold); }
+.menu-section summary::after { content: ""; position: absolute; right: 6px; top: 50%; width: 11px; height: 11px; border-right: 1px solid var(--gold); border-bottom: 1px solid var(--gold); transform: translateY(-70%) rotate(45deg); transition: transform .3s; }
+.menu-section[open] summary::after { transform: translateY(-20%) rotate(-135deg); }
+.menu-section[open] { padding-bottom: 30px; }
+.menu-section > p { margin-top: 0; }
+.menu-jump { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 20px; }
+.menu-jump a { text-decoration: none; font-size: .74rem; letter-spacing: .14em; text-transform: uppercase; color: var(--muted); border: 1px solid var(--line); padding: .55em 1em; border-radius: 999px; transition: color .2s, border-color .2s; }
+.menu-jump a:hover { color: var(--text); border-color: var(--gold); }
+.menu-section { scroll-margin-top: 100px; }
 .menu-section > p { color: var(--muted); }
 .menu-item { display: grid; grid-template-columns: 1fr auto; gap: 4px 20px; padding: 20px 0; border-bottom: 1px solid var(--line); }
 .menu-item h3 { margin: 0; font-size: 1.45rem; }
@@ -215,4 +228,10 @@ section { padding: clamp(80px, 10vw, 140px) 0; }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
   .reveal { opacity: 1; transform: none; }
+}
+
+@media (max-width: 920px) {
+  .page-hero { padding: 120px 0 36px; }
+  .page-hero p { font-size: 1.02rem; }
+  .menu-section summary { padding: 22px 34px 18px 0; gap: 10px; }
 }
