@@ -18,6 +18,6 @@
   </span>
   {%- if compare > price -%}
     <s class="price__compare"><span class="visually-hidden">Prix habituel</span>{{ compare | money }}</s>
-    <span class="price__badge">-{{ compare | minus: price | times: 100 | divided_by: compare }} %</span>
+    <span class="price__badge">-{{ compare | minus: price | times: 100 | divided_by: compare | floor }} %</span>
   {%- endif -%}
 </div>
