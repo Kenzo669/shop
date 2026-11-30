@@ -1,0 +1,24 @@
+<section class="section" data-recommendations data-url="{{ routes.product_recommendations_url }}?section_id={{ section.id }}&product_id={{ product.id }}&limit={{ section.settings.limit }}&intent=related">
+  {%- if recommendations.performed and recommendations.products_count > 0 -%}
+    <div class="container">
+      <h2 class="section__heading">{{ section.settings.heading | escape }}</h2>
+      <div class="grid grid--4">
+        {%- for product in recommendations.products -%}
+          {% render 'product-card', product: product, loading: 'lazy' %}
+        {%- endfor -%}
+      </div>
+    </div>
+  {%- endif -%}
+</section>
+
+{% schema %}
+{
+  "name": "Produits recommandés",
+  "class": "section-recommendations",
+  "settings": [
+    { "type": "text", "id": "heading", "label": "Titre", "default": "Tu aimeras aussi" },
+    { "type": "range", "id": "limit", "label": "Nombre de produits", "min": 2, "max": 8, "step": 1, "default": 4 }
+  ],
+  "presets": [ { "name": "Produits recommandés" } ]
+}
+{% endschema %}

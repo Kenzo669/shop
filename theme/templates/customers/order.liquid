@@ -1,0 +1,37 @@
+<section class="section">
+  <div class="container">
+    <a href="{{ routes.account_url }}" class="link-underline">← Mon compte</a>
+    <h1 class="page-title">Commande {{ order.name }}</h1>
+    <p>Passée le {{ order.created_at | date: '%d/%m/%Y' }}</p>
+    {%- if order.cancelled -%}<p class="form-error">Commande annulée le {{ order.cancelled_at | date: '%d/%m/%Y' }}</p>{%- endif -%}
+    <table class="table">
+      <thead><tr><th>Produit</th><th>Quantité</th><th>Total</th></tr></thead>
+      <tbody>
+        {%- for line_item in order.line_items -%}
+          <tr>
+            <td>
+              {{ line_item.title | escape }}
+              {%- if line_item.fulfillment -%}
+                <br><small>Expédié le {{ line_item.fulfillment.created_at | date: '%d/%m/%Y' }}
+                {%- if line_item.fulfillment.tracking_url -%} · <a href="{{ line_item.fulfillment.tracking_url }}">Suivre le colis</a>{%- endif -%}</small>
+              {%- endif -%}
+            </td>
+            <td>{{ line_item.quantity }}</td>
+            <td>{{ line_item.final_line_price | money }}</td>
+          </tr>
+        {%- endfor -%}
+      </tbody>
+      <tfoot>
+        <tr><td colspan="2">Sous-total</td><td>{{ order.line_items_subtotal_price | money }}</td></tr>
+        {%- for shipping_method in order.shipping_methods -%}
+          <tr><td colspan="2">Livraison ({{ shipping_method.title | escape }})</td><td>{{ shipping_method.price | money }}</td></tr>
+        {%- endfor -%}
+        <tr><td colspan="2"><strong>Total</strong></td><td><strong>{{ order.total_price | money_with_currency }}</strong></td></tr>
+      </tfoot>
+    </table>
+    <div class="split">
+      <div><h2 class="section__heading">Adresse de livraison</h2>{{ order.shipping_address | format_address }}</div>
+      <div><h2 class="section__heading">Adresse de facturation</h2>{{ order.billing_address | format_address }}</div>
+    </div>
+  </div>
+</section>

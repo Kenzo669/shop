@@ -1,0 +1,36 @@
+{
+  "sections": {
+    "main": {
+      "type": "main-product",
+      "blocks": {
+        "eyebrow": { "type": "text", "settings": { "text": "Offre de fin d'année" } },
+        "title": { "type": "title", "settings": {} },
+        "price": { "type": "price", "settings": { "show_tax_note": true } },
+        "variants": { "type": "variant_picker", "settings": {} },
+        "buy": { "type": "buy_buttons", "settings": { "show_dynamic_checkout": true } },
+        "trust": { "type": "trust", "settings": { "line_1": "Livraison suivie offerte dès 50 €", "line_2": "14 jours pour changer d'avis", "line_3": "Paiement 100 % sécurisé" } },
+        "description": { "type": "description", "settings": {} },
+        "sizes": { "type": "collapsible", "settings": { "heading": "Guide des tailles", "source": "custom", "content": "<p>Mesures à plat en cm. Coupe oversize : prends ta taille habituelle pour un effet ample, une taille en dessous pour un rendu plus ajusté.</p>" } },
+        "shipping": { "type": "collapsible", "settings": { "heading": "Livraison & retours", "source": "custom", "content": "<p>Préparation sous 1 à 3 jours ouvrés, livraison en 7 à 12 jours ouvrés avec suivi. Livraison offerte dès 50 €.</p><p>Tu as 14 jours après réception pour changer d'avis : écris-nous via la page contact.</p>" } }
+      },
+      "block_order": ["eyebrow", "title", "price", "variants", "buy", "trust", "description", "sizes", "shipping"],
+      "settings": {}
+    },
+    "recommendations": {
+      "type": "product-recommendations",
+      "settings": { "heading": "Tu aimeras aussi", "limit": 4 }
+    },
+    "features": {
+      "type": "features",
+      "blocks": {
+        "f1": { "type": "feature", "settings": { "icon": "truck", "title": "Livraison suivie", "text": "Numéro de suivi envoyé par e-mail." } },
+        "f2": { "type": "feature", "settings": { "icon": "return", "title": "14 jours pour changer d'avis", "text": "Retour simple, remboursement rapide." } },
+        "f3": { "type": "feature", "settings": { "icon": "lock", "title": "Paiement sécurisé", "text": "Carte, Apple Pay, PayPal." } },
+        "f4": { "type": "feature", "settings": { "icon": "chat", "title": "Service client", "text": "Réponse sous 24 h ouvrées." } }
+      },
+      "block_order": ["f1", "f2", "f3", "f4"],
+      "settings": { "heading": "" }
+    }
+  },
+  "order": ["main", "recommendations", "features"]
+}

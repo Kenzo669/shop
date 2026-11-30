@@ -1,0 +1,21 @@
+{
+  "type": "header",
+  "name": "En-tête",
+  "sections": {
+    "announcement": {
+      "type": "announcement-bar",
+      "settings": {
+        "text": "Livraison offerte dès 50 € · Retours sous 14 jours",
+        "link": ""
+      }
+    },
+    "header": {
+      "type": "header",
+      "settings": {
+        "menu": "main-menu",
+        "logo_width": 120
+      }
+    }
+  },
+  "order": ["announcement", "header"]
+}

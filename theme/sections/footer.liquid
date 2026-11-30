@@ -1,0 +1,82 @@
+{%- assign menu = linklists[section.settings.menu] -%}
+<footer class="footer">
+  <div class="container footer__grid">
+    <div class="footer__col">
+      {%- if section.settings.about_heading != blank -%}
+        <h2 class="footer__heading">{{ section.settings.about_heading | escape }}</h2>
+      {%- endif -%}
+      <div class="rte">{{ section.settings.about_text }}</div>
+      <div class="footer__social">
+        {%- if settings.social_instagram != blank -%}
+          <a href="{{ settings.social_instagram }}" class="icon-button" target="_blank" rel="noopener" aria-label="Instagram">{% render 'icon', name: 'instagram' %}</a>
+        {%- endif -%}
+        {%- if settings.social_tiktok != blank -%}
+          <a href="{{ settings.social_tiktok }}" class="icon-button" target="_blank" rel="noopener" aria-label="TikTok">{% render 'icon', name: 'tiktok' %}</a>
+        {%- endif -%}
+      </div>
+    </div>
+
+    <div class="footer__col">
+      <h2 class="footer__heading">Informations</h2>
+      <ul class="footer__links">
+        {%- for link in menu.links -%}
+          <li><a href="{{ link.url }}">{{ link.title | escape }}</a></li>
+        {%- endfor -%}
+        {%- for policy in shop.policies -%}
+          {%- if policy != blank -%}
+            <li><a href="{{ policy.url }}">{{ policy.title | escape }}</a></li>
+          {%- endif -%}
+        {%- endfor -%}
+      </ul>
+    </div>
+
+    <div class="footer__col">
+      {%- if section.settings.newsletter_heading != blank -%}
+        <h2 class="footer__heading">{{ section.settings.newsletter_heading | escape }}</h2>
+      {%- endif -%}
+      {%- if section.settings.newsletter_text != blank -%}
+        <p>{{ section.settings.newsletter_text | escape }}</p>
+      {%- endif -%}
+      {%- form 'customer', id: 'footer-newsletter', class: 'newsletter' -%}
+        <input type="hidden" name="contact[tags]" value="newsletter">
+        {%- if form.posted_successfully? -%}
+          <p class="form-success" role="status">Merci, c'est noté !</p>
+        {%- else -%}
+          <div class="newsletter__field">
+            <label for="footer-email" class="visually-hidden">E-mail</label>
+            <input id="footer-email" type="email" name="contact[email]" placeholder="Ton e-mail" autocomplete="email" required>
+            <button type="submit" class="button">OK</button>
+          </div>
+          {%- if form.errors -%}<p class="form-error">{{ form.errors.translated_fields.email }} {{ form.errors.messages.email }}</p>{%- endif -%}
+        {%- endif -%}
+      {%- endform -%}
+    </div>
+  </div>
+
+  <div class="container footer__bottom">
+    <p>© {{ 'now' | date: '%Y' }} {{ shop.name | link_to: routes.root_url }}</p>
+    {%- if section.settings.show_payment_icons -%}
+      <ul class="payment-icons" aria-label="Moyens de paiement">
+        {%- for type in shop.enabled_payment_types -%}
+          <li>{{ type | payment_type_svg_tag: class: 'payment-icon' }}</li>
+        {%- endfor -%}
+      </ul>
+    {%- endif -%}
+  </div>
+</footer>
+
+{% schema %}
+{
+  "name": "Pied de page",
+  "class": "section-footer",
+  "enabled_on": { "groups": ["footer"] },
+  "settings": [
+    { "type": "link_list", "id": "menu", "label": "Menu", "default": "footer" },
+    { "type": "text", "id": "about_heading", "label": "Titre « À propos »", "default": "À propos" },
+    { "type": "richtext", "id": "about_text", "label": "Texte « À propos »" },
+    { "type": "text", "id": "newsletter_heading", "label": "Titre newsletter", "default": "-10 % sur ta première commande" },
+    { "type": "text", "id": "newsletter_text", "label": "Texte newsletter" },
+    { "type": "checkbox", "id": "show_payment_icons", "label": "Afficher les moyens de paiement", "default": true }
+  ]
+}
+{% endschema %}

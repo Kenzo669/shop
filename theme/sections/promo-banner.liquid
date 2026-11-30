@@ -1,0 +1,63 @@
+{%- comment -%}
+  Bannière promo avec compte à rebours. Le compte à rebours vise une vraie date de fin :
+  une fois la date passée, la bannière disparaît automatiquement.
+{%- endcomment -%}
+{%- liquid
+  assign now = 'now' | date: '%s' | plus: 0
+  assign ends = 0
+  if section.settings.end_date != blank
+    assign ends = section.settings.end_date | date: '%s' | plus: 0
+  endif
+  assign expired = false
+  if ends > 0 and now > ends
+    assign expired = true
+  endif
+-%}
+{%- unless expired -%}
+  <section class="promo" style="--promo-bg: {{ section.settings.bg }}; --promo-text: {{ section.settings.text_color }}" data-promo data-end="{{ ends }}">
+    <div class="container promo__inner">
+      <div>
+        {%- if section.settings.eyebrow != blank -%}<p class="promo__eyebrow">{{ section.settings.eyebrow | escape }}</p>{%- endif -%}
+        <h2 class="promo__heading">{{ section.settings.heading | escape }}</h2>
+        {%- if section.settings.text != blank -%}<div class="promo__text rte">{{ section.settings.text }}</div>{%- endif -%}
+        {%- if section.settings.code != blank -%}
+          <button type="button" class="promo__code" data-copy="{{ section.settings.code | escape }}">
+            Code : <strong>{{ section.settings.code | escape }}</strong> <span data-copy-label>Copier</span>
+          </button>
+        {%- endif -%}
+      </div>
+      <div class="promo__side">
+        {%- if ends > 0 -%}
+          <div class="countdown" data-countdown aria-label="Temps restant">
+            <div><span data-d>--</span><small>jours</small></div>
+            <div><span data-h>--</span><small>h</small></div>
+            <div><span data-m>--</span><small>min</small></div>
+            <div><span data-s>--</span><small>s</small></div>
+          </div>
+        {%- endif -%}
+        {%- if section.settings.button_label != blank -%}
+          <a href="{{ section.settings.button_link | default: routes.all_products_collection_url }}" class="button promo__button">{{ section.settings.button_label | escape }}</a>
+        {%- endif -%}
+      </div>
+    </div>
+  </section>
+{%- endunless -%}
+
+{% schema %}
+{
+  "name": "Promo + compte à rebours",
+  "class": "section-promo",
+  "settings": [
+    { "type": "text", "id": "eyebrow", "label": "Petit texte", "default": "Offre de fin d'année" },
+    { "type": "text", "id": "heading", "label": "Titre", "default": "Offres de Noël : -20 % sur tout le site" },
+    { "type": "richtext", "id": "text", "label": "Texte", "default": "<p>Commande avant le 5 décembre pour être livré à temps pour Noël.</p>" },
+    { "type": "text", "id": "code", "label": "Code promo", "info": "Crée le même code dans Shopify > Réductions", "default": "NOEL20" },
+    { "type": "text", "id": "end_date", "label": "Date de fin", "info": "Format : 2026-12-24 23:59. La bannière disparaît automatiquement après cette date.", "default": "2026-12-24 23:59" },
+    { "type": "text", "id": "button_label", "label": "Texte du bouton", "default": "J'en profite" },
+    { "type": "url", "id": "button_link", "label": "Lien du bouton" },
+    { "type": "color", "id": "bg", "label": "Fond", "default": "#191817" },
+    { "type": "color", "id": "text_color", "label": "Texte", "default": "#FFFFFF" }
+  ],
+  "presets": [ { "name": "Promo + compte à rebours" } ]
+}
+{% endschema %}

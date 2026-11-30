@@ -1,0 +1,35 @@
+[
+  {
+    "name": "theme_info",
+    "theme_name": "Cocon",
+    "theme_version": "1.0.0",
+    "theme_author": "Boutique",
+    "theme_documentation_url": "https://help.shopify.com/fr/manual/online-store/themes",
+    "theme_support_url": "https://help.shopify.com/fr"
+  },
+  {
+    "name": "Couleurs",
+    "settings": [
+      { "type": "color", "id": "color_background", "label": "Fond", "default": "#F6F3EE" },
+      { "type": "color", "id": "color_surface", "label": "Fond des encarts", "default": "#FFFFFF" },
+      { "type": "color", "id": "color_text", "label": "Texte", "default": "#191817" },
+      { "type": "color", "id": "color_accent", "label": "Boutons", "default": "#191817" },
+      { "type": "color", "id": "color_accent_text", "label": "Texte des boutons", "default": "#FFFFFF" },
+      { "type": "color", "id": "color_sale", "label": "Prix barré / promotion", "default": "#B4441C" }
+    ]
+  },
+  {
+    "name": "Marque",
+    "settings": [
+      { "type": "image_picker", "id": "favicon", "label": "Favicon", "info": "32 x 32 px, PNG" },
+      { "type": "image_picker", "id": "share_image", "label": "Image de partage (réseaux sociaux)" }
+    ]
+  },
+  {
+    "name": "Réseaux sociaux",
+    "settings": [
+      { "type": "text", "id": "social_instagram", "label": "Lien Instagram", "info": "https://instagram.com/..." },
+      { "type": "text", "id": "social_tiktok", "label": "Lien TikTok", "info": "https://tiktok.com/@..." }
+    ]
+  }
+]

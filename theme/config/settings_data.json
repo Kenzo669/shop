@@ -1,0 +1,20 @@
+{
+  "current": {
+    "color_background": "#F6F3EE",
+    "color_surface": "#FFFFFF",
+    "color_text": "#191817",
+    "color_accent": "#191817",
+    "color_accent_text": "#FFFFFF",
+    "color_sale": "#B4441C"
+  },
+  "presets": {
+    "Défaut": {
+      "color_background": "#F6F3EE",
+      "color_surface": "#FFFFFF",
+      "color_text": "#191817",
+      "color_accent": "#191817",
+      "color_accent_text": "#FFFFFF",
+      "color_sale": "#B4441C"
+    }
+  }
+}

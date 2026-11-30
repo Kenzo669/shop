@@ -1,0 +1,18 @@
+{
+  "type": "footer",
+  "name": "Pied de page",
+  "sections": {
+    "footer": {
+      "type": "footer",
+      "settings": {
+        "menu": "footer",
+        "about_heading": "À propos",
+        "about_text": "<p>Des basiques confortables, pensés pour durer et pour être portés tous les jours.</p>",
+        "newsletter_heading": "-10 % sur ta première commande",
+        "newsletter_text": "Inscris-toi pour recevoir les nouveautés et les offres en avant-première.",
+        "show_payment_icons": true
+      }
+    }
+  },
+  "order": ["footer"]
+}

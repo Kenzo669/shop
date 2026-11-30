@@ -1,0 +1,88 @@
+{
+  "sections": {
+    "promo": {
+      "type": "promo-banner",
+      "settings": {
+        "eyebrow": "Offre de fin d'année",
+        "heading": "Offres de Noël : -20 % sur tout le site",
+        "text": "<p>Commande avant le 5 décembre pour être livré à temps pour Noël.</p>",
+        "code": "NOEL20",
+        "end_date": "2026-12-24 23:59",
+        "button_label": "J'en profite",
+        "button_link": "",
+        "bg": "#191817",
+        "text_color": "#FFFFFF"
+      }
+    },
+    "hero": {
+      "type": "image-banner",
+      "settings": {
+        "overlay": 30,
+        "height": "large",
+        "align": "left",
+        "eyebrow": "Nouvelle collection",
+        "heading": "Le confort, en version oversize",
+        "text": "<p>Des pièces douces et chaudes, pensées pour être portées tous les jours.</p>",
+        "button_label": "Découvrir",
+        "button_link": ""
+      }
+    },
+    "bestsellers": {
+      "type": "featured-collection",
+      "settings": { "heading": "Nos best-sellers", "limit": 8, "columns": "4", "show_view_all": true }
+    },
+    "features": {
+      "type": "features",
+      "blocks": {
+        "f1": { "type": "feature", "settings": { "icon": "truck", "title": "Livraison suivie", "text": "Numéro de suivi envoyé par e-mail." } },
+        "f2": { "type": "feature", "settings": { "icon": "return", "title": "14 jours pour changer d'avis", "text": "Retour simple, remboursement rapide." } },
+        "f3": { "type": "feature", "settings": { "icon": "lock", "title": "Paiement sécurisé", "text": "Carte, Apple Pay, PayPal." } },
+        "f4": { "type": "feature", "settings": { "icon": "chat", "title": "Service client", "text": "Réponse sous 24 h ouvrées." } }
+      },
+      "block_order": ["f1", "f2", "f3", "f4"],
+      "settings": { "heading": "" }
+    },
+    "categories": {
+      "type": "collection-list",
+      "blocks": {
+        "c1": { "type": "collection", "settings": {} },
+        "c2": { "type": "collection", "settings": {} },
+        "c3": { "type": "collection", "settings": {} }
+      },
+      "block_order": ["c1", "c2", "c3"],
+      "settings": { "heading": "Acheter par catégorie" }
+    },
+    "story": {
+      "type": "image-with-text",
+      "settings": {
+        "image_right": false,
+        "eyebrow": "Notre promesse",
+        "heading": "Des pièces qu'on a envie de porter tous les jours",
+        "text": "<p>On sélectionne des matières douces et des coupes amples, faciles à porter. Chaque pièce est vérifiée avant d'être proposée.</p>",
+        "button_label": "Voir la collection",
+        "button_link": ""
+      }
+    },
+    "reviews": {
+      "type": "reviews",
+      "settings": { "heading": "Ils l'ont adopté", "note": "Avis recueillis auprès de nos clients après livraison." }
+    },
+    "gifts": {
+      "type": "featured-collection",
+      "settings": { "heading": "Idées cadeaux pour Noël", "limit": 4, "columns": "4", "show_view_all": true }
+    },
+    "faq": {
+      "type": "faq",
+      "blocks": {
+        "q1": { "type": "question", "settings": { "question": "Quels sont les délais de livraison ?", "answer": "<p>Les commandes sont préparées sous 1 à 3 jours ouvrés puis livrées en 7 à 12 jours ouvrés. Tu reçois un numéro de suivi par e-mail dès l'expédition.</p>" } },
+        "q2": { "type": "question", "settings": { "question": "Ma commande arrivera-t-elle avant Noël ?", "answer": "<p>Pour une livraison avant Noël, commande au plus tard le 5 décembre. Après cette date, on ne peut pas garantir la livraison à temps.</p>" } },
+        "q3": { "type": "question", "settings": { "question": "Comment choisir ma taille ?", "answer": "<p>Consulte le guide des tailles sur chaque fiche produit. Pour les coupes oversize, prends ta taille habituelle pour un effet ample.</p>" } },
+        "q4": { "type": "question", "settings": { "question": "Puis-je retourner un article ?", "answer": "<p>Oui, tu as 14 jours après réception pour changer d'avis. Écris-nous via la page contact et on t'explique la marche à suivre.</p>" } },
+        "q5": { "type": "question", "settings": { "question": "Le paiement est-il sécurisé ?", "answer": "<p>Oui, le paiement est géré par Shopify (carte bancaire, Apple Pay, Google Pay, PayPal). Nous n'avons jamais accès à tes données bancaires.</p>" } }
+      },
+      "block_order": ["q1", "q2", "q3", "q4", "q5"],
+      "settings": { "heading": "Questions fréquentes" }
+    }
+  },
+  "order": ["promo", "hero", "bestsellers", "features", "categories", "story", "reviews", "gifts", "faq"]
+}

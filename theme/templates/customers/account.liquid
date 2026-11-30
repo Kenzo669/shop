@@ -1,0 +1,30 @@
+<section class="section">
+  <div class="container">
+    <h1 class="page-title">Mon compte</h1>
+    <p>Bonjour {{ customer.first_name | escape }} · <a href="{{ routes.account_logout_url }}" class="link-underline">Déconnexion</a></p>
+    <h2 class="section__heading">Mes commandes</h2>
+    {%- paginate customer.orders by 20 -%}
+      {%- if customer.orders.size > 0 -%}
+        <table class="table">
+          <thead><tr><th>Commande</th><th>Date</th><th>Statut</th><th>Total</th></tr></thead>
+          <tbody>
+            {%- for order in customer.orders -%}
+              <tr>
+                <td><a href="{{ order.customer_url }}">{{ order.name }}</a></td>
+                <td>{{ order.created_at | date: '%d/%m/%Y' }}</td>
+                <td>{{ order.fulfillment_status_label }}</td>
+                <td>{{ order.total_price | money }}</td>
+              </tr>
+            {%- endfor -%}
+          </tbody>
+        </table>
+      {%- else -%}
+        <p>Tu n'as pas encore passé de commande.</p>
+      {%- endif -%}
+      {% render 'pagination', paginate: paginate %}
+    {%- endpaginate -%}
+    <h2 class="section__heading">Mon adresse</h2>
+    {{ customer.default_address | format_address }}
+    <a href="{{ routes.account_addresses_url }}" class="link-underline">Gérer mes adresses ({{ customer.addresses_count }})</a>
+  </div>
+</section>

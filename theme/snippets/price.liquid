@@ -1,0 +1,23 @@
+{%- comment -%} Usage: {% render 'price', product: product, variant: variant %} {%- endcomment -%}
+{%- liquid
+  assign target = variant | default: product.selected_or_first_available_variant
+  if variant == blank
+    assign price = product.price_min
+    assign compare = product.compare_at_price_min
+    assign is_range = product.price_varies
+  else
+    assign price = target.price
+    assign compare = target.compare_at_price
+    assign is_range = false
+  endif
+-%}
+<div class="price{% if compare > price %} price--sale{% endif %}" data-price>
+  <span class="price__current">
+    {%- if is_range -%}À partir de {% endif -%}
+    {{- price | money -}}
+  </span>
+  {%- if compare > price -%}
+    <s class="price__compare"><span class="visually-hidden">Prix habituel</span>{{ compare | money }}</s>
+    <span class="price__badge">-{{ compare | minus: price | times: 100 | divided_by: compare }} %</span>
+  {%- endif -%}
+</div>

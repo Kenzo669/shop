@@ -1,0 +1,73 @@
+{%- assign menu = linklists[section.settings.menu] -%}
+<header class="header">
+  <div class="container header__inner">
+    {%- if menu.links.size > 0 -%}
+      <details class="header__drawer" data-menu-drawer>
+        <summary class="icon-button" aria-label="{{ 'general.menu' | t }}">
+          {% render 'icon', name: 'menu' %}
+        </summary>
+        <nav class="drawer" aria-label="{{ 'general.menu' | t }}">
+          <ul class="drawer__list">
+            {%- for link in menu.links -%}
+              <li><a href="{{ link.url }}"{% if link.active %} aria-current="page"{% endif %}>{{ link.title | escape }}</a></li>
+            {%- endfor -%}
+          </ul>
+        </nav>
+      </details>
+    {%- endif -%}
+
+    <a href="{{ routes.root_url }}" class="header__logo">
+      {%- if section.settings.logo != blank -%}
+        {%- assign logo_height = section.settings.logo_width | divided_by: section.settings.logo.aspect_ratio | round -%}
+        {{
+          section.settings.logo
+          | image_url: width: 600
+          | image_tag:
+            alt: shop.name,
+            width: section.settings.logo_width,
+            height: logo_height,
+            widths: '150, 300, 450, 600',
+            sizes: '200px',
+            loading: 'eager'
+        }}
+      {%- else -%}
+        <span class="header__name">{{ shop.name }}</span>
+      {%- endif -%}
+    </a>
+
+    {%- if menu.links.size > 0 -%}
+      <nav class="header__nav" aria-label="{{ 'general.menu' | t }}">
+        <ul>
+          {%- for link in menu.links -%}
+            <li><a href="{{ link.url }}"{% if link.active %} aria-current="page"{% endif %}>{{ link.title | escape }}</a></li>
+          {%- endfor -%}
+        </ul>
+      </nav>
+    {%- endif -%}
+
+    <div class="header__icons">
+      <a href="{{ routes.search_url }}" class="icon-button" aria-label="{{ 'general.search' | t }}">
+        {% render 'icon', name: 'search' %}
+      </a>
+      <a href="{{ routes.cart_url }}" class="icon-button header__cart" aria-label="{{ 'general.cart' | t }} ({{ cart.item_count }})">
+        {% render 'icon', name: 'bag' %}
+        {%- if cart.item_count > 0 -%}
+          <span class="header__count">{{ cart.item_count }}</span>
+        {%- endif -%}
+      </a>
+    </div>
+  </div>
+</header>
+
+{% schema %}
+{
+  "name": "En-tête",
+  "class": "section-header",
+  "enabled_on": { "groups": ["header"] },
+  "settings": [
+    { "type": "image_picker", "id": "logo", "label": "Logo" },
+    { "type": "range", "id": "logo_width", "label": "Largeur du logo", "min": 60, "max": 240, "step": 10, "unit": "px", "default": 120 },
+    { "type": "link_list", "id": "menu", "label": "Menu", "default": "main-menu" }
+  ]
+}
+{% endschema %}

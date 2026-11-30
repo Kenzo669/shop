@@ -1,0 +1,46 @@
+<section class="banner banner--{{ section.settings.height }}">
+  <div class="banner__media">
+    {%- if section.settings.image != blank -%}
+      {{
+        section.settings.image
+        | image_url: width: 2400
+        | image_tag:
+          alt: section.settings.image.alt | default: section.settings.heading,
+          widths: '600, 900, 1200, 1600, 2000, 2400',
+          sizes: '100vw',
+          loading: 'eager',
+          fetchpriority: 'high'
+      }}
+    {%- else -%}
+      {{ 'lifestyle-1' | placeholder_svg_tag: 'placeholder' }}
+    {%- endif -%}
+  </div>
+  <div class="banner__overlay" style="--overlay: {{ section.settings.overlay | divided_by: 100.0 }}"></div>
+  <div class="container banner__content banner__content--{{ section.settings.align }}">
+    {%- if section.settings.eyebrow != blank -%}<p class="banner__eyebrow">{{ section.settings.eyebrow | escape }}</p>{%- endif -%}
+    {%- if section.settings.heading != blank -%}<h2 class="banner__heading">{{ section.settings.heading | escape }}</h2>{%- endif -%}
+    {%- if section.settings.text != blank -%}<div class="banner__text rte">{{ section.settings.text }}</div>{%- endif -%}
+    {%- if section.settings.button_label != blank -%}
+      <a href="{{ section.settings.button_link | default: routes.all_products_collection_url }}" class="button button--light">{{ section.settings.button_label | escape }}</a>
+    {%- endif -%}
+  </div>
+</section>
+
+{% schema %}
+{
+  "name": "Bannière image",
+  "class": "section-banner",
+  "settings": [
+    { "type": "image_picker", "id": "image", "label": "Image", "info": "2400 x 1400 px conseillé" },
+    { "type": "range", "id": "overlay", "label": "Assombrir l'image", "min": 0, "max": 80, "step": 5, "unit": "%", "default": 30 },
+    { "type": "select", "id": "height", "label": "Hauteur", "default": "large", "options": [ { "value": "small", "label": "Petite" }, { "value": "medium", "label": "Moyenne" }, { "value": "large", "label": "Grande" } ] },
+    { "type": "select", "id": "align", "label": "Alignement", "default": "left", "options": [ { "value": "left", "label": "Gauche" }, { "value": "center", "label": "Centre" } ] },
+    { "type": "text", "id": "eyebrow", "label": "Petit texte", "default": "Nouvelle collection" },
+    { "type": "text", "id": "heading", "label": "Titre", "default": "Le confort, en version oversize" },
+    { "type": "richtext", "id": "text", "label": "Texte", "default": "<p>Des pièces douces et chaudes, pensées pour être portées tous les jours.</p>" },
+    { "type": "text", "id": "button_label", "label": "Texte du bouton", "default": "Découvrir" },
+    { "type": "url", "id": "button_link", "label": "Lien du bouton" }
+  ],
+  "presets": [ { "name": "Bannière image" } ]
+}
+{% endschema %}

@@ -1,0 +1,95 @@
+{%- liquid
+  assign threshold = section.settings.free_shipping_threshold | times: 100
+  assign remaining = threshold | minus: cart.total_price
+  if threshold > 0
+    assign progress = cart.total_price | times: 100 | divided_by: threshold
+    if progress > 100
+      assign progress = 100
+    endif
+  endif
+-%}
+<section class="section">
+  <div class="container container--narrow">
+    <h1 class="page-title">Ton panier</h1>
+    {%- if cart.item_count > 0 -%}
+      {%- if threshold > 0 -%}
+        <div class="shipping-bar">
+          {%- if remaining > 0 -%}
+            <p>Plus que <strong>{{ remaining | money }}</strong> pour la livraison offerte</p>
+          {%- else -%}
+            <p><strong>La livraison est offerte !</strong></p>
+          {%- endif -%}
+          <div class="shipping-bar__track"><span style="width: {{ progress }}%"></span></div>
+        </div>
+      {%- endif -%}
+
+      <form action="{{ routes.cart_url }}" method="post" id="cart" class="cart">
+        <ul class="cart__items">
+          {%- for item in cart.items -%}
+            <li class="cart-item">
+              <a href="{{ item.url }}" class="cart-item__media">
+                {%- if item.image -%}
+                  {{ item.image | image_url: width: 240 | image_tag: alt: item.product.title, loading: 'lazy' }}
+                {%- endif -%}
+              </a>
+              <div class="cart-item__info">
+                <a href="{{ item.url }}" class="cart-item__title">{{ item.product.title | escape }}</a>
+                {%- unless item.product.has_only_default_variant -%}
+                  <p class="cart-item__variant">{{ item.variant.title | escape }}</p>
+                {%- endunless -%}
+                {%- for discount in item.line_level_discount_allocations -%}
+                  <p class="cart-item__discount">{{ discount.discount_application.title | escape }} (-{{ discount.amount | money }})</p>
+                {%- endfor -%}
+                <div class="cart-item__row">
+                  <div class="qty">
+                    <label for="Updates-{{ item.key }}" class="visually-hidden">Quantité</label>
+                    <button type="button" class="qty__btn" data-qty="-1" aria-label="Retirer un">−</button>
+                    <input id="Updates-{{ item.key }}" type="number" name="updates[]" value="{{ item.quantity }}" min="0" inputmode="numeric" data-autosubmit-delay>
+                    <button type="button" class="qty__btn" data-qty="1" aria-label="Ajouter un">+</button>
+                  </div>
+                  <a href="{{ item.url_to_remove }}" class="link-underline">Retirer</a>
+                </div>
+              </div>
+              <div class="cart-item__price">
+                {%- if item.original_line_price > item.final_line_price -%}<s>{{ item.original_line_price | money }}</s>{%- endif -%}
+                <span>{{ item.final_line_price | money }}</span>
+              </div>
+            </li>
+          {%- endfor -%}
+        </ul>
+
+        <div class="cart__summary">
+          {%- for discount in cart.cart_level_discount_applications -%}
+            <p class="cart__line">{{ discount.title | escape }} <span>-{{ discount.total_allocated_amount | money }}</span></p>
+          {%- endfor -%}
+          <p class="cart__line cart__total">Sous-total <span>{{ cart.total_price | money_with_currency }}</span></p>
+          <p class="product__note">Taxes incluses. Frais de port et codes promo calculés à la caisse.</p>
+          <noscript><button type="submit" name="update" class="button button--ghost">Mettre à jour</button></noscript>
+          <button type="submit" name="checkout" class="button button--full">Paiement sécurisé</button>
+          {%- if additional_checkout_buttons -%}
+            <div class="cart__express">{{ content_for_additional_checkout_buttons }}</div>
+          {%- endif -%}
+          <ul class="trust trust--compact">
+            <li>{% render 'icon', name: 'lock' %}<span>Paiement 100 % sécurisé</span></li>
+            <li>{% render 'icon', name: 'return' %}<span>14 jours pour changer d'avis</span></li>
+          </ul>
+        </div>
+      </form>
+    {%- else -%}
+      <div class="empty">
+        <p>Ton panier est vide.</p>
+        <a href="{{ routes.all_products_collection_url }}" class="button">Continuer mes achats</a>
+      </div>
+    {%- endif -%}
+  </div>
+</section>
+
+{% schema %}
+{
+  "name": "Panier",
+  "class": "section-main-cart",
+  "settings": [
+    { "type": "range", "id": "free_shipping_threshold", "label": "Livraison offerte à partir de", "min": 0, "max": 200, "step": 5, "unit": "€", "default": 50, "info": "0 = masquer la barre. Doit correspondre à tes tarifs dans Shopify > Paramètres > Expédition." }
+  ]
+}
+{% endschema %}

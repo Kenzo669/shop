@@ -1,0 +1,36 @@
+<section class="section">
+  <div class="container split{% if section.settings.image_right %} split--reverse{% endif %}">
+    <div class="split__media">
+      {%- if section.settings.image != blank -%}
+        {{ section.settings.image | image_url: width: 1400 | image_tag: widths: '500, 800, 1100, 1400', sizes: '(min-width: 990px) 50vw, 100vw', loading: 'lazy' }}
+      {%- else -%}
+        {{ 'lifestyle-2' | placeholder_svg_tag: 'placeholder' }}
+      {%- endif -%}
+    </div>
+    <div class="split__content">
+      {%- if section.settings.eyebrow != blank -%}<p class="product__eyebrow">{{ section.settings.eyebrow | escape }}</p>{%- endif -%}
+      <h2 class="section__heading">{{ section.settings.heading | escape }}</h2>
+      <div class="rte">{{ section.settings.text }}</div>
+      {%- if section.settings.button_label != blank -%}
+        <a href="{{ section.settings.button_link | default: routes.all_products_collection_url }}" class="button">{{ section.settings.button_label | escape }}</a>
+      {%- endif -%}
+    </div>
+  </div>
+</section>
+
+{% schema %}
+{
+  "name": "Image avec texte",
+  "class": "section-image-text",
+  "settings": [
+    { "type": "image_picker", "id": "image", "label": "Image" },
+    { "type": "checkbox", "id": "image_right", "label": "Image à droite", "default": false },
+    { "type": "text", "id": "eyebrow", "label": "Petit texte", "default": "Notre promesse" },
+    { "type": "text", "id": "heading", "label": "Titre", "default": "Des pièces qu'on a envie de porter tous les jours" },
+    { "type": "richtext", "id": "text", "label": "Texte", "default": "<p>On sélectionne des matières douces et des coupes amples, faciles à porter. Chaque pièce est vérifiée avant d'être proposée.</p>" },
+    { "type": "text", "id": "button_label", "label": "Texte du bouton", "default": "Voir la collection" },
+    { "type": "url", "id": "button_link", "label": "Lien du bouton" }
+  ],
+  "presets": [ { "name": "Image avec texte" } ]
+}
+{% endschema %}

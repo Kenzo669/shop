@@ -1,0 +1,119 @@
+{%- comment -%}
+  Bloc produit partagé par la fiche produit et la section « Produit mis en avant ».
+  Usage: {% render 'product-info', product: product, section: section, heading_tag: 'h1' %}
+{%- endcomment -%}
+{%- liquid
+  assign current_variant = product.selected_or_first_available_variant
+  assign form_id = 'product-form-' | append: section.id
+-%}
+<div class="product" data-product data-section="{{ section.id }}" data-url="{{ product.url }}" data-money-format="{{ shop.money_format | escape }}" data-update-url="{% if heading_tag == 'h1' %}true{% endif %}">
+  <div class="product__media">
+    {% render 'product-gallery', product: product, section: section %}
+  </div>
+
+  <div class="product__info">
+    {%- for block in section.blocks -%}
+      {%- case block.type -%}
+        {%- when '@app' -%}
+          {% render block %}
+
+        {%- when 'text' -%}
+          <p class="product__eyebrow" {{ block.shopify_attributes }}>{{ block.settings.text | escape }}</p>
+
+        {%- when 'title' -%}
+          <{{ heading_tag }} class="product__title" {{ block.shopify_attributes }}>{{ product.title | escape }}</{{ heading_tag }}>
+
+        {%- when 'price' -%}
+          <div class="product__price" {{ block.shopify_attributes }}>
+            {% render 'price', product: product, variant: current_variant %}
+            {%- if block.settings.show_tax_note and cart.taxes_included -%}
+              <p class="product__note">TVA incluse. <a href="{{ shop.shipping_policy.url }}">Frais de livraison</a> calculés à la caisse.</p>
+            {%- endif -%}
+          </div>
+
+        {%- when 'variant_picker' -%}
+          {%- unless product.has_only_default_variant -%}
+            <div class="variants" {{ block.shopify_attributes }}>
+              {%- for option in product.options_with_values -%}
+                <fieldset class="variant-option" data-option-index="{{ forloop.index0 }}">
+                  <legend>{{ option.name | escape }} : <span data-selected-value>{{ option.selected_value | escape }}</span></legend>
+                  <div class="variant-option__values">
+                    {%- for value in option.values -%}
+                      {%- capture input_id %}{{ section.id }}-{{ option.position }}-{{ forloop.index0 }}{% endcapture -%}
+                      <input type="radio" id="{{ input_id }}" name="{{ section.id }}-option-{{ option.position }}" value="{{ value | escape }}"{% if option.selected_value == value %} checked{% endif %}>
+                      <label for="{{ input_id }}">{{ value | escape }}</label>
+                    {%- endfor -%}
+                  </div>
+                </fieldset>
+              {%- endfor -%}
+              {%- if block.settings.size_guide_page != blank -%}
+                <a class="link-underline" href="{{ block.settings.size_guide_page.url }}">Guide des tailles</a>
+              {%- endif -%}
+            </div>
+          {%- endunless -%}
+          <script type="application/json" data-variants>{{ product.variants | json }}</script>
+
+        {%- when 'buy_buttons' -%}
+          <div class="product__buy" {{ block.shopify_attributes }}>
+            {%- form 'product', product, id: form_id, class: 'product-form', novalidate: 'novalidate', data-type: 'add-to-cart-form' -%}
+              <input type="hidden" name="id" value="{{ current_variant.id }}" data-variant-id>
+              <div class="product-form__row">
+                <div class="qty">
+                  <label for="Qty-{{ section.id }}" class="visually-hidden">Quantité</label>
+                  <button type="button" class="qty__btn" data-qty="-1" aria-label="Retirer un">−</button>
+                  <input id="Qty-{{ section.id }}" type="number" name="quantity" value="1" min="1" inputmode="numeric">
+                  <button type="button" class="qty__btn" data-qty="1" aria-label="Ajouter un">+</button>
+                </div>
+                <button type="submit" name="add" class="button button--full" data-add-button{% unless current_variant.available %} disabled{% endunless %}>
+                  {%- if current_variant.available -%}{{ 'products.add_to_cart' | t }}{%- else -%}{{ 'products.sold_out' | t }}{%- endif -%}
+                </button>
+              </div>
+              {%- if block.settings.show_dynamic_checkout -%}
+                {{ form | payment_button }}
+              {%- endif -%}
+              <p class="form-error" data-form-error hidden></p>
+            {%- endform -%}
+          </div>
+
+        {%- when 'trust' -%}
+          <ul class="trust" {{ block.shopify_attributes }}>
+            {%- if block.settings.line_1 != blank -%}<li>{% render 'icon', name: 'truck' %}<span>{{ block.settings.line_1 | escape }}</span></li>{%- endif -%}
+            {%- if block.settings.line_2 != blank -%}<li>{% render 'icon', name: 'return' %}<span>{{ block.settings.line_2 | escape }}</span></li>{%- endif -%}
+            {%- if block.settings.line_3 != blank -%}<li>{% render 'icon', name: 'lock' %}<span>{{ block.settings.line_3 | escape }}</span></li>{%- endif -%}
+          </ul>
+
+        {%- when 'description' -%}
+          {%- if product.description != blank -%}
+            <div class="rte product__description" {{ block.shopify_attributes }}>{{ product.description }}</div>
+          {%- endif -%}
+
+        {%- when 'collapsible' -%}
+          <details class="accordion" {{ block.shopify_attributes }}>
+            <summary>{{ block.settings.heading | escape }}{% render 'icon', name: 'chevron' %}</summary>
+            <div class="accordion__content rte">
+              {%- if block.settings.source == 'description' -%}
+                {{ product.description }}
+              {%- else -%}
+                {{ block.settings.content }}
+                {%- if block.settings.page != blank -%}{{ block.settings.page.content }}{%- endif -%}
+              {%- endif -%}
+            </div>
+          </details>
+      {%- endcase -%}
+    {%- endfor -%}
+  </div>
+</div>
+
+{%- if heading_tag == 'h1' -%}
+  <div class="sticky-buy" data-sticky-buy hidden>
+    <div class="container sticky-buy__inner">
+      <div class="sticky-buy__info">
+        <p class="sticky-buy__title">{{ product.title | escape }}</p>
+        <div data-sticky-price>{% render 'price', product: product, variant: current_variant %}</div>
+      </div>
+      <button type="submit" form="{{ form_id }}" class="button" data-add-button{% unless current_variant.available %} disabled{% endunless %}>
+        {%- if current_variant.available -%}{{ 'products.add_to_cart' | t }}{%- else -%}{{ 'products.sold_out' | t }}{%- endif -%}
+      </button>
+    </div>
+  </div>
+{%- endif -%}

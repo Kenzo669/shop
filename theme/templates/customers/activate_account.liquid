@@ -1,0 +1,14 @@
+<section class="section">
+  <div class="container container--narrow">
+    <h1 class="page-title">Activer mon compte</h1>
+    {%- form 'activate_customer_password', class: 'form' -%}
+      {%- if form.errors -%}<div class="form-error">{{ form.errors | default_errors }}</div>{%- endif -%}
+      <label for="ActPassword">Mot de passe</label>
+      <input id="ActPassword" type="password" name="customer[password]" autocomplete="new-password" required>
+      <label for="ActConfirm">Confirmer le mot de passe</label>
+      <input id="ActConfirm" type="password" name="customer[password_confirmation]" autocomplete="new-password" required>
+      <button type="submit" class="button">Activer</button>
+      <button type="submit" name="decline" class="button button--ghost">Refuser</button>
+    {%- endform -%}
+  </div>
+</section>

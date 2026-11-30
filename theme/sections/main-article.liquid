@@ -1,0 +1,15 @@
+<article class="section">
+  <div class="container container--narrow">
+    <p class="product__note">{{ article.published_at | date: '%d/%m/%Y' }}</p>
+    <h1 class="page-title">{{ article.title | escape }}</h1>
+    {%- if article.image -%}
+      <div class="article__image">{{ article.image | image_url: width: 1400 | image_tag: widths: '600, 900, 1200, 1400', sizes: '(min-width: 800px) 760px, 100vw', loading: 'eager' }}</div>
+    {%- endif -%}
+    <div class="rte">{{ article.content }}</div>
+    <a href="{{ blog.url }}" class="link-underline">← Retour au blog</a>
+  </div>
+</article>
+
+{% schema %}
+{ "name": "Article", "class": "section-article", "settings": [] }
+{% endschema %}

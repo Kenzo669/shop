@@ -1,0 +1,25 @@
+<section class="section">
+  <div class="container container--narrow">
+    <h1 class="page-title">{{ page.title | escape }}</h1>
+    {%- if page.content != blank -%}<div class="rte">{{ page.content }}</div>{%- endif -%}
+    {%- form 'contact', class: 'form' -%}
+      {%- if form.posted_successfully? -%}
+        <p class="form-success" role="status">Merci ! On te répond sous 24 h ouvrées.</p>
+      {%- endif -%}
+      {%- if form.errors -%}<div class="form-error">{{ form.errors | default_errors }}</div>{%- endif -%}
+      <label for="ContactName">Nom</label>
+      <input id="ContactName" type="text" name="contact[name]" value="{{ form.name }}" autocomplete="name">
+      <label for="ContactEmail">E-mail *</label>
+      <input id="ContactEmail" type="email" name="contact[email]" value="{{ form.email }}" autocomplete="email" required>
+      <label for="ContactOrder">Numéro de commande (si tu en as un)</label>
+      <input id="ContactOrder" type="text" name="contact[order]">
+      <label for="ContactBody">Message *</label>
+      <textarea id="ContactBody" name="contact[body]" rows="6" required>{{ form.body }}</textarea>
+      <button type="submit" class="button">Envoyer</button>
+    {%- endform -%}
+  </div>
+</section>
+
+{% schema %}
+{ "name": "Formulaire de contact", "class": "section-contact", "settings": [] }
+{% endschema %}

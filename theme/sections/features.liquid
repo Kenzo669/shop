@@ -1,0 +1,48 @@
+<section class="section section--tight">
+  <div class="container">
+    {%- if section.settings.heading != blank -%}<h2 class="section__heading section__heading--center">{{ section.settings.heading | escape }}</h2>{%- endif -%}
+    <ul class="features">
+      {%- for block in section.blocks -%}
+        <li class="feature" {{ block.shopify_attributes }}>
+          <span class="feature__icon">{% render 'icon', name: block.settings.icon %}</span>
+          <h3 class="feature__title">{{ block.settings.title | escape }}</h3>
+          {%- if block.settings.text != blank -%}<p>{{ block.settings.text | escape }}</p>{%- endif -%}
+        </li>
+      {%- endfor -%}
+    </ul>
+  </div>
+</section>
+
+{% schema %}
+{
+  "name": "Atouts",
+  "class": "section-features",
+  "settings": [ { "type": "text", "id": "heading", "label": "Titre" } ],
+  "blocks": [
+    {
+      "type": "feature",
+      "name": "Atout",
+      "settings": [
+        { "type": "select", "id": "icon", "label": "Icône", "default": "truck", "options": [
+          { "value": "truck", "label": "Camion" }, { "value": "return", "label": "Retour" }, { "value": "lock", "label": "Cadenas" },
+          { "value": "chat", "label": "Bulle" }, { "value": "feather", "label": "Douceur" }, { "value": "sun", "label": "Chaleur" },
+          { "value": "shirt", "label": "Vêtement" }, { "value": "zip", "label": "Zip" }, { "value": "check", "label": "Coche" }, { "value": "star", "label": "Étoile" }
+        ] },
+        { "type": "text", "id": "title", "label": "Titre", "default": "Livraison suivie" },
+        { "type": "text", "id": "text", "label": "Texte", "default": "Numéro de suivi envoyé par e-mail." }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "Atouts",
+      "blocks": [
+        { "type": "feature", "settings": { "icon": "truck", "title": "Livraison suivie", "text": "Numéro de suivi envoyé par e-mail." } },
+        { "type": "feature", "settings": { "icon": "return", "title": "14 jours pour changer d'avis", "text": "Retour simple, remboursement rapide." } },
+        { "type": "feature", "settings": { "icon": "lock", "title": "Paiement sécurisé", "text": "Carte, Apple Pay, PayPal." } },
+        { "type": "feature", "settings": { "icon": "chat", "title": "Service client", "text": "Réponse sous 24 h ouvrées." } }
+      ]
+    }
+  ]
+}
+{% endschema %}

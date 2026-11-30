@@ -1,0 +1,18 @@
+<section class="section">
+  <div class="container container--narrow text-center">
+    {%- if section.settings.heading != blank -%}<h2 class="section__heading">{{ section.settings.heading | escape }}</h2>{%- endif -%}
+    <div class="rte">{{ section.settings.text }}</div>
+  </div>
+</section>
+
+{% schema %}
+{
+  "name": "Texte",
+  "class": "section-rich-text",
+  "settings": [
+    { "type": "text", "id": "heading", "label": "Titre", "default": "Notre histoire" },
+    { "type": "richtext", "id": "text", "label": "Texte", "default": "<p>Raconte en quelques lignes pourquoi tu as lancé ta boutique.</p>" }
+  ],
+  "presets": [ { "name": "Texte" } ]
+}
+{% endschema %}

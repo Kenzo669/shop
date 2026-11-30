@@ -1,0 +1,41 @@
+{%- comment -%} Usage: {% render 'product-card', product: product, loading: 'lazy' %} {%- endcomment -%}
+<article class="card">
+  <a href="{{ product.url }}" class="card__link">
+    <div class="card__media">
+      {%- if product.featured_media -%}
+        {{
+          product.featured_media
+          | image_url: width: 800
+          | image_tag:
+            alt: product.featured_media.alt | default: product.title,
+            widths: '300, 400, 600, 800',
+            sizes: '(min-width: 990px) 25vw, 50vw',
+            loading: loading,
+            class: 'card__img'
+        }}
+        {%- if product.media.size > 1 -%}
+          {%- assign second = product.media[1] -%}
+          {{
+            second
+            | image_url: width: 800
+            | image_tag:
+              alt: '',
+              widths: '300, 400, 600, 800',
+              sizes: '(min-width: 990px) 25vw, 50vw',
+              loading: 'lazy',
+              class: 'card__img card__img--hover'
+          }}
+        {%- endif -%}
+      {%- else -%}
+        {{ 'product-1' | placeholder_svg_tag: 'placeholder' }}
+      {%- endif -%}
+      {%- if product.available == false -%}
+        <span class="card__badge card__badge--muted">Épuisé</span>
+      {%- elsif product.compare_at_price_min > product.price_min -%}
+        <span class="card__badge">Promo</span>
+      {%- endif -%}
+    </div>
+    <h3 class="card__title">{{ product.title | escape }}</h3>
+    {% render 'price', product: product %}
+  </a>
+</article>

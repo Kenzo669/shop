@@ -1,0 +1,42 @@
+<section class="section">
+  <div class="container container--narrow">
+    <h2 class="section__heading section__heading--center">{{ section.settings.heading | escape }}</h2>
+    <div class="faq">
+      {%- for block in section.blocks -%}
+        <details class="accordion" {{ block.shopify_attributes }}>
+          <summary>{{ block.settings.question | escape }}{% render 'icon', name: 'chevron' %}</summary>
+          <div class="accordion__content rte">{{ block.settings.answer }}</div>
+        </details>
+      {%- endfor -%}
+    </div>
+  </div>
+</section>
+
+{% schema %}
+{
+  "name": "FAQ",
+  "class": "section-faq",
+  "settings": [ { "type": "text", "id": "heading", "label": "Titre", "default": "Questions fréquentes" } ],
+  "blocks": [
+    {
+      "type": "question",
+      "name": "Question",
+      "settings": [
+        { "type": "text", "id": "question", "label": "Question", "default": "Question" },
+        { "type": "richtext", "id": "answer", "label": "Réponse", "default": "<p>Réponse</p>" }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "FAQ",
+      "blocks": [
+        { "type": "question", "settings": { "question": "Quels sont les délais de livraison ?", "answer": "<p>Les commandes sont préparées sous 1 à 3 jours ouvrés puis livrées en 7 à 12 jours ouvrés. Tu reçois un numéro de suivi par e-mail dès l'expédition.</p>" } },
+        { "type": "question", "settings": { "question": "Comment choisir ma taille ?", "answer": "<p>Consulte le guide des tailles sur chaque fiche produit. Pour les coupes oversize, prends ta taille habituelle pour un effet ample.</p>" } },
+        { "type": "question", "settings": { "question": "Puis-je retourner un article ?", "answer": "<p>Oui, tu as 14 jours après réception pour changer d'avis. Écris-nous via la page contact et on t'explique la marche à suivre.</p>" } },
+        { "type": "question", "settings": { "question": "Le paiement est-il sécurisé ?", "answer": "<p>Oui, le paiement est géré par Shopify (carte bancaire, Apple Pay, Google Pay, PayPal). Nous n'avons jamais accès à tes données bancaires.</p>" } }
+      ]
+    }
+  ]
+}
+{% endschema %}

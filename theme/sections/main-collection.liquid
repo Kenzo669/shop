@@ -1,0 +1,66 @@
+<section class="section">
+  <div class="container">
+    <div class="collection-head">
+      <h1 class="page-title">{{ collection.title | escape }}</h1>
+      {%- if collection.description != blank -%}<div class="rte">{{ collection.description }}</div>{%- endif -%}
+    </div>
+    {%- paginate collection.products by section.settings.per_page -%}
+      <div class="toolbar">
+        <p>{{ collection.products_count }} produit{% if collection.products_count > 1 %}s{% endif %}</p>
+        <form class="toolbar__sort" method="get">
+          {%- for filter in collection.filters -%}
+            {%- for v in filter.active_values -%}<input type="hidden" name="{{ v.param_name }}" value="{{ v.value }}">{%- endfor -%}
+          {%- endfor -%}
+          <label for="SortBy">Trier</label>
+          <select id="SortBy" name="sort_by" data-autosubmit>
+            {%- assign sort_by = collection.sort_by | default: collection.default_sort_by -%}
+            {%- for option in collection.sort_options -%}
+              <option value="{{ option.value }}"{% if option.value == sort_by %} selected{% endif %}>{{ option.name }}</option>
+            {%- endfor -%}
+          </select>
+        </form>
+      </div>
+      {%- if collection.filters.size > 0 -%}
+        <form class="filters" method="get">
+          <input type="hidden" name="sort_by" value="{{ collection.sort_by }}">
+          {%- for filter in collection.filters -%}
+            {%- if filter.type == 'list' -%}
+              <details class="filter">
+                <summary>{{ filter.label | escape }}{% if filter.active_values.size > 0 %} ({{ filter.active_values.size }}){% endif %}</summary>
+                <div class="filter__values">
+                  {%- for value in filter.values -%}
+                    <label><input type="checkbox" name="{{ value.param_name }}" value="{{ value.value }}"{% if value.active %} checked{% endif %}{% if value.count == 0 and value.active == false %} disabled{% endif %} data-autosubmit> {{ value.label | escape }} <small>({{ value.count }})</small></label>
+                  {%- endfor -%}
+                </div>
+              </details>
+            {%- endif -%}
+          {%- endfor -%}
+          {%- assign has_active = false -%}
+          {%- for filter in collection.filters -%}{%- if filter.active_values.size > 0 -%}{%- assign has_active = true -%}{%- endif -%}{%- endfor -%}
+          {%- if has_active -%}<a class="link-underline" href="{{ collection.url }}?sort_by={{ collection.sort_by }}">Effacer les filtres</a>{%- endif -%}
+          <noscript><button type="submit" class="button">Filtrer</button></noscript>
+        </form>
+      {%- endif -%}
+
+      {%- if collection.products.size > 0 -%}
+        <div class="grid grid--4">
+          {%- for product in collection.products -%}
+            {%- if forloop.index <= 4 -%}{%- assign loading = 'eager' -%}{%- else -%}{%- assign loading = 'lazy' -%}{%- endif -%}
+            {% render 'product-card', product: product, loading: loading %}
+          {%- endfor -%}
+        </div>
+      {%- else -%}
+        <p class="empty">Aucun produit ne correspond pour le moment.</p>
+      {%- endif -%}
+      {% render 'pagination', paginate: paginate %}
+    {%- endpaginate -%}
+  </div>
+</section>
+
+{% schema %}
+{
+  "name": "Collection",
+  "class": "section-main-collection",
+  "settings": [ { "type": "range", "id": "per_page", "label": "Produits par page", "min": 8, "max": 48, "step": 4, "default": 24 } ]
+}
+{% endschema %}

@@ -1,0 +1,34 @@
+<section class="section">
+  <div class="container container--narrow">
+    <h1 class="page-title">Connexion</h1>
+    {%- form 'customer_login', class: 'form' -%}
+      {%- if form.errors -%}<div class="form-error">{{ form.errors | default_errors }}</div>{%- endif -%}
+      <label for="LoginEmail">E-mail</label>
+      <input id="LoginEmail" type="email" name="customer[email]" autocomplete="email" required>
+      {%- if form.password_needed -%}
+        <label for="LoginPassword">Mot de passe</label>
+        <input id="LoginPassword" type="password" name="customer[password]" autocomplete="current-password">
+        <a href="#recover" class="link-underline">Mot de passe oublié ?</a>
+      {%- endif -%}
+      <button type="submit" class="button">Se connecter</button>
+      <a href="{{ routes.account_register_url }}" class="link-underline">Créer un compte</a>
+    {%- endform -%}
+
+    <div id="recover">
+      <h2 class="section__heading">Réinitialiser le mot de passe</h2>
+      {%- form 'recover_customer_password', class: 'form' -%}
+        {%- if form.posted_successfully? -%}<p class="form-success">Un e-mail t'a été envoyé.</p>{%- endif -%}
+        <label for="RecoverEmail">E-mail</label>
+        <input id="RecoverEmail" type="email" name="email" autocomplete="email" required>
+        <button type="submit" class="button">Envoyer</button>
+      {%- endform -%}
+    </div>
+
+    {%- if shop.checkout.guest_login -%}
+      <h2 class="section__heading">Continuer sans compte</h2>
+      {%- form 'guest_login' -%}
+        <button type="submit" class="button button--ghost">Commander en invité</button>
+      {%- endform -%}
+    {%- endif -%}
+  </div>
+</section>
