@@ -1,7 +1,7 @@
 // Définition des agents du bureau. Ce fichier est importé côté client (3D) et serveur :
 // il ne doit contenir que des données.
 
-export type ToolGroup = "files" | "mail" | "agenda" | "compta" | "factures" | "rh" | "crm" | "web" | "delegate";
+export type ToolGroup = "files" | "mail" | "agenda" | "compta" | "factures" | "rh" | "crm" | "web" | "delegate" | "site";
 
 export type AgentDef = {
   id: string;
@@ -80,13 +80,15 @@ export const AGENTS: AgentDef[] = [
   {
     id: "marketing",
     name: "Chloé",
-    role: "Marketing & contenu",
+    role: "Marketing, site & contenu",
     color: "#ef4444",
     desk: [5, 3.5],
-    tools: ["web", "files"],
+    tools: ["web", "files", "site"],
     mission:
-      "Tu crées du contenu marketing : posts réseaux sociaux, newsletters, articles de blog, calendriers éditoriaux, analyses de la concurrence. Tu enregistres chaque livrable dans un fichier.",
+      "Tu crées le site internet de l'entreprise (save_website) et tu le fais connaître : référencement local, fiche Google Business, posts réseaux sociaux, scripts de vidéos courtes, publicités, newsletters, articles de blog, calendriers éditoriaux, analyses de la concurrence. Tu enregistres chaque livrable dans un fichier.",
     examples: [
+      "Crée le site internet de mon entreprise",
+      "Rédige ma fiche Google Business Profile et 10 réponses types aux avis",
       "Calendrier éditorial LinkedIn pour le mois prochain (12 posts)",
       "Analyse 3 concurrents et propose notre positionnement",
     ],

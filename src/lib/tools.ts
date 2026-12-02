@@ -43,6 +43,7 @@ import {
   recordTimeSaved,
   setQuoteStatus,
 } from "./sales";
+import { WEBSITE_BRIEF, readWebsite, saveWebsite } from "./website";
 
 type Ctx = {
   agent: AgentDef;
@@ -553,6 +554,26 @@ function salesTools(): AnyTool[] {
   ];
 }
 
+function siteTools(): AnyTool[] {
+  return [
+    betaZodTool({
+      name: "save_website",
+      description: "Enregistre (ou remplace) le site internet de l'entreprise : une page HTML complète et autonome. " + WEBSITE_BRIEF,
+      inputSchema: z.object({
+        html: z.string().describe("Page HTML complète"),
+        domain: z.string().optional().describe("Nom de domaine du site s'il est connu, ex. mon-salon.ch"),
+      }),
+      run: async ({ html, domain }) => saveWebsite(html, domain),
+    }),
+    betaZodTool({
+      name: "read_website",
+      description: "Lit le site internet actuel (HTML) pour le modifier.",
+      inputSchema: z.object({}),
+      run: async () => readWebsite() ?? "Aucun site pour l'instant.",
+    }),
+  ];
+}
+
 function delegateTools(ctx: Ctx): AnyTool[] {
   const others = AGENTS.filter((a) => a.id !== ctx.agent.id);
   return [
@@ -704,6 +725,7 @@ export function buildTools(ctx: Ctx): (AnyTool | Anthropic.Beta.BetaToolUnion)[]
     tools.push(...sectorTools(groups.includes("compta")).map((t) => logged(ctx, t)));
   if (groups.includes("crm")) tools.push(...crmTools().map((t) => logged(ctx, t)));
   if (groups.includes("files")) tools.push(...fileTools().map((t) => logged(ctx, t)));
+  if (groups.includes("site")) tools.push(...siteTools().map((t) => logged(ctx, t)));
   if (groups.includes("web")) tools.push(...webTools(ctx.model));
   return tools;
 }

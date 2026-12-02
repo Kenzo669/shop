@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { AskButton, Stat, eur, postJson, useCountry, usePoll } from "./shared";
+import { AskButton, Stat, askAdvisor, eur, postJson, useCountry, usePoll } from "./shared";
 import { COUNTRIES, type CountryId } from "@/lib/country";
 
 type Transaction = { id: number; date: string; label: string; category: string; amount: number; vat_rate: number };
@@ -283,12 +283,12 @@ function Quotes({ onAsked, goInvoices }: { onAsked: (taskId: number, agentId: st
         <button className="rounded-md bg-slate-800 px-3 py-1.5 text-sm font-semibold text-white" onClick={() => setCreating((v) => !v)}>
           + Nouveau devis
         </button>
-        <AskButton
-          agentId="compta"
-          label="Demander un devis à Marc"
-          instruction="Prépare un devis (create_quote) pour : [décrivez le client et la prestation]"
-          onAsked={onAsked}
-        />
+        <button
+          className="rounded-md border px-3 py-1.5 text-sm hover:bg-gray-50"
+          onClick={() => askAdvisor("Aide-moi à préparer un devis : pose-moi les questions utiles (client, prestation, prix, délais, acompte), vérifie que le prix est rentable, puis propose de le confier à Marc.")}
+        >
+          ✦ Préparer un devis avec le conseiller
+        </button>
         {follow.length > 0 && (
           <AskButton
             agentId="compta"

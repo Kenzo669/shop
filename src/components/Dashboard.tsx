@@ -12,6 +12,7 @@ import { ApiKeyModal, RecurringModal, UsageModal } from "./Settings";
 import ConnectionsModal from "./Connections";
 import SectorPanel from "./Sector";
 import Assistant from "./Assistant";
+import Website from "./Website";
 import { OfficeBoundary } from "./SafeOffice";
 import { SECTORS, SECTOR_BY_ID, type SectorId } from "@/lib/sector-info";
 
@@ -132,7 +133,7 @@ export default function Dashboard({
     | "compta"
     | "equipe"
     | "prospects"
-    | "fichiers" | "metier";
+    | "fichiers" | "metier" | "site";
   const [tab, setTab] = useState<Tab>("today");
   const [showUsage, setShowUsage] = useState(false);
   const [showApiKey, setShowApiKey] = useState(false);
@@ -286,6 +287,7 @@ export default function Dashboard({
               ["compta", "💶 Compta & TVA"],
               ["equipe", "👥 Équipe & planning"],
               ["prospects", `🎯 Prospects (${data?.prospects.length ?? 0})`],
+              ["site", "🌐 Site internet"],
               ["fichiers", `📁 Fichiers (${data?.files.length ?? 0})`],
             ] as readonly (readonly [Tab, string])[]
           ).map(([k, label]) => (
@@ -314,7 +316,7 @@ export default function Dashboard({
           {tab === "mails" && (
             <Mails emails={data?.emails ?? []} onChange={refresh} />
           )}
-          {tab === "today" && <Today onAsked={onAsked} goTo={setTab} />}
+          {tab === "today" && <Today onAsked={onAsked} goTo={setTab} sector={state?.sector ?? "general"} />}
           {tab === "compta" && (
             <ComptaPanel
               transactions={data?.transactions ?? []}
@@ -327,6 +329,7 @@ export default function Dashboard({
             <Prospects prospects={data?.prospects ?? []} onAsked={onAsked} />
           )}
           {tab === "fichiers" && <Files files={data?.files ?? []} />}
+          {tab === "site" && <Website onAsked={onAsked} sector={state?.sector ?? "general"} />}
         </div>
       </section>
 

@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { AskButton, Stat, eur, postJson, usd, usePoll } from "./shared";
+import Journey from "./Journey";
 
 type TodayData = {
   today: string;
@@ -66,6 +67,7 @@ const ACTION_LABEL: Record<string, string> = {
   upsert_recipe: "fiches techniques",
   upsert_product: "fiches produits",
   calendar_create: "rendez-vous",
+  save_website: "site internet",
 };
 
 /** Pilote automatique : l'équipe travaille seule, l'IA n'est appelée que s'il y a quelque chose à faire. */
@@ -147,9 +149,11 @@ const fr = (d: string) =>
 export default function Today({
   onAsked,
   goTo,
+  sector,
 }: {
   onAsked: (taskId: number, agentId: string) => void;
-  goTo: (tab: "mails" | "compta" | "equipe" | "metier" | "prospects") => void;
+  goTo: (tab: "mails" | "compta" | "equipe" | "metier" | "prospects" | "site") => void;
+  sector: string;
 }) {
   const [d] = usePoll<TodayData>("/api/today", 10000);
   if (!d) return <p className="text-sm text-gray-500">Chargement…</p>;
@@ -371,6 +375,9 @@ export default function Today({
               </li>
             ))}
           </ul>
+          <div className="mt-5">
+            <Journey sector={sector} onAsked={onAsked} goTo={goTo} />
+          </div>
           {d.upcomingLeaves.length > 0 && (
             <>
               <h3 className="mb-2 mt-5 font-semibold">Absences à venir</h3>

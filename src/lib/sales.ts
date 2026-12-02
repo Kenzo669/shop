@@ -264,6 +264,7 @@ export const MINUTES_SAVED: Record<string, number> = {
   upsert_product: 5,
   calendar_create: 3,
   web_search: 4,
+  save_website: 240,
 };
 
 export function recordTimeSaved(action: string, taskId?: number) {

@@ -118,6 +118,23 @@ export default function Assistant({ sector }: { sector: SectorId }) {
       .catch(() => {});
   }, [open]);
 
+  // Questions envoyées depuis les autres écrans (bouton « Demander au conseiller »).
+  const sendRef = useRef<(t: string) => void>(() => {});
+  useEffect(() => {
+    const onAsk = (e: Event) => {
+      const text = (e as CustomEvent<{ text: string }>).detail?.text;
+      if (!text) return;
+      // Nouvelle conversation dédiée à cette question (l'historique n'écrase pas l'envoi).
+      loaded.current = true;
+      setConv(null);
+      setMsgs([]);
+      setOpen(true);
+      setTimeout(() => sendRef.current(text), 50);
+    };
+    window.addEventListener("equipia:ask", onAsk);
+    return () => window.removeEventListener("equipia:ask", onAsk);
+  }, []);
+
   useEffect(() => {
     scroller.current?.scrollTo({ top: scroller.current.scrollHeight, behavior: "smooth" });
   }, [msgs, open]);
@@ -179,6 +196,8 @@ export default function Assistant({ sector }: { sector: SectorId }) {
       setBusy(false);
     }
   };
+
+  sendRef.current = send;
 
   return (
     <>
