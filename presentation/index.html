@@ -736,8 +736,18 @@ dialog button { position: absolute; top: 10px; right: 10px; border: 0; border-ra
 // Bureau 3D interactif : remplace la photo dès que la 3D est prête (la photo reste si elle ne l'est pas).
 // Liens de paiement par formule (pages Lemon Squeezy) : à renseigner quand la boutique est prête.
 const CHECKOUT = {
-  month: { essentiel: "", pro: "", business: "", nonstop: "" },
-  year: { essentiel: "", pro: "", business: "", nonstop: "" },
+  month: {
+    essentiel: "https://buy.polar.sh/polar_cl_jg2sEXbx5RA0klXWxwcmkE39wXzbi96ZKFDP30xTXJq",
+    pro: "https://buy.polar.sh/polar_cl_YJ9NOQY6e8fpNZofb5SteFg51T6MEWprb4RV52zzIZ3",
+    business: "https://buy.polar.sh/polar_cl_QhPY1ZvL9K1oAAjomM6pqvIpL5qJOF8LblyNb1YxuU6",
+    nonstop: "https://buy.polar.sh/polar_cl_qXBaO4Cp5Ehw9Xcd1nVnoEKlKV3J2aSAXGUK649O59H",
+  },
+  year: {
+    essentiel: "https://buy.polar.sh/polar_cl_muRUUq16a4gJFzpA9FsrWlUu6RLE7VniQJXNf4ScyBK",
+    pro: "https://buy.polar.sh/polar_cl_rbwc0SfcuCcBrfCfcQ7ZIVAveoazTMfcIhiuR1WSmHG",
+    business: "https://buy.polar.sh/polar_cl_B3RIswWFmgiP73jwYqkuMOrLtvcyDTkSUBvZv0TnViK",
+    nonstop: "https://buy.polar.sh/polar_cl_6ECDZDIGj4rRhLrxXE3lHL4DjN7X6Ug0UXXI92D2Hoi",
+  },
 };
 let period = "month";
 function applyPeriod(p) {
