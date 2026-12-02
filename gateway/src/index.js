@@ -49,9 +49,48 @@ function manualLicense(env, key) {
   return null;
 }
 
-/** Licences vendues par Lemon Squeezy (abonnement). */
+/** Formules : { "<identifiant>": { name, limit_usd, hourly } }, identifiant = benefit_id Polar (ou variant_id Lemon Squeezy). */
+function planOf(env, id, fallbackName) {
+  let plans = {};
+  try { plans = JSON.parse(env.PLANS || "{}"); } catch {}
+  const plan = plans[String(id)] || {};
+  return {
+    valid: true,
+    plan: plan.name || fallbackName || "abonnement",
+    limitUsd: Number(plan.limit_usd ?? env.DEFAULT_LIMIT_USD ?? 10),
+    hourly: Boolean(plan.hourly),
+  };
+}
+
+/**
+ * Licences vendues par Polar (abonnement). Polar révoque la clé quand l'abonnement prend fin.
+ * Avec POLAR_ACCESS_TOKEN : point d'accès vendeur ; sinon point d'accès public du portail client.
+ * POLAR_SERVER = "sandbox" pour tester avec le bac à sable de Polar.
+ */
+async function polarLicense(env, key) {
+  if (!env.POLAR_ORGANIZATION_ID) return null;
+  const base = env.POLAR_SERVER === "sandbox" ? "https://sandbox-api.polar.sh" : "https://api.polar.sh";
+  const path = env.POLAR_ACCESS_TOKEN ? "/v1/license-keys/validate" : "/v1/customer-portal/license-keys/validate";
+  const r = await fetch(base + path, {
+    method: "POST",
+    headers: {
+      accept: "application/json",
+      "content-type": "application/json",
+      ...(env.POLAR_ACCESS_TOKEN ? { authorization: `Bearer ${env.POLAR_ACCESS_TOKEN}` } : {}),
+    },
+    body: JSON.stringify({ key, organization_id: env.POLAR_ORGANIZATION_ID }),
+  });
+  if (r.status >= 500) throw new Error("Polar indisponible");
+  if (!r.ok) return { valid: false, reason: "unknown" }; // clé inconnue (404) ou refusée
+  const d = await r.json().catch(() => ({}));
+  if (d.status !== "granted") return { valid: false, reason: "expired" };
+  if (d.expires_at && Date.parse(d.expires_at) < Date.now()) return { valid: false, reason: "expired" };
+  return planOf(env, d.benefit_id, null);
+}
+
+/** Licences vendues par Lemon Squeezy (ancienne option, gardée pour compatibilité). */
 async function lemonSqueezyLicense(env, key) {
-  if (!env.LEMONSQUEEZY_STORE_ID) return { valid: false, reason: "unknown" };
+  if (!env.LEMONSQUEEZY_STORE_ID) return null;
   const r = await fetch("https://api.lemonsqueezy.com/v1/licenses/validate", {
     method: "POST",
     headers: { accept: "application/json", "content-type": "application/x-www-form-urlencoded" },
@@ -64,15 +103,14 @@ async function lemonSqueezyLicense(env, key) {
   if (!d.valid || String(meta.store_id) !== String(env.LEMONSQUEEZY_STORE_ID) || !["active", "inactive"].includes(status)) {
     return { valid: false, reason: status === "expired" || status === "disabled" ? "expired" : "unknown" };
   }
-  let plans = {};
-  try { plans = JSON.parse(env.PLANS || "{}"); } catch {}
-  const plan = plans[String(meta.variant_id)] || {};
-  return {
-    valid: true,
-    plan: plan.name || meta.variant_name || "abonnement",
-    limitUsd: Number(plan.limit_usd ?? env.DEFAULT_LIMIT_USD ?? 10),
-    hourly: Boolean(plan.hourly),
-  };
+  return planOf(env, meta.variant_id, meta.variant_name);
+}
+
+export async function sellerLicense(env, key) {
+  const polar = await polarLicense(env, key);
+  if (polar?.valid) return polar;
+  const lemon = await lemonSqueezyLicense(env, key);
+  return lemon || polar || { valid: false, reason: "unknown" };
 }
 
 // ---------------------------------------------------------------- État par licence (consommation du mois)
@@ -115,7 +153,7 @@ async function resolveLicense(env, key) {
   const cached = await (await st.fetch("https://l/license")).json();
   if (cached && Date.now() - cached.checkedAt < LICENSE_CACHE_MS) return cached;
   try {
-    const fresh = await lemonSqueezyLicense(env, key);
+    const fresh = await sellerLicense(env, key);
     await st.fetch("https://l/license", { method: "POST", body: JSON.stringify(fresh) });
     return fresh;
   } catch {

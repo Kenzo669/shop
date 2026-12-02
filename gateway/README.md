@@ -3,7 +3,7 @@
 Petit serveur (Cloudflare Workers, gratuit) entre le logiciel des clients et Claude :
 
 - il garde **votre** clé API Claude : elle n'est jamais dans le logiciel téléchargé ;
-- il vérifie la **clé de licence** du client à chaque requête (licences Lemon Squeezy, ou licences de test) ;
+- il vérifie la **clé de licence** du client (licences vendues par **Polar**, ou licences de test), au plus une fois par heure ;
 - il compte le **coût réel** de chaque requête et bloque une licence qui dépasse sa limite du mois.
 
 ## Mise en ligne (une seule fois)
@@ -18,16 +18,18 @@ Petit serveur (Cloudflare Workers, gratuit) entre le logiciel des clients et Cla
 6. Dans Cloudflare : **Workers & Pages → equipia-gateway → Settings → Variables and Secrets**, ajoutez en *Secret* :
    - `ANTHROPIC_API_KEY` : votre clé API Claude ;
    - `MANUAL_LICENSES` : vos licences de test, par exemple `{"EQP-TEST-0001": {"plan": "test", "limit_usd": 5}}` ;
-   - plus tard, avec Lemon Squeezy : `LEMONSQUEEZY_STORE_ID` et `PLANS` (limite par formule).
-   Exemple de `PLANS` (les numéros sont les « variant ID » de vos formules dans Lemon Squeezy) :
+   - avec Polar : `POLAR_ORGANIZATION_ID` et `PLANS` (limite par formule).
+   Exemple de `PLANS` (les clés sont les identifiants des 4 avantages « License Key » créés dans Polar, un par formule) :
    ```json
    {
-     "111111": { "name": "Essentiel", "limit_usd": 7 },
-     "222222": { "name": "Pro", "limit_usd": 17 },
-     "333333": { "name": "Business", "limit_usd": 40 },
-     "444444": { "name": "Non-stop 24/7", "limit_usd": 110, "hourly": true }
+     "<benefit_id Essentiel>": { "name": "Essentiel", "limit_usd": 7 },
+     "<benefit_id Pro>": { "name": "Pro", "limit_usd": 17 },
+     "<benefit_id Business>": { "name": "Business", "limit_usd": 40 },
+     "<benefit_id Non-stop>": { "name": "Non-stop 24/7", "limit_usd": 110, "hourly": true }
    }
    ```
+   Polar révoque la clé quand l'abonnement prend fin : la passerelle la refuse alors (au plus une heure après).
+   Pour tester sans vrai paiement : `POLAR_SERVER` = `sandbox` avec une organisation créée sur sandbox.polar.sh.
    `limit_usd` est la consommation Claude maximale par mois et par licence ; `hourly` autorise la veille toutes les heures.
 7. Copiez l'adresse du worker (`https://equipia-gateway.<vous>.workers.dev`) dans `desktop/package.json`, champ `equipia.gatewayUrl`, puis publiez une nouvelle version de l'application.
 

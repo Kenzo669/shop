@@ -18,5 +18,7 @@ new_sqlite_classes = ["LicenseState"]
 # Secrets à définir dans Cloudflare (Workers → equipia-gateway → Settings → Variables and Secrets) :
 #   ANTHROPIC_API_KEY      votre clé API Claude (jamais dans le logiciel du client)
 #   MANUAL_LICENSES        licences offertes ou de test, ex. {"EQP-TEST-1234": {"plan": "test", "limit_usd": 5}}
-#   LEMONSQUEEZY_STORE_ID  identifiant de votre boutique Lemon Squeezy (licences vendues)
-#   PLANS                  formules par variante Lemon Squeezy, ex. {"123456": {"name": "Pro", "limit_usd": 15}}
+#   POLAR_ORGANIZATION_ID  identifiant de votre organisation Polar (licences vendues)
+#   PLANS                  formules par avantage « clé de licence » Polar, ex. {"<benefit_id>": {"name": "Pro", "limit_usd": 17}}
+#   POLAR_ACCESS_TOKEN     facultatif : jeton d'accès Polar (droit license_keys:write)
+#   POLAR_SERVER           facultatif : "sandbox" pour tester avec le bac à sable Polar
