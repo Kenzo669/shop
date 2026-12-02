@@ -30,6 +30,20 @@ export function safeFileName(name: string): string | null {
   return base;
 }
 
+import {
+  createQuote,
+  invoicesToChase,
+  listQuotes,
+  logProspectContact,
+  pipeline,
+  prospectsDue,
+  quoteToInvoice,
+  recordInvoiceReminder,
+  recordQuoteFollowup,
+  recordTimeSaved,
+  setQuoteStatus,
+} from "./sales";
+
 type Ctx = {
   agent: AgentDef;
   taskId: number;
@@ -48,6 +62,7 @@ function logged(ctx: Ctx, tool: AnyTool): AnyTool {
       addLog(ctx.taskId, "tool", `${tool.name} ${JSON.stringify(input).slice(0, 400)}`);
       try {
         const out = await run(input, context);
+        if (typeof out !== "string" || !out.startsWith("Erreur")) recordTimeSaved(tool.name, ctx.taskId);
         return out;
       } catch (err) {
         const msg = err instanceof Error ? err.message : String(err);
@@ -413,13 +428,14 @@ function crmTools(): AnyTool[] {
         phone: z.string().optional(),
         website: z.string().optional(),
         notes: z.string().optional().describe("Pourquoi c'est un bon prospect, source"),
+        value: z.number().optional().describe("Valeur estimée de l'affaire"),
       }),
       run: async (p) => {
         const exists = db.prepare("SELECT id FROM prospects WHERE lower(company) = lower(?)").get(p.company);
         if (exists) return `${p.company} est déjà dans le CRM.`;
         const r = db
-          .prepare("INSERT INTO prospects (company, contact, email, phone, website, notes) VALUES (?, ?, ?, ?, ?, ?)")
-          .run(p.company, p.contact ?? null, p.email ?? null, p.phone ?? null, p.website ?? null, p.notes ?? null);
+          .prepare("INSERT INTO prospects (company, contact, email, phone, website, notes, value) VALUES (?, ?, ?, ?, ?, ?, ?)")
+          .run(p.company, p.contact ?? null, p.email ?? null, p.phone ?? null, p.website ?? null, p.notes ?? null, p.value ?? null);
         return `Prospect n°${r.lastInsertRowid} ajouté.`;
       },
     }),
@@ -445,6 +461,94 @@ function crmTools(): AnyTool[] {
         const r = db.prepare("UPDATE prospects SET status = ? WHERE id = ?").run(status, id);
         return r.changes ? "Statut mis à jour." : "Prospect introuvable.";
       },
+    }),
+    betaZodTool({
+      name: "log_prospect_contact",
+      description:
+        "Enregistre un contact avec un prospect (mail préparé, appel, rendez-vous) et planifie la prochaine action. À appeler après chaque prise de contact.",
+      inputSchema: z.object({
+        id: z.number().int(),
+        status: z.enum(["contacté", "intéressé", "client", "perdu"]).optional(),
+        next_action: z.string().optional().describe("Ex. « relancer par mail », « appeler », « envoyer le devis »"),
+        next_action_in_days: z.number().int().optional().describe("Dans combien de jours, 5 par défaut"),
+        value: z.number().optional(),
+      }),
+      run: async (i) => logProspectContact(i),
+    }),
+    betaZodTool({
+      name: "prospects_due",
+      description: "Prospects à relancer aujourd'hui (action prévue échue, ou sans réponse depuis 5 jours) et résumé du pipeline commercial.",
+      inputSchema: z.object({}),
+      run: async () => JSON.stringify({ a_relancer: prospectsDue(), pipeline: pipeline() }),
+    }),
+  ];
+}
+
+function salesTools(): AnyTool[] {
+  return [
+    betaZodTool({
+      name: "create_quote",
+      description:
+        "Crée un devis numéroté (DEV-AAAA-0001…), dans la langue des clients, enregistré en fichier HTML imprimable avec la zone « bon pour accord ». Prix unitaires hors taxe.",
+      inputSchema: z.object({
+        client: z.string(),
+        client_email: z.string().optional(),
+        client_address: z.string().optional(),
+        valid_days: z.number().int().optional().describe("Durée de validité en jours, 30 par défaut"),
+        notes: z.string().optional().describe("Conditions, délais, acompte demandé…"),
+        prospect_id: z.number().int().optional().describe("Prospect du CRM concerné, s'il existe"),
+        lines: z
+          .array(
+            z.object({
+              label: z.string(),
+              qty: z.number(),
+              unit_price_ht: z.number(),
+              vat_rate: z.number().describe(getCountryInfo().vatRateHelp),
+            }),
+          )
+          .min(1),
+      }),
+      run: async (input) => JSON.stringify(createQuote(input)),
+    }),
+    betaZodTool({
+      name: "list_quotes",
+      description: "Liste les devis (envoyé, accepté, refusé, facturé). a_relancer : sans réponse depuis plusieurs jours ; expire : date de validité passée.",
+      inputSchema: z.object({ status: z.enum(["envoyé", "accepté", "refusé", "facturé"]).optional() }),
+      run: async ({ status }) => {
+        const rows = listQuotes(status).map(({ lines, ...rest }) => ({ ...rest, nb_lignes: JSON.parse(lines).length }));
+        return rows.length ? JSON.stringify(rows) : "Aucun devis.";
+      },
+    }),
+    betaZodTool({
+      name: "update_quote_status",
+      description: "Marque un devis accepté ou refusé (met à jour le prospect lié).",
+      inputSchema: z.object({ id: z.number().int(), status: z.enum(["accepté", "refusé"]) }),
+      run: async ({ id, status }) => setQuoteStatus(id, status),
+    }),
+    betaZodTool({
+      name: "quote_to_invoice",
+      description: "Transforme un devis en facture, avec les mêmes lignes, sans rien ressaisir.",
+      inputSchema: z.object({ id: z.number().int(), due_days: z.number().int().optional() }),
+      run: async ({ id, due_days }) => JSON.stringify(quoteToInvoice(id, due_days)),
+    }),
+    betaZodTool({
+      name: "record_quote_followup",
+      description: "À appeler après avoir préparé le mail de relance d'un devis (draft_email), pour ne pas relancer deux fois.",
+      inputSchema: z.object({ id: z.number().int() }),
+      run: async ({ id }) => recordQuoteFollowup(id),
+    }),
+    betaZodTool({
+      name: "invoices_to_chase",
+      description:
+        "Factures en retard à relancer aujourd'hui, avec l'étape (1 rappel amical, 2 relance ferme, 3 dernier rappel) et le ton à employer ; et celles à escalader au patron après 3 relances.",
+      inputSchema: z.object({}),
+      run: async () => JSON.stringify(invoicesToChase()),
+    }),
+    betaZodTool({
+      name: "record_invoice_reminder",
+      description: "À appeler après avoir préparé le mail de relance d'une facture (draft_email), pour passer à l'étape suivante.",
+      inputSchema: z.object({ id: z.number().int() }),
+      run: async ({ id }) => recordInvoiceReminder(id),
     }),
   ];
 }
@@ -594,6 +698,7 @@ export function buildTools(ctx: Ctx): (AnyTool | Anthropic.Beta.BetaToolUnion)[]
   if (groups.includes("agenda") && google) tools.push(...agendaTools().map((t) => logged(ctx, t)));
   if (groups.includes("compta")) tools.push(...comptaTools().map((t) => logged(ctx, t)));
   if (groups.includes("factures")) tools.push(...invoiceTools().map((t) => logged(ctx, t)));
+  if (groups.includes("factures")) tools.push(...salesTools().map((t) => logged(ctx, t)));
   if (groups.includes("rh")) tools.push(...rhTools().map((t) => logged(ctx, t)));
   if (groups.includes("compta") || groups.includes("delegate"))
     tools.push(...sectorTools(groups.includes("compta")).map((t) => logged(ctx, t)));

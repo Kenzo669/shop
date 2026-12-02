@@ -3,8 +3,8 @@
 import dynamic from "next/dynamic";
 import { useEffect, useState } from "react";
 import { AGENTS, AGENT_BY_ID } from "@/lib/agents";
-import { setCurrentCountry, usd, useCountry, usePoll } from "./shared";
-import { COUNTRY_LIST, type CountryId } from "@/lib/country";
+import { AskButton, eur, setCurrentCountry, usd, useCountry, usePoll } from "./shared";
+import { COUNTRY_LIST, LANG_LABEL, type CountryId, type DocLang } from "@/lib/country";
 import Today from "./Today";
 import ComptaPanel from "./Compta";
 import Team from "./Team";
@@ -68,6 +68,10 @@ type Prospect = {
   website: string | null;
   notes: string | null;
   status: string;
+  last_contact: string | null;
+  next_action: string | null;
+  next_action_date: string | null;
+  value: number | null;
 };
 type FileInfo = { name: string; size: number; modified: string };
 type State = {
@@ -320,7 +324,7 @@ export default function Dashboard({
           {tab === "equipe" && <Team onAsked={onAsked} />}
           {tab === "metier" && <SectorPanel onAsked={onAsked} />}
           {tab === "prospects" && (
-            <Prospects prospects={data?.prospects ?? []} />
+            <Prospects prospects={data?.prospects ?? []} onAsked={onAsked} />
           )}
           {tab === "fichiers" && <Files files={data?.files ?? []} />}
         </div>
@@ -858,14 +862,52 @@ function DraftCard({
   );
 }
 
-function Prospects({ prospects }: { prospects: Prospect[] }) {
+function Prospects({ prospects, onAsked }: { prospects: Prospect[]; onAsked: (taskId: number, agentId: string) => void }) {
+  const today = new Date().toISOString().slice(0, 10);
+  const active = prospects.filter((p) => p.status !== "client" && p.status !== "perdu");
+  const due = active.filter(
+    (p) => (p.next_action_date ? p.next_action_date <= today : p.status !== "nouveau" && p.last_contact && Date.parse(today) - Date.parse(p.last_contact) >= 5 * 86_400_000),
+  );
+  const count = (st: string) => prospects.filter((p) => p.status === st).length;
   if (!prospects.length)
     return (
-      <p className="text-sm text-gray-500">
-        CRM vide. Demandez à Sami de trouver des prospects.
-      </p>
+      <div className="text-sm text-gray-500">
+        <p className="mb-2">CRM vide. Sami peut trouver vos futurs clients sur le web.</p>
+        <AskButton
+          agentId="prospection"
+          label="Trouver 10 prospects"
+          instruction="Trouve 10 prospects pertinents pour mon entreprise (d'après le profil), enregistre-les dans le CRM et prépare un mail de prise de contact personnalisé en brouillon pour chacun, puis appelle log_prospect_contact."
+          onAsked={onAsked}
+        />
+      </div>
     );
   return (
+    <div>
+      <div className="mb-3 flex flex-wrap items-center gap-2 text-xs">
+        {["nouveau", "contacté", "intéressé", "client", "perdu"].map((st) => (
+          <span key={st} className="rounded-full bg-slate-100 px-2.5 py-1">
+            {st} : <strong>{count(st)}</strong>
+          </span>
+        ))}
+        <span className="ml-auto" />
+        {due.length > 0 && (
+          <AskButton
+            agentId="prospection"
+            label={`Relancer ${due.length} prospect${due.length > 1 ? "s" : ""}`}
+            className="rounded-md border border-sky-200 bg-sky-50 px-3 py-1.5 text-sm text-sky-800 hover:bg-sky-100"
+            instruction="Utilise prospects_due : pour chaque prospect à relancer, prépare une relance courte et personnalisée en brouillon (draft_email), différente des précédentes, puis appelle log_prospect_contact avec la prochaine action. Après 3 relances sans réponse, marque-le « perdu »."
+            onAsked={onAsked}
+          />
+        )}
+        {count("nouveau") > 0 && (
+          <AskButton
+            agentId="prospection"
+            label={`Contacter les ${count("nouveau")} nouveaux`}
+            instruction="Pour chaque prospect au statut « nouveau » qui a un email, prépare un mail de prise de contact personnalisé en brouillon (draft_email), puis appelle log_prospect_contact (relance dans 5 jours)."
+            onAsked={onAsked}
+          />
+        )}
+      </div>
     <div className="overflow-x-auto">
       <table className="w-full text-sm">
         <thead className="text-left text-xs text-gray-500">
@@ -874,6 +916,7 @@ function Prospects({ prospects }: { prospects: Prospect[] }) {
             <th className="p-1">Contact</th>
             <th className="p-1">Email / tél.</th>
             <th className="p-1">Statut</th>
+            <th className="p-1">Prochaine action</th>
             <th className="p-1">Notes</th>
           </tr>
         </thead>
@@ -902,12 +945,17 @@ function Prospects({ prospects }: { prospects: Prospect[] }) {
                 <span className="rounded bg-slate-100 px-1.5 py-0.5 text-xs">
                   {p.status}
                 </span>
+                {p.value ? <div className="text-xs text-gray-500">{eur(p.value)}</div> : null}
+              </td>
+              <td className={`p-1 text-xs ${due.includes(p) ? "font-semibold text-sky-700" : "text-gray-600"}`}>
+                {p.next_action ? `${p.next_action}${p.next_action_date ? ` · ${new Date(p.next_action_date + "T12:00:00").toLocaleDateString("fr-FR")}` : ""}` : due.includes(p) ? "à relancer" : ""}
               </td>
               <td className="p-1 text-xs text-gray-600">{p.notes}</td>
             </tr>
           ))}
         </tbody>
       </table>
+    </div>
     </div>
   );
 }
@@ -1106,35 +1154,60 @@ function SectorPicker() {
 
 function CountryPicker() {
   const country = useCountry();
-  const [saved, setSaved] = useState(false);
+  const [docLang, setDocLang] = useState<DocLang | null>(null);
+  const [saved, setSaved] = useState("");
+  useEffect(() => {
+    fetch("/api/company")
+      .then((r) => r.json())
+      .then((d) => setDocLang(d.docLang));
+  }, [country]);
+  const save = async (body: object, msg: string) => {
+    const r = await fetch("/api/company", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(body),
+    });
+    if (r.ok) setSaved(msg);
+    return r.ok;
+  };
   return (
     <div className="mt-4 border-t pt-3">
       <h3 className="text-sm font-semibold">Pays de l&apos;entreprise</h3>
       <p className="mb-2 text-xs text-gray-500">
-        Règle la devise, les taux et la déclaration de TVA, les mentions des factures et les contrôles du planning.
+        Règle la devise, les taxes et leur déclaration, les mentions des factures et les contrôles du planning.
       </p>
-      <div className="flex flex-wrap gap-1.5">
+      <select
+        value={country}
+        onChange={async (e) => {
+          const c = e.target.value as CountryId;
+          if (await save({ country: c }, "Pays enregistré ✓")) setCurrentCountry(c);
+        }}
+        className="w-full rounded-md border p-2 text-sm"
+      >
         {COUNTRY_LIST.map((c) => (
-          <button
-            key={c.id}
-            onClick={async () => {
-              const r = await fetch("/api/company", {
-                method: "POST",
-                headers: { "Content-Type": "application/json" },
-                body: JSON.stringify({ country: c.id }),
-              });
-              if (r.ok) {
-                setCurrentCountry(c.id);
-                setSaved(true);
-              }
-            }}
-            className={`rounded-full border px-3 py-1 text-xs ${country === c.id ? "border-slate-800 bg-slate-800 text-white" : "hover:bg-gray-50"}`}
-          >
+          <option key={c.id} value={c.id}>
             {c.flag} {c.label} · {c.currency}
-          </button>
+          </option>
         ))}
-      </div>
-      {saved && <p className="mt-1 text-xs text-emerald-700">Pays enregistré ✓</p>}
+      </select>
+      <label className="mt-2 block text-xs text-gray-600">
+        Langue de vos clients (mails, devis, factures, publications)
+        <select
+          value={docLang ?? ""}
+          onChange={async (e) => {
+            const l = e.target.value as DocLang;
+            if (await save({ docLang: l }, "Langue enregistrée ✓")) setDocLang(l);
+          }}
+          className="mt-1 w-full rounded-md border p-2 text-sm"
+        >
+          {Object.entries(LANG_LABEL).map(([id, label]) => (
+            <option key={id} value={id}>
+              {label}
+            </option>
+          ))}
+        </select>
+      </label>
+      {saved && <p className="mt-1 text-xs text-emerald-700">{saved}</p>}
     </div>
   );
 }

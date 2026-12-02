@@ -4,7 +4,9 @@ import fs from "fs";
 import path from "path";
 import { db, filesDir, getCompanyProfile, getSetting } from "./db";
 import { formatMoney, type VatRegime } from "./country";
-import { getCountry, getCountryInfo } from "./company";
+import { getCountry, getCountryInfo, getDocLang } from "./company";
+import { DOC_LABELS, docDate } from "./doc-i18n";
+import { invoicesToChase, listQuotes, prospectsDue, timeSavedSummary } from "./sales";
 
 const round = (n: number) => Math.round(n * 100) / 100;
 const eur = (n: number) => formatMoney(n, getCountry());
@@ -81,7 +83,7 @@ export function vatReturn(from: string, to: string) {
       "71 — Taxe due à l'État": net > 0 ? net : 0,
       "72 — Somme due par l'État": net < 0 ? -net : 0,
     };
-  } else {
+  } else if (country.id === "FR") {
     lignes = {
       "A1 — Ventes et prestations (HT)": totalBase,
       "E — Opérations non imposables": round(exempt),
@@ -96,6 +98,24 @@ export function vatReturn(from: string, to: string) {
       "25 — Crédit de TVA": net < 0 ? -net : 0,
       "28 — TVA nette due": net > 0 ? net : 0,
     };
+  } else {
+    // Autres pays : récapitulatif par taux, à reporter dans le formulaire local.
+    const t = country.taxName;
+    lignes = { [`Ventes et prestations hors ${t}`]: totalBase, "Opérations sans taxe (0 % ou exonérées)": round(exempt) };
+    for (const rate of country.vatRates.filter((r) => r > 0)) {
+      if (sales[rate]) lignes[`Ventes au taux de ${String(rate).replace(".", ",")} %`] = line(rate);
+    }
+    for (const [rate, v] of Object.entries(sales)) {
+      if (!country.vatRates.includes(Number(rate))) lignes[`Ventes au taux de ${rate.replace(".", ",")} %`] = { base: round(v.base), tva: round(v.vat) };
+    }
+    Object.assign(lignes, {
+      [`Total ${t} collectée`]: collected,
+      [`${t} déductible sur investissements`]: round(deductibleAssets),
+      [`${t} déductible sur autres achats`]: round(deductibleOther),
+      [`Total ${t} déductible`]: deductible,
+      "Montant à payer": net > 0 ? net : 0,
+      "Crédit en votre faveur": net < 0 ? -net : 0,
+    });
   }
   return {
     pays: country.label,
@@ -119,21 +139,30 @@ export function nextVatDeadline(today = new Date()) {
   const m = today.getMonth(); // 0-11
   const iso = (d: Date) => d.toISOString().slice(0, 10);
   const longDate = (d: Date) => d.toLocaleDateString("fr-FR", { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" });
+  const tax = getCountryInfo().taxName.split(" ")[0].replace(/^sales$/, "Sales tax");
   const months = regime === "mensuel" ? 1 : regime === "trimestriel" ? 3 : 6;
   const k = Math.floor(m / months); // période en cours ; on déclare la précédente
   const from = new Date(Date.UTC(y, (k - 1) * months, 1));
   const to = new Date(Date.UTC(y, k * months, 0));
   const label =
     months === 1
-      ? (() => { const mo = from.toLocaleDateString("fr-FR", { month: "long", year: "numeric", timeZone: "UTC" }); return `TVA ${/^[aeiouyh]/i.test(mo) ? "d'" : "de "}${mo}`; })()
+      ? (() => { const mo = from.toLocaleDateString("fr-FR", { month: "long", year: "numeric", timeZone: "UTC" }); return `${tax} ${/^[aeiouyh]/i.test(mo) ? "d'" : "de "}${mo}`; })()
       : months === 3
-        ? `TVA du ${Math.floor(from.getUTCMonth() / 3) + 1}${from.getUTCMonth() === 0 ? "er" : "e"} trimestre ${from.getUTCFullYear()}`
-        : `TVA du ${from.getUTCMonth() === 0 ? "1er" : "2e"} semestre ${from.getUTCFullYear()}`;
+        ? `${tax} du ${Math.floor(from.getUTCMonth() / 3) + 1}${from.getUTCMonth() === 0 ? "er" : "e"} trimestre ${from.getUTCFullYear()}`
+          : `${tax} du ${from.getUTCMonth() === 0 ? "1er" : "2e"} semestre ${from.getUTCFullYear()}`;
   let deadline: string;
   if (country === "CH") {
     deadline = `au plus tard le ${longDate(new Date(Date.UTC(to.getUTCFullYear(), to.getUTCMonth(), to.getUTCDate() + 60)))} (60 jours après la fin de la période)`;
   } else if (country === "BE") {
     deadline = `au plus tard le ${longDate(new Date(Date.UTC(to.getUTCFullYear(), to.getUTCMonth() + 1, 20)))}`;
+  } else if (country !== "FR") {
+    const rule = getCountryInfo().deadline;
+    if (rule) {
+      const day = rule.day === "last" ? 0 : rule.day;
+      const monthOffset = rule.day === "last" ? rule.monthsAfter + 1 : rule.monthsAfter;
+      const base = to.getUTCMonth() + monthOffset;
+      deadline = `vers le ${longDate(new Date(Date.UTC(to.getUTCFullYear(), base, day)))} (date indicative : vérifiez votre calendrier fiscal)`;
+    } else deadline = "selon votre calendrier fiscal";
   } else {
     deadline = `entre le 15 et le 24 ${new Date(Date.UTC(to.getUTCFullYear(), to.getUTCMonth() + 1, 1)).toLocaleDateString("fr-FR", { month: "long", timeZone: "UTC" })} (selon votre SIREN)`;
   }
@@ -193,7 +222,7 @@ export function createInvoice(input: {
   const totals = { ht: round(ht), vat: round(vat), ttc: round(ht + vat) };
   fs.writeFileSync(
     path.join(filesDir(), file),
-    invoiceHtml({ number, issue, dueDate, ...input, totals }),
+    documentHtml({ kind: "invoice", number, issue, dueDate, ...input, totals }),
     "utf8",
   );
   const r = db
@@ -217,43 +246,56 @@ export function createInvoice(input: {
   return { id: Number(r.lastInsertRowid), number, file, due_date: dueDate, ...totals };
 }
 
-function invoiceHtml(d: {
+/** Facture ou devis au format HTML, dans la langue des clients. */
+export function documentHtml(d: {
+  kind: "invoice" | "quote";
   number: string;
   issue: string;
   dueDate: string;
   client: string;
-  client_address?: string;
-  client_email?: string;
+  client_address?: string | null;
+  client_email?: string | null;
   lines: InvoiceLine[];
   totals: { ht: number; vat: number; ttc: number };
+  notes?: string | null;
 }) {
   const company = getCompanyProfile();
   const country = getCountryInfo();
+  const lang = getDocLang();
+  const L = DOC_LABELS[lang];
+  const money = (n: number) => n.toLocaleString(country.locale.startsWith(lang) ? country.locale : lang, { style: "currency", currency: country.currency });
+  const day = (x: string) => docDate(x, lang, country.locale);
   const noVat = d.lines.every((l) => l.vat_rate === 0);
+  const showTax = !(noVat && !country.franchiseMention);
   const rows = d.lines
     .map(
       (l) =>
-        `<tr><td>${esc(l.label)}</td><td class="r">${l.qty}</td><td class="r">${eur(l.unit_price_ht)}</td><td class="r">${l.vat_rate} %</td><td class="r">${eur(round(l.qty * l.unit_price_ht))}</td></tr>`,
+        `<tr><td>${esc(l.label)}</td><td class="r">${l.qty}</td><td class="r">${money(l.unit_price_ht)}</td>${showTax ? `<td class="r">${l.vat_rate} %</td>` : ""}<td class="r">${money(round(l.qty * l.unit_price_ht))}</td></tr>`,
     )
     .join("");
-  const fr = (s: string) => new Date(s).toLocaleDateString("fr-FR");
-  return `<!doctype html><html lang="fr"><head><meta charset="utf-8"><title>Facture ${d.number}</title>
+  const span = showTax ? 4 : 3;
+  const title = d.kind === "invoice" ? L.invoice : L.quote;
+  const legal =
+    d.kind === "invoice"
+      ? `${noVat && country.franchiseMention ? esc(country.franchiseMention) + "<br>" : ""}${L.payBy} ${day(d.dueDate)}.${country.id === "FR" && L.noDiscount ? " " + L.noDiscount : ""}<br>${esc(country.latePaymentMention)}`
+      : `${noVat && country.franchiseMention ? esc(country.franchiseMention) + "<br>" : ""}${L.validUntil} ${day(d.dueDate)}.<br><br>${L.acceptQuote}`;
+  return `<!doctype html><html lang="${lang}"><head><meta charset="utf-8"><title>${title} ${d.number}</title>
 <style>body{font-family:system-ui,Arial,sans-serif;color:#111;max-width:800px;margin:40px auto;padding:0 24px}
 h1{font-size:28px;margin:0}.top{display:flex;justify-content:space-between;gap:24px;margin-bottom:32px}
 .box{white-space:pre-line;font-size:14px;line-height:1.5}table{width:100%;border-collapse:collapse;margin-top:24px;font-size:14px}
 th,td{padding:8px;border-bottom:1px solid #ddd;text-align:left}.r{text-align:right}tfoot td{font-weight:600}
+.notes{margin-top:24px;font-size:14px;white-space:pre-line}
 .legal{margin-top:40px;font-size:11px;color:#555;line-height:1.5}@media print{body{margin:0}}</style></head><body>
-<div class="top"><div><h1>Facture</h1><div>N° ${d.number}</div><div>Date : ${fr(d.issue)}</div><div>Échéance : ${fr(d.dueDate)}</div></div>
+<div class="top"><div><h1>${title}</h1><div>${L.number} ${d.number}</div><div>${L.date} : ${day(d.issue)}</div><div>${d.kind === "invoice" ? L.due : L.validUntil} : ${day(d.dueDate)}</div></div>
 <div class="box">${esc(company)}</div></div>
-<div class="box"><strong>Facturé à :</strong>\n${esc(d.client)}${d.client_address ? "\n" + esc(d.client_address) : ""}${d.client_email ? "\n" + esc(d.client_email) : ""}</div>
-<table><thead><tr><th>Désignation</th><th class="r">Qté</th><th class="r">Prix unitaire HT</th><th class="r">TVA</th><th class="r">Total HT</th></tr></thead>
+<div class="box"><strong>${d.kind === "invoice" ? L.billedTo : L.quotedFor} :</strong>\n${esc(d.client)}${d.client_address ? "\n" + esc(d.client_address) : ""}${d.client_email ? "\n" + esc(d.client_email) : ""}</div>
+<table><thead><tr><th>${L.item}</th><th class="r">${L.qty}</th><th class="r">${L.unitPrice}</th>${showTax ? `<th class="r">${L.tax}</th>` : ""}<th class="r">${L.totalNet}</th></tr></thead>
 <tbody>${rows}</tbody><tfoot>
-<tr><td colspan="4" class="r">Total HT</td><td class="r">${eur(d.totals.ht)}</td></tr>
-<tr><td colspan="4" class="r">TVA</td><td class="r">${eur(d.totals.vat)}</td></tr>
-<tr><td colspan="4" class="r">Total TTC</td><td class="r">${eur(d.totals.ttc)}</td></tr></tfoot></table>
-<div class="legal">${noVat ? esc(country.franchiseMention) + "<br>" : ""}
-Paiement au plus tard le ${fr(d.dueDate)}.${country.id === "FR" ? " Pas d'escompte pour paiement anticipé." : ""}<br>
-${esc(country.latePaymentMention)}</div>
+${showTax ? `<tr><td colspan="${span}" class="r">${L.totalNet}</td><td class="r">${money(d.totals.ht)}</td></tr>
+<tr><td colspan="${span}" class="r">${L.totalTax}</td><td class="r">${money(d.totals.vat)}</td></tr>` : ""}
+<tr><td colspan="${span}" class="r">${L.totalGross}</td><td class="r">${money(d.totals.ttc)}</td></tr></tfoot></table>
+${d.notes ? `<div class="notes">${esc(d.notes)}</div>` : ""}
+<div class="legal">${legal}</div>
 </body></html>`;
 }
 
@@ -399,8 +441,16 @@ export function todayOverview() {
     )
     .get() as { recettes: number; depenses: number };
   const vat = nextVatDeadline();
+  const chase = invoicesToChase();
+  const quotes = listQuotes("envoyé");
   return {
     today,
+    toChase: chase.a_relancer.length,
+    toEscalate: chase.a_escalader.length,
+    quotesToFollow: quotes.filter((q) => q.a_relancer).length,
+    quotesOpenTotal: round(quotes.filter((q) => !q.expire).reduce((t, q) => t + q.total_ttc, 0)),
+    prospectsDue: prospectsDue().length,
+    timeSaved: timeSavedSummary(),
     vat: vat ? { ...vat, estimate: vatReturn(vat.from, vat.to).a_payer } : null,
     overdue,
     unpaidTotal: round(unpaid.reduce((t, i) => t + i.total_ttc, 0)),

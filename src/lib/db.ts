@@ -194,6 +194,33 @@ function open(orgId: number): Database.Database {
       enabled INTEGER NOT NULL DEFAULT 1,
       last_run TEXT
     );
+    CREATE TABLE IF NOT EXISTS quotes (
+      id INTEGER PRIMARY KEY AUTOINCREMENT,
+      number TEXT NOT NULL UNIQUE,
+      client TEXT NOT NULL,
+      client_email TEXT,
+      client_address TEXT,
+      issue_date TEXT NOT NULL,
+      valid_until TEXT NOT NULL,
+      lines TEXT NOT NULL,
+      total_ht REAL NOT NULL,
+      total_vat REAL NOT NULL,
+      total_ttc REAL NOT NULL,
+      notes TEXT,
+      status TEXT NOT NULL DEFAULT 'envoyé', -- envoyé | accepté | refusé | facturé
+      invoice_id INTEGER,
+      prospect_id INTEGER,
+      last_followup TEXT,
+      file TEXT,
+      created_at TEXT NOT NULL DEFAULT (datetime('now'))
+    );
+    CREATE TABLE IF NOT EXISTS time_saved (
+      id INTEGER PRIMARY KEY AUTOINCREMENT,
+      action TEXT NOT NULL,
+      minutes REAL NOT NULL,
+      task_id INTEGER,
+      created_at TEXT NOT NULL DEFAULT (datetime('now'))
+    );
   `);
   // Migrations légères pour les bases créées par une version précédente.
   const emailCols = (db.prepare("PRAGMA table_info(emails)").all() as { name: string }[]).map((c) => c.name);
@@ -201,6 +228,14 @@ function open(orgId: number): Database.Database {
   const taskCols = (db.prepare("PRAGMA table_info(tasks)").all() as { name: string }[]).map((c) => c.name);
   if (!taskCols.includes("cost_usd")) db.exec("ALTER TABLE tasks ADD COLUMN cost_usd REAL NOT NULL DEFAULT 0");
   if (!taskCols.includes("model")) db.exec("ALTER TABLE tasks ADD COLUMN model TEXT");
+  const invCols = (db.prepare("PRAGMA table_info(invoices)").all() as { name: string }[]).map((c) => c.name);
+  if (!invCols.includes("reminder_count")) db.exec("ALTER TABLE invoices ADD COLUMN reminder_count INTEGER NOT NULL DEFAULT 0");
+  if (!invCols.includes("last_reminder")) db.exec("ALTER TABLE invoices ADD COLUMN last_reminder TEXT");
+  const prosCols = (db.prepare("PRAGMA table_info(prospects)").all() as { name: string }[]).map((c) => c.name);
+  if (!prosCols.includes("last_contact")) db.exec("ALTER TABLE prospects ADD COLUMN last_contact TEXT");
+  if (!prosCols.includes("next_action")) db.exec("ALTER TABLE prospects ADD COLUMN next_action TEXT");
+  if (!prosCols.includes("next_action_date")) db.exec("ALTER TABLE prospects ADD COLUMN next_action_date TEXT");
+  if (!prosCols.includes("value")) db.exec("ALTER TABLE prospects ADD COLUMN value REAL");
   // Une tâche "en cours" au démarrage a été interrompue par un redémarrage du serveur.
   db.prepare(
     "UPDATE tasks SET status = 'error', result = 'Interrompue (redémarrage du serveur)' WHERE status IN ('running', 'queued')",

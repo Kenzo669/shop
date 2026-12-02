@@ -7,7 +7,7 @@ import { betaZodTool } from "@anthropic-ai/sdk/helpers/beta/zod";
 import { db, getCompanyProfile, registerSchema } from "./db";
 import { AGENTS, AGENT_BY_ID } from "./agents";
 import { SECTOR_BY_ID } from "./sector-info";
-import { getCountryInfo } from "./company";
+import { countryGuidance } from "./company";
 import {
   getSector,
   getTargets,
@@ -180,8 +180,7 @@ function assistantTools(userId: number): (AnyTool | Anthropic.Beta.BetaToolUnion
 
 function systemPrompt() {
   const info = SECTOR_BY_ID[getSector()];
-  const country = getCountryInfo();
-  const guidance = `\nPays de l'entreprise : ${country.label}. ${country.guidance}\n${info.guidance["*"] ? info.guidance["*"] + " (si ces consignes citent des règles d'un autre pays, applique celles de ce pays)\n" : ""}`;
+  const guidance = `\n${countryGuidance()}\n${info.guidance["*"] ? info.guidance["*"] + " (si ces consignes citent des règles d'un autre pays, applique celles de ce pays)\n" : ""}`;
   return `Tu es l'assistant conseil intégré à Équipia : ${info.assistant.title.toLowerCase()}. Tu aides l'entrepreneur à réfléchir et à décider, comme un associé expérimenté de son métier.
 ${guidance}
 Profil de l'entreprise :

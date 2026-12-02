@@ -6,7 +6,7 @@ import { listConnections } from "./connections";
 import { mcpForAgent } from "./mcp";
 import { getSector } from "./sectors";
 import { SECTOR_BY_ID } from "./sector-info";
-import { getCountryInfo } from "./company";
+import { countryGuidance } from "./company";
 import { budgetBlockReason, getAgentSettings, getSetting, recordUsage } from "./billing";
 import { loadStoredApiKey } from "./apikey";
 const MAX_DELEGATION_DEPTH = 2;
@@ -50,8 +50,7 @@ Règles :
 function sectorGuidance(agentId: string) {
   const info = SECTOR_BY_ID[getSector()];
   const lines = [info.guidance["*"], info.guidance[agentId]].filter(Boolean);
-  const country = getCountryInfo();
-  const pays = `Pays de l'entreprise : ${country.label}. ${country.guidance} Si une consigne de métier cite des règles d'un autre pays (taux de TVA, formulaires, droit du travail), applique celles de ce pays.\n\n`;
+  const pays = countryGuidance() + "\n\n";
   return pays + (lines.length ? `Métier de l'entreprise (${info.label}) :\n${lines.join("\n")}\n\n` : "");
 }
 

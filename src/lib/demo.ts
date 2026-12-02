@@ -146,6 +146,7 @@ export function resetData() {
     DELETE FROM prospects; DELETE FROM invoices; DELETE FROM employees; DELETE FROM shifts;
     DELETE FROM leaves; DELETE FROM recurring; DELETE FROM usage;
     DELETE FROM recipe_items; DELETE FROM recipes; DELETE FROM ingredients; DELETE FROM products;
+    DELETE FROM quotes; DELETE FROM time_saved;
     DELETE FROM settings WHERE key IN ('company');
   `);
   for (const f of fs.readdirSync(filesDir())) fs.rmSync(path.join(filesDir(), f), { force: true });

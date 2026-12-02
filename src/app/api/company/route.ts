@@ -1,19 +1,26 @@
 import { NextResponse } from "next/server";
 import { getCompanyProfile, setCompanyProfile } from "@/lib/db";
 import { authed } from "@/lib/auth";
-import { getCountry, setCountry } from "@/lib/company";
-import { isCountryId } from "@/lib/country";
+import { getCountry, getDocLang, setCountry, setDocLang } from "@/lib/company";
+import { isCountryId, isDocLang } from "@/lib/country";
 
 export const dynamic = "force-dynamic";
 
 function GET_handler() {
-  return NextResponse.json({ profile: getCompanyProfile(), country: getCountry() });
+  return NextResponse.json({ profile: getCompanyProfile(), country: getCountry(), docLang: getDocLang() });
 }
 
 async function POST_handler(req: Request) {
-  const { country } = (await req.json()) as { country?: string };
-  if (!isCountryId(country)) return NextResponse.json({ error: "pays invalide" }, { status: 400 });
-  setCountry(country);
+  const { country, docLang } = (await req.json()) as { country?: string; docLang?: string };
+  if (country !== undefined) {
+    if (!isCountryId(country)) return NextResponse.json({ error: "pays invalide" }, { status: 400 });
+    setCountry(country);
+    setDocLang(null); // la langue des clients suit le nouveau pays
+  }
+  if (docLang !== undefined) {
+    if (!isDocLang(docLang)) return NextResponse.json({ error: "langue invalide" }, { status: 400 });
+    setDocLang(docLang);
+  }
   return NextResponse.json({ ok: true });
 }
 

@@ -17,6 +17,19 @@ type Invoice = {
   paid_date: string | null;
   file: string | null;
   en_retard: boolean;
+  reminder_count?: number;
+};
+type Quote = {
+  id: number;
+  number: string;
+  client: string;
+  issue_date: string;
+  valid_until: string;
+  total_ttc: number;
+  status: "envoyé" | "accepté" | "refusé" | "facturé";
+  file: string | null;
+  expire: boolean;
+  a_relancer: boolean;
 };
 type VatLine = number | { base: number; tva: number };
 type VatData = {
@@ -43,15 +56,18 @@ export default function Compta({
   transactions: Transaction[];
   onAsked: (taskId: number, agentId: string) => void;
 }) {
-  const [sub, setSub] = useState<"journal" | "factures" | "tva">("journal");
+  const [sub, setSub] = useState<"journal" | "devis" | "factures" | "tva">("journal");
+  const country = useCountry();
+  const tax = COUNTRIES[country].taxName.split(" ")[0];
   return (
     <div>
       <div className="mb-3 inline-flex rounded-lg bg-slate-100 p-1 text-sm">
         {(
           [
             ["journal", "Journal"],
+            ["devis", "Devis"],
             ["factures", "Factures"],
-            ["tva", "Déclaration de TVA"],
+            ["tva", `Déclaration de ${tax}`],
           ] as const
         ).map(([k, label]) => (
           <button
@@ -64,6 +80,7 @@ export default function Compta({
         ))}
       </div>
       {sub === "journal" && <Journal transactions={transactions} />}
+      {sub === "devis" && <Quotes onAsked={onAsked} goInvoices={() => setSub("factures")} />}
       {sub === "factures" && <Invoices onAsked={onAsked} />}
       {sub === "tva" && <Vat onAsked={onAsked} />}
     </div>
@@ -147,15 +164,16 @@ function Invoices({ onAsked }: { onAsked: (taskId: number, agentId: string) => v
         {late.length > 0 && (
           <AskButton
             agentId="compta"
-            label={`Faire relancer les ${late.length} facture(s) en retard`}
+            label={`Faire rentrer l'argent (${late.length} facture${late.length > 1 ? "s" : ""} en retard)`}
             className="rounded-md border border-red-200 bg-red-50 px-3 py-1.5 text-sm text-red-700 hover:bg-red-100"
-            instruction="Prépare un mail de relance courtois et personnalisé (en brouillon) pour chaque facture en retard, en rappelant le numéro, le montant et la date d'échéance."
+            instruction="Fais rentrer l'argent : utilise invoices_to_chase, puis pour chaque facture à relancer prépare le mail en brouillon (draft_email) avec le ton de son étape, en rappelant numéro, montant, échéance et moyen de paiement, et appelle record_invoice_reminder. Termine par la liste des clients à escalader, s'il y en a."
             onAsked={onAsked}
           />
         )}
       </div>
       {creating && (
         <InvoiceForm
+          kind="invoice"
           onDone={() => {
             setCreating(false);
             reload();
@@ -198,6 +216,11 @@ function Invoices({ onAsked }: { onAsked: (taskId: number, agentId: string) => v
                     <span className={`rounded px-1.5 py-0.5 text-xs ${i.en_retard ? "bg-red-100 text-red-700" : STATUS_STYLE[i.status]}`}>
                       {i.en_retard ? "en retard" : i.status}
                     </span>
+                    {!!i.reminder_count && i.status === "envoyée" && (
+                      <span className="ml-1 text-xs text-gray-500">
+                        {i.reminder_count} relance{i.reminder_count > 1 ? "s" : ""}
+                      </span>
+                    )}
                   </td>
                   <td className="p-1 text-right">
                     {i.status === "envoyée" && (
@@ -223,11 +246,139 @@ function Invoices({ onAsked }: { onAsked: (taskId: number, agentId: string) => v
   );
 }
 
-function InvoiceForm({ onDone }: { onDone: () => void }) {
+const QUOTE_STYLE: Record<Quote["status"], string> = {
+  envoyé: "bg-sky-100 text-sky-700",
+  accepté: "bg-emerald-100 text-emerald-700",
+  refusé: "bg-gray-100 text-gray-600",
+  facturé: "bg-violet-100 text-violet-700",
+};
+
+function Quotes({ onAsked, goInvoices }: { onAsked: (taskId: number, agentId: string) => void; goInvoices: () => void }) {
+  const [data, reload] = usePoll<{ quotes: Quote[] }>("/api/quotes", 5000);
+  const [creating, setCreating] = useState(false);
+  const [err, setErr] = useState<string | null>(null);
+  const quotes = data?.quotes ?? [];
+  const open = quotes.filter((q) => q.status === "envoyé" && !q.expire);
+  const follow = quotes.filter((q) => q.a_relancer);
+  const signed = quotes.filter((q) => q.status === "accepté" || q.status === "facturé");
+  const decided = quotes.filter((q) => q.status !== "envoyé");
+  const act = async (id: number, action: string) => {
+    setErr(null);
+    try {
+      await postJson(`/api/quotes/${id}`, { action });
+      reload();
+      if (action === "invoice") goInvoices();
+    } catch (e) {
+      setErr(e instanceof Error ? e.message : String(e));
+    }
+  };
+  return (
+    <div>
+      <div className="mb-3 grid grid-cols-3 gap-2 text-sm">
+        <Stat label="Devis en attente" value={eur(open.reduce((t, q) => t + q.total_ttc, 0))} />
+        <Stat label="À relancer" value={String(follow.length)} tone={follow.length ? "bad" : undefined} />
+        <Stat label="Taux de signature" value={decided.length ? `${Math.round((signed.length / decided.length) * 100)} %` : "—"} tone="good" />
+      </div>
+      <div className="mb-3 flex flex-wrap gap-2">
+        <button className="rounded-md bg-slate-800 px-3 py-1.5 text-sm font-semibold text-white" onClick={() => setCreating((v) => !v)}>
+          + Nouveau devis
+        </button>
+        <AskButton
+          agentId="compta"
+          label="Demander un devis à Marc"
+          instruction="Prépare un devis (create_quote) pour : [décrivez le client et la prestation]"
+          onAsked={onAsked}
+        />
+        {follow.length > 0 && (
+          <AskButton
+            agentId="compta"
+            label={`Relancer les ${follow.length} devis sans réponse`}
+            className="rounded-md border border-amber-200 bg-amber-50 px-3 py-1.5 text-sm text-amber-800 hover:bg-amber-100"
+            instruction="Pour chaque devis à relancer (list_quotes, a_relancer), prépare une relance courte et aimable en brouillon (draft_email) qui propose de répondre aux questions, puis appelle record_quote_followup."
+            onAsked={onAsked}
+          />
+        )}
+      </div>
+      {creating && (
+        <InvoiceForm
+          kind="quote"
+          onDone={() => {
+            setCreating(false);
+            reload();
+          }}
+        />
+      )}
+      {err && <p className="mb-2 text-xs text-red-600">{err}</p>}
+      {quotes.length === 0 ? (
+        <p className="text-sm text-gray-500">Aucun devis. Créez-en un ou demandez à Marc. Un devis accepté devient une facture en un clic.</p>
+      ) : (
+        <div className="overflow-x-auto">
+          <table className="w-full text-sm">
+            <thead className="text-left text-xs text-gray-500">
+              <tr>
+                <th className="p-1">N°</th>
+                <th className="p-1">Client</th>
+                <th className="p-1">Émis</th>
+                <th className="p-1">Valable jusqu&apos;au</th>
+                <th className="p-1 text-right">Total</th>
+                <th className="p-1">Statut</th>
+                <th className="p-1"></th>
+              </tr>
+            </thead>
+            <tbody className="divide-y">
+              {quotes.map((q) => (
+                <tr key={q.id} className={q.a_relancer ? "bg-amber-50/60" : ""}>
+                  <td className="p-1 font-medium">
+                    {q.file ? (
+                      <a className="underline" href={`/api/files/${encodeURIComponent(q.file)}`} target="_blank" rel="noreferrer">
+                        {q.number}
+                      </a>
+                    ) : (
+                      q.number
+                    )}
+                  </td>
+                  <td className="p-1">{q.client}</td>
+                  <td className="p-1">{fr(q.issue_date)}</td>
+                  <td className={`p-1 ${q.expire ? "text-gray-400 line-through" : ""}`}>{fr(q.valid_until)}</td>
+                  <td className="p-1 text-right">{eur(q.total_ttc)}</td>
+                  <td className="p-1">
+                    <span className={`rounded px-1.5 py-0.5 text-xs ${q.expire ? "bg-gray-100 text-gray-500" : QUOTE_STYLE[q.status]}`}>
+                      {q.expire ? "expiré" : q.a_relancer ? "à relancer" : q.status}
+                    </span>
+                  </td>
+                  <td className="whitespace-nowrap p-1 text-right">
+                    {q.status === "envoyé" && (
+                      <>
+                        <button className="mr-1 rounded border px-2 py-0.5 text-xs hover:bg-emerald-50" onClick={() => act(q.id, "accept")}>
+                          ✓ Accepté
+                        </button>
+                        <button className="mr-1 rounded border px-2 py-0.5 text-xs hover:bg-gray-50" onClick={() => act(q.id, "refuse")}>
+                          ✗ Refusé
+                        </button>
+                      </>
+                    )}
+                    {(q.status === "accepté" || q.status === "envoyé") && (
+                      <button className="rounded border border-violet-200 px-2 py-0.5 text-xs text-violet-700 hover:bg-violet-50" onClick={() => act(q.id, "invoice")}>
+                        → Facturer
+                      </button>
+                    )}
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      )}
+    </div>
+  );
+}
+
+function InvoiceForm({ onDone, kind }: { onDone: () => void; kind: "invoice" | "quote" }) {
   const [client, setClient] = useState("");
   const [email, setEmail] = useState("");
   const [address, setAddress] = useState("");
   const [dueDays, setDueDays] = useState(30);
+  const [notes, setNotes] = useState("");
   const country = useCountry();
   const std = COUNTRIES[country].standardRate;
   const [lines, setLines] = useState([{ label: "", qty: 1, unit_price_ht: 0, vat_rate: std }]);
@@ -242,6 +393,14 @@ function InvoiceForm({ onDone }: { onDone: () => void }) {
         <input className="rounded border p-2" placeholder="Client *" value={client} onChange={(e) => setClient(e.target.value)} />
         <input className="rounded border p-2" placeholder="Email du client" value={email} onChange={(e) => setEmail(e.target.value)} />
         <input className="rounded border p-2 sm:col-span-2" placeholder="Adresse du client" value={address} onChange={(e) => setAddress(e.target.value)} />
+        {kind === "quote" && (
+          <textarea
+            className="rounded border p-2 sm:col-span-2"
+            placeholder="Conditions (délais, acompte, validité…) — facultatif"
+            value={notes}
+            onChange={(e) => setNotes(e.target.value)}
+          />
+        )}
       </div>
       {lines.map((l, i) => (
         <div key={i} className="grid grid-cols-[1fr_70px_110px_90px] gap-2">
@@ -262,7 +421,7 @@ function InvoiceForm({ onDone }: { onDone: () => void }) {
           + ajouter une ligne
         </button>
         <label className="text-xs text-gray-600">
-          Paiement à{" "}
+          {kind === "invoice" ? "Paiement à" : "Valable"}{" "}
           <input className="w-14 rounded border p-1" type="number" value={dueDays} onChange={(e) => setDueDays(Number(e.target.value))} /> jours
         </label>
         <span className="ml-auto text-gray-600">
@@ -272,14 +431,15 @@ function InvoiceForm({ onDone }: { onDone: () => void }) {
           className="rounded-md bg-emerald-600 px-3 py-1.5 font-semibold text-white"
           onClick={async () => {
             try {
-              await postJson("/api/invoices", { client, client_email: email, client_address: address, due_days: dueDays, lines });
+              if (kind === "invoice") await postJson("/api/invoices", { client, client_email: email, client_address: address, due_days: dueDays, lines });
+              else await postJson("/api/quotes", { client, client_email: email, client_address: address, valid_days: dueDays, notes, lines });
               onDone();
             } catch (e) {
               setErr(e instanceof Error ? e.message : String(e));
             }
           }}
         >
-          Créer la facture
+          {kind === "invoice" ? "Créer la facture" : "Créer le devis"}
         </button>
       </div>
       {err && <p className="text-xs text-red-600">{err}</p>}

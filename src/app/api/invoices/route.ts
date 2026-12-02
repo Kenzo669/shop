@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { createInvoice, listInvoices, type InvoiceLine } from "@/lib/business";
 import { authed } from "@/lib/auth";
+import { getCountryInfo } from "@/lib/company";
 
 export const dynamic = "force-dynamic";
 
@@ -21,8 +22,8 @@ async function POST_handler(req: Request) {
   if (!b.client?.trim() || !lines.length) {
     return NextResponse.json({ error: "client et au moins une ligne requis" }, { status: 400 });
   }
-  if (lines.some((l) => ![0, 2.1, 5.5, 10, 20].includes(l.vat_rate) || !(l.unit_price_ht >= 0))) {
-    return NextResponse.json({ error: "taux de TVA ou prix invalide" }, { status: 400 });
+  if (lines.some((l) => !getCountryInfo().vatRates.includes(l.vat_rate) || !(l.unit_price_ht >= 0))) {
+    return NextResponse.json({ error: "taux de taxe ou prix invalide" }, { status: 400 });
   }
   return NextResponse.json(
     createInvoice({

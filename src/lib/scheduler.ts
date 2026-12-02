@@ -2,6 +2,7 @@ import { db, runAsOrg } from "./db";
 import { allOrgIds } from "./auth";
 import { WATCH_PREFIX, createTask, startTask } from "./runner";
 import { budgetBlockReason } from "./billing";
+import { autopilotNeeded } from "./autopilot";
 
 export type Recurring = {
   id: number;
@@ -54,6 +55,7 @@ export function runDueTasks(now = localNow()) {
   const started: number[] = [];
   for (const r of due) {
     db.prepare("UPDATE recurring SET last_run = ? WHERE id = ?").run(slot(r, now), r.id);
+    if (!autopilotNeeded(r.instruction, r.agent_id)) continue; // rien à faire : aucune tâche consommée
     const prefix = r.frequency === "hourly" ? WATCH_PREFIX : "[Automatique]";
     const id = createTask(r.agent_id, `${prefix} ${r.instruction}`);
     void startTask(id);

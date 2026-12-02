@@ -3,15 +3,21 @@ import { db } from "@/lib/db";
 import { AGENT_BY_ID } from "@/lib/agents";
 import { authed } from "@/lib/auth";
 import { hourlyAllowed } from "@/lib/apikey";
+import { autopilotStatus, setAutopilot } from "@/lib/autopilot";
 
 export const dynamic = "force-dynamic";
 
 function GET_handler() {
-  return NextResponse.json({ recurring: db.prepare("SELECT * FROM recurring ORDER BY id").all() });
+  return NextResponse.json({ recurring: db.prepare("SELECT * FROM recurring ORDER BY id").all(), autopilot: autopilotStatus() });
 }
 
 async function POST_handler(req: Request) {
-  const b = (await req.json()) as {
+  const raw = (await req.json()) as { autopilot?: boolean };
+  if (typeof raw.autopilot === "boolean") {
+    setAutopilot(raw.autopilot);
+    return NextResponse.json({ ok: true, autopilot: autopilotStatus() });
+  }
+  const b = raw as unknown as {
     agent_id: string;
     instruction: string;
     frequency: "hourly" | "daily" | "weekly" | "monthly";
