@@ -23,16 +23,24 @@ export function getVatRegime(): VatRegime {
 
 type Tx = { date: string; label: string; category: string; amount: number; vat_rate: number };
 
+type Amounts = { base: number; tva: number };
+type Lines = Record<string, number | Amounts>;
+
 /**
- * Prépare les montants de la déclaration de TVA (CA3 en France, décompte AFC en Suisse, grilles en Belgique) à partir du journal,
- * en comptabilité d'encaissements : recettes = ventes encaissées, dépenses = achats payés (TTC).
+ * Prépare les montants de la déclaration de taxe du pays (CA3, décompte AFC, grilles belges, UStVA, modelo 303,
+ * VAT return…) à partir du journal, en comptabilité d'encaissements : recettes = ventes encaissées, dépenses = achats payés (TTC).
+ * Les numéros de cases sont ceux des formulaires officiels connus ; ils restent à vérifier sur le formulaire en vigueur.
  */
 export function vatReturn(from: string, to: string) {
   const rows = db
     .prepare("SELECT date, label, category, amount, vat_rate FROM transactions WHERE date >= ? AND date <= ? ORDER BY date")
     .all(from, to) as Tx[];
-  const sales: Record<string, { base: number; vat: number }> = {};
+  const sales: Record<string, Amounts> = {};
+  const buys: Record<string, Amounts> = {};
   let exempt = 0;
+  let purchasesNet = 0; // tous les achats hors taxe
+  let assetsBase = 0;
+  let otherBuysBase = 0;
   let deductibleAssets = 0;
   let deductibleOther = 0;
   for (const r of rows) {
@@ -42,80 +50,245 @@ export function vatReturn(from: string, to: string) {
       if (r.vat_rate === 0) exempt += r.amount;
       else {
         const k = String(r.vat_rate);
-        sales[k] ??= { base: 0, vat: 0 };
+        sales[k] ??= { base: 0, tva: 0 };
         sales[k].base += ht;
-        sales[k].vat += vat;
+        sales[k].tva += vat;
       }
-    } else if (/immobilisation/i.test(r.category)) deductibleAssets += -vat;
-    else deductibleOther += -vat;
+    } else {
+      purchasesNet += -ht;
+      const k = String(r.vat_rate);
+      buys[k] ??= { base: 0, tva: 0 };
+      buys[k].base += -ht;
+      buys[k].tva += -vat;
+      if (/immobilisation/i.test(r.category)) {
+        deductibleAssets += -vat;
+        assetsBase += -ht;
+      } else {
+        deductibleOther += -vat;
+        otherBuysBase += -ht;
+      }
+    }
   }
-  const line = (rate: number) => ({ base: round(sales[rate]?.base ?? 0), tva: round(sales[rate]?.vat ?? 0) });
+  const line = (rate: number): Amounts => ({ base: round(sales[rate]?.base ?? 0), tva: round(sales[rate]?.tva ?? 0) });
   const totalBase = round(Object.values(sales).reduce((t, x) => t + x.base, 0));
-  const collected = round(Object.values(sales).reduce((t, x) => t + x.vat, 0));
+  const collected = round(Object.values(sales).reduce((t, x) => t + x.tva, 0));
   const deductible = round(deductibleAssets + deductibleOther);
   const net = round(collected - deductible);
+  const pay = net > 0 ? net : 0;
+  const credit = net < 0 ? -net : 0;
   const country = getCountryInfo();
-  let lignes: Record<string, number | { base: number; tva: number }>;
-  if (country.id === "CH") {
-    lignes = {
-      "200 — Total des contre-prestations (hors TVA)": round(totalBase + exempt),
-      "220 — Prestations exonérées": round(exempt),
-      "289 — Total des déductions": round(exempt),
-      "299 — Chiffre d'affaires imposable": totalBase,
-      "303 — Taux normal 8,1 %": line(8.1),
-      "313 — Taux réduit 2,6 %": line(2.6),
-      "343 — Taux spécial hébergement 3,8 %": line(3.8),
-      "399 — Total de l'impôt dû": collected,
-      "400 — Impôt préalable sur coûts en matériel et prestations": round(deductibleOther),
-      "405 — Impôt préalable sur investissements": round(deductibleAssets),
-      "479 — Total impôt préalable": deductible,
-      "500 — Montant à payer": net > 0 ? net : 0,
-      "510 — Solde en faveur de l'entreprise": net < 0 ? -net : 0,
-    };
-  } else if (country.id === "BE") {
-    lignes = {
-      "00 — Opérations à 0 %": round(exempt),
-      "01 — Opérations à 6 %": line(6),
-      "02 — Opérations à 12 %": line(12),
-      "03 — Opérations à 21 %": line(21),
-      "54 — TVA due sur les opérations": collected,
-      "59 — TVA déductible": deductible,
-      "71 — Taxe due à l'État": net > 0 ? net : 0,
-      "72 — Somme due par l'État": net < 0 ? -net : 0,
-    };
-  } else if (country.id === "FR") {
-    lignes = {
-      "A1 — Ventes et prestations (HT)": totalBase,
-      "E — Opérations non imposables": round(exempt),
-      "08 — Taux normal 20 %": line(20),
-      "9B — Taux réduit 10 %": line(10),
-      "09 — Taux réduit 5,5 %": line(5.5),
-      "Taux particulier 2,1 %": line(2.1),
-      "16 — Total TVA brute due": collected,
-      "19 — TVA déductible sur immobilisations": round(deductibleAssets),
-      "20 — TVA déductible sur autres biens et services": round(deductibleOther),
-      "23 — Total TVA déductible": deductible,
-      "25 — Crédit de TVA": net < 0 ? -net : 0,
-      "28 — TVA nette due": net > 0 ? net : 0,
-    };
-  } else {
-    // Autres pays : récapitulatif par taux, à reporter dans le formulaire local.
-    const t = country.taxName;
-    lignes = { [`Ventes et prestations hors ${t}`]: totalBase, "Opérations sans taxe (0 % ou exonérées)": round(exempt) };
-    for (const rate of country.vatRates.filter((r) => r > 0)) {
-      if (sales[rate]) lignes[`Ventes au taux de ${String(rate).replace(".", ",")} %`] = line(rate);
+  let lignes: Lines;
+  let note = "";
+  switch (country.id) {
+    case "CH":
+      lignes = {
+        "200 — Total des contre-prestations (hors TVA)": round(totalBase + exempt),
+        "220 — Prestations exonérées": round(exempt),
+        "289 — Total des déductions": round(exempt),
+        "299 — Chiffre d'affaires imposable": totalBase,
+        "303 — Taux normal 8,1 %": line(8.1),
+        "313 — Taux réduit 2,6 %": line(2.6),
+        "343 — Taux spécial hébergement 3,8 %": line(3.8),
+        "399 — Total de l'impôt dû": collected,
+        "400 — Impôt préalable sur coûts en matériel et prestations": round(deductibleOther),
+        "405 — Impôt préalable sur investissements": round(deductibleAssets),
+        "479 — Total impôt préalable": deductible,
+        "500 — Montant à payer": pay,
+        "510 — Solde en faveur de l'entreprise": credit,
+      };
+      break;
+    case "BE":
+      lignes = {
+        "00 — Opérations à 0 %": round(exempt),
+        "01 — Opérations à 6 %": line(6),
+        "02 — Opérations à 12 %": line(12),
+        "03 — Opérations à 21 %": line(21),
+        "82 — Achats de biens et services divers (base)": round(otherBuysBase),
+        "83 — Biens d'investissement (base)": round(assetsBase),
+        "54 — TVA due sur les opérations": collected,
+        "59 — TVA déductible": deductible,
+        "71 — Taxe due à l'État": pay,
+        "72 — Somme due par l'État": credit,
+      };
+      note = "Les achats de marchandises destinées à la revente vont en grille 81 : à reclasser si besoin.";
+      break;
+    case "FR":
+      lignes = {
+        "A1 — Ventes et prestations (HT)": totalBase,
+        "E — Opérations non imposables": round(exempt),
+        "08 — Taux normal 20 %": line(20),
+        "9B — Taux réduit 10 %": line(10),
+        "09 — Taux réduit 5,5 %": line(5.5),
+        "Taux particulier 2,1 %": line(2.1),
+        "16 — Total TVA brute due": collected,
+        "19 — TVA déductible sur immobilisations": round(deductibleAssets),
+        "20 — TVA déductible sur autres biens et services": round(deductibleOther),
+        "23 — Total TVA déductible": deductible,
+        "25 — Crédit de TVA": credit,
+        "28 — TVA nette due": pay,
+      };
+      break;
+    case "LU":
+      lignes = {
+        "Chiffre d'affaires total (hors TVA)": round(totalBase + exempt),
+        "Opérations exonérées": round(exempt),
+        "Opérations à 17 %": line(17),
+        "Opérations à 14 %": line(14),
+        "Opérations à 8 %": line(8),
+        "Opérations à 3 %": line(3),
+        "Total de la TVA due": collected,
+        "Total de la TVA déductible": deductible,
+        "Excédent à payer": pay,
+        "Excédent à rembourser": credit,
+      };
+      note = "Reportez ces montants dans les cases correspondantes du formulaire eCDF.";
+      break;
+    case "DE":
+      lignes = {
+        "Kz 81 — Steuerpflichtige Umsätze 19 % (Bemessungsgrundlage)": line(19),
+        "Kz 86 — Steuerpflichtige Umsätze 7 % (Bemessungsgrundlage)": line(7),
+        "Steuerfreie Umsätze (Kz 41, 43 ou 48 selon le cas)": round(exempt),
+        "Umsatzsteuer gesamt": collected,
+        "Kz 66 — Vorsteuerbeträge": deductible,
+        "Kz 83 — Verbleibende Vorauszahlung (à payer)": pay,
+        "Kz 83 — Überschuss (en votre faveur, montant négatif)": credit,
+      };
+      break;
+    case "AT":
+      lignes = {
+        "KZ 000 — Gesamtbetrag der Bemessungsgrundlagen": round(totalBase + exempt),
+        "KZ 022 — Normalsteuersatz 20 %": line(20),
+        "KZ 006 — Ermäßigter Steuersatz 13 %": line(13),
+        "KZ 029 — Ermäßigter Steuersatz 10 %": line(10),
+        "Steuerfreie Umsätze (KZ 011 à 020 selon le cas)": round(exempt),
+        "KZ 060 — Gesamtbetrag der Vorsteuern": deductible,
+        "KZ 095 — Vorauszahlung (à payer)": pay,
+        "KZ 095 — Überschuss (en votre faveur)": credit,
+      };
+      break;
+    case "ES":
+      lignes = {
+        "[01]-[03] — Base y cuota al 4 %": line(4),
+        "[04]-[06] — Base y cuota al 10 %": line(10),
+        "[07]-[09] — Base y cuota al 21 %": line(21),
+        "[27] — Total cuota devengada": collected,
+        "[28]-[29] — Operaciones interiores corrientes (base y cuota deducible)": { base: round(otherBuysBase), tva: round(deductibleOther) },
+        "[30]-[31] — Bienes de inversión (base y cuota deducible)": { base: round(assetsBase), tva: round(deductibleAssets) },
+        "[45] — Total a deducir": deductible,
+        "[46]/[71] — Resultado (a ingresar)": pay,
+        "[71] — Resultado (a compensar o devolver)": credit,
+        "Operaciones exentas o no sujetas": round(exempt),
+      };
+      break;
+    case "IT":
+      lignes = {
+        "VP2 — Totale operazioni attive (al netto dell'IVA)": round(totalBase + exempt),
+        "VP3 — Totale operazioni passive (al netto dell'IVA)": round(purchasesNet),
+        "VP4 — IVA esigibile": collected,
+        "VP5 — IVA detratta": deductible,
+        "VP6 — IVA dovuta": pay,
+        "VP6 — IVA a credito": credit,
+        "Di cui al 22 %": line(22),
+        "Di cui al 10 %": line(10),
+        "Di cui al 5 %": line(5),
+        "Di cui al 4 %": line(4),
+      };
+      note = "Liquidazione periodica (LIPE) ; versamento con F24.";
+      break;
+    case "PT":
+      lignes = {
+        "Campos 1-2 — Taxa reduzida 6 % (base e imposto)": line(6),
+        "Campos 5-6 — Taxa intermédia 13 % (base e imposto)": line(13),
+        "Campos 3-4 — Taxa normal 23 % (base e imposto)": line(23),
+        "Operações isentas": round(exempt),
+        "Campo 20 — IVA dedutível: imobilizado": round(deductibleAssets),
+        "Campo 24 — IVA dedutível: outros bens e serviços": round(deductibleOther),
+        "Campo 93 — Imposto a entregar ao Estado": pay,
+        "Campo 94 — Imposto a recuperar": credit,
+      };
+      note = "Taux du continent ; aux Açores et à Madère, les taux sont différents.";
+      break;
+    case "NL":
+      lignes = {
+        "1a — Leveringen/diensten belast met hoog tarief (21 %)": line(21),
+        "1b — Leveringen/diensten belast met laag tarief (9 %)": line(9),
+        "1e — Leveringen/diensten belast met 0 % of niet bij u belast": round(exempt),
+        "5a — Verschuldigde btw": collected,
+        "5b — Voorbelasting": deductible,
+        "5c — Subtotaal": net,
+        "5g — Totaal te betalen": pay,
+        "5g — Totaal terug te vragen": credit,
+      };
+      break;
+    case "GB":
+      lignes = {
+        "Box 1 — VAT due on sales": collected,
+        "Box 2 — VAT due on acquisitions (Northern Ireland, from EU)": 0,
+        "Box 3 — Total VAT due": collected,
+        "Box 4 — VAT reclaimed on purchases": deductible,
+        "Box 5 — Net VAT to pay (or reclaim)": round(Math.abs(net)),
+        "Box 6 — Total sales excluding VAT": Math.round(totalBase + exempt),
+        "Box 7 — Total purchases excluding VAT": Math.round(purchasesNet),
+        "Box 8 — Supplies to EU (Northern Ireland only)": 0,
+        "Box 9 — Acquisitions from EU (Northern Ireland only)": 0,
+      };
+      note = net < 0 ? "Box 5 : montant à vous rembourser." : "Boxes 6 et 7 en livres entières.";
+      break;
+    case "IE":
+      lignes = {
+        "T1 — VAT on sales": collected,
+        "T2 — VAT on purchases": deductible,
+        "T3 — VAT payable": pay,
+        "T4 — VAT repayable": credit,
+        "E1/E2/ES1/ES2 — Échanges intra-UE": 0,
+        "Ventes à 23 %": line(23),
+        "Ventes à 13,5 %": line(13.5),
+        "Ventes à 9 %": line(9),
+      };
+      break;
+    case "CA": {
+      // TPS/TVH d'un côté, TVQ (Québec) de l'autre : le taux combiné 14,975 % se répartit en 5 % + 9,975 %.
+      let gst = 0;
+      let qst = 0;
+      let itc = 0;
+      let itr = 0;
+      for (const [rate, v] of Object.entries(sales)) {
+        if (Number(rate) === 14.975) {
+          gst += v.base * 0.05;
+          qst += v.base * 0.09975;
+        } else gst += v.tva;
+      }
+      for (const [rate, v] of Object.entries(buys)) {
+        if (Number(rate) === 14.975) {
+          itc += v.base * 0.05;
+          itr += v.base * 0.09975;
+        } else itc += v.tva;
+      }
+      lignes = {
+        "Ligne 101 — Ventes et autres revenus": Math.round(totalBase + exempt),
+        "Ligne 103 — TPS/TVH perçue": round(gst),
+        "Ligne 106 — Crédits de taxe sur les intrants (CTI)": round(itc),
+        "Ligne 109 — Taxe nette (TPS/TVH)": round(gst - itc),
+        ...(qst || itr
+          ? {
+              "TVQ perçue (Québec)": round(qst),
+              "Remboursements de taxe sur les intrants (RTI)": round(itr),
+              "Taxe nette TVQ": round(qst - itr),
+            }
+          : {}),
+      };
+      note = "Un montant de taxe nette négatif est un remboursement.";
+      break;
     }
-    for (const [rate, v] of Object.entries(sales)) {
-      if (!country.vatRates.includes(Number(rate))) lignes[`Ventes au taux de ${rate.replace(".", ",")} %`] = { base: round(v.base), tva: round(v.vat) };
-    }
-    Object.assign(lignes, {
-      [`Total ${t} collectée`]: collected,
-      [`${t} déductible sur investissements`]: round(deductibleAssets),
-      [`${t} déductible sur autres achats`]: round(deductibleOther),
-      [`Total ${t} déductible`]: deductible,
-      "Montant à payer": net > 0 ? net : 0,
-      "Crédit en votre faveur": net < 0 ? -net : 0,
-    });
+    case "US":
+      lignes = {
+        "Gross sales": round(totalBase + exempt),
+        "Exempt / non-taxable sales": round(exempt),
+        "Taxable sales": totalBase,
+        "Sales tax collected (to remit)": collected,
+      };
+      note = "Aux États-Unis, la sales tax ne se déduit pas sur les achats : vous reversez ce que vous avez collecté, État par État.";
+      break;
   }
   return {
     pays: country.label,
@@ -124,49 +297,68 @@ export function vatReturn(from: string, to: string) {
     periode: { du: from, au: to },
     nb_ecritures: rows.length,
     lignes,
-    a_payer: net > 0 ? net : 0,
-    credit: net < 0 ? -net : 0,
-    avertissement: `Montants préparés automatiquement à partir du journal (contre-prestations encaissées). À vérifier avant de les reporter sur ${country.vatPortal} ou de les transmettre à votre fiduciaire / expert-comptable.`,
+    a_payer: country.id === "US" ? collected : pay,
+    credit: country.id === "US" ? 0 : credit,
+    avertissement: `Montants préparés automatiquement à partir du journal (encaissements). ${note ? note + " " : ""}Numéros de cases indicatifs : vérifiez-les sur le formulaire en vigueur avant de déclarer sur ${country.vatPortal}, ou transmettez-les à votre comptable.`,
   };
 }
 
-/** Période de la prochaine déclaration et date limite indicative. */
+/** Date limite de déclaration d'une période qui se termine le jour « to ». */
+function deadlineOf(to: Date): { text: string; date: Date } {
+  const c = getCountryInfo();
+  const longDate = (d: Date) => d.toLocaleDateString("fr-FR", { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" });
+  if (c.id === "CH") {
+    const d = new Date(Date.UTC(to.getUTCFullYear(), to.getUTCMonth(), to.getUTCDate() + 60));
+    return { text: `au plus tard le ${longDate(d)} (60 jours après la fin de la période)`, date: d };
+  }
+  if (c.id === "FR") {
+    const d = new Date(Date.UTC(to.getUTCFullYear(), to.getUTCMonth() + 1, 24));
+    return { text: `entre le 15 et le 24 ${d.toLocaleDateString("fr-FR", { month: "long", year: "numeric", timeZone: "UTC" })} (selon votre SIREN)`, date: d };
+  }
+  if (c.id === "ES" && to.getUTCMonth() === 11) {
+    const d = new Date(Date.UTC(to.getUTCFullYear() + 1, 0, 30));
+    return { text: `au plus tard le ${longDate(d)} (4e trimestre)`, date: d };
+  }
+  const rule = c.deadline ?? { monthsAfter: 1, day: 20 };
+  const d =
+    rule.day === "last"
+      ? new Date(Date.UTC(to.getUTCFullYear(), to.getUTCMonth() + rule.monthsAfter + 1, 0))
+      : new Date(Date.UTC(to.getUTCFullYear(), to.getUTCMonth() + rule.monthsAfter, rule.day));
+  const exact = c.deadline && c.id !== "US" ? "" : " (indicatif : la date dépend de votre État ou province)";
+  return { text: `au plus tard le ${longDate(d)}${exact}`, date: d };
+}
+
+/**
+ * Déclaration à préparer : la dernière période terminée si sa date limite n'est pas passée,
+ * sinon la période en cours (à déclarer à sa fin).
+ */
 export function nextVatDeadline(today = new Date()) {
   const regime = getVatRegime();
   if (regime === "franchise") return null;
-  const country = getCountry();
-  const y = today.getFullYear();
-  const m = today.getMonth(); // 0-11
-  const iso = (d: Date) => d.toISOString().slice(0, 10);
-  const longDate = (d: Date) => d.toLocaleDateString("fr-FR", { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" });
   const tax = getCountryInfo().taxName.split(" ")[0].replace(/^sales$/, "Sales tax");
   const months = regime === "mensuel" ? 1 : regime === "trimestriel" ? 3 : 6;
-  const k = Math.floor(m / months); // période en cours ; on déclare la précédente
-  const from = new Date(Date.UTC(y, (k - 1) * months, 1));
-  const to = new Date(Date.UTC(y, k * months, 0));
+  const y = today.getFullYear();
+  const k = Math.floor(today.getMonth() / months);
+  const iso = (d: Date) => d.toISOString().slice(0, 10);
+  const todayIso = iso(new Date(Date.UTC(y, today.getMonth(), today.getDate())));
+  const period = (i: number) => ({ from: new Date(Date.UTC(y, i * months, 1)), to: new Date(Date.UTC(y, (i + 1) * months, 0)) });
+  let p = period(k - 1);
+  let current = false;
+  if (iso(deadlineOf(p.to).date) < todayIso) {
+    p = period(k);
+    current = true;
+  }
+  const { from, to } = p;
   const label =
     months === 1
-      ? (() => { const mo = from.toLocaleDateString("fr-FR", { month: "long", year: "numeric", timeZone: "UTC" }); return `${tax} ${/^[aeiouyh]/i.test(mo) ? "d'" : "de "}${mo}`; })()
+      ? (() => {
+          const mo = from.toLocaleDateString("fr-FR", { month: "long", year: "numeric", timeZone: "UTC" });
+          return `${tax} ${/^[aeiouyh]/i.test(mo) ? "d'" : "de "}${mo}`;
+        })()
       : months === 3
         ? `${tax} du ${Math.floor(from.getUTCMonth() / 3) + 1}${from.getUTCMonth() === 0 ? "er" : "e"} trimestre ${from.getUTCFullYear()}`
-          : `${tax} du ${from.getUTCMonth() === 0 ? "1er" : "2e"} semestre ${from.getUTCFullYear()}`;
-  let deadline: string;
-  if (country === "CH") {
-    deadline = `au plus tard le ${longDate(new Date(Date.UTC(to.getUTCFullYear(), to.getUTCMonth(), to.getUTCDate() + 60)))} (60 jours après la fin de la période)`;
-  } else if (country === "BE") {
-    deadline = `au plus tard le ${longDate(new Date(Date.UTC(to.getUTCFullYear(), to.getUTCMonth() + 1, 20)))}`;
-  } else if (country !== "FR") {
-    const rule = getCountryInfo().deadline;
-    if (rule) {
-      const day = rule.day === "last" ? 0 : rule.day;
-      const monthOffset = rule.day === "last" ? rule.monthsAfter + 1 : rule.monthsAfter;
-      const base = to.getUTCMonth() + monthOffset;
-      deadline = `vers le ${longDate(new Date(Date.UTC(to.getUTCFullYear(), base, day)))} (date indicative : vérifiez votre calendrier fiscal)`;
-    } else deadline = "selon votre calendrier fiscal";
-  } else {
-    deadline = `entre le 15 et le 24 ${new Date(Date.UTC(to.getUTCFullYear(), to.getUTCMonth() + 1, 1)).toLocaleDateString("fr-FR", { month: "long", timeZone: "UTC" })} (selon votre SIREN)`;
-  }
-  return { label, from: iso(from), to: iso(to), deadline };
+        : `${tax} du ${from.getUTCMonth() === 0 ? "1er" : "2e"} semestre ${from.getUTCFullYear()}`;
+  return { label: current ? `${label} (en cours)` : label, from: iso(from), to: iso(to), deadline: deadlineOf(to).text, current };
 }
 
 // ---------------------------------------------------------------- Factures
@@ -190,12 +382,16 @@ export type Invoice = {
   file: string | null;
 };
 
+const INVOICE_PREFIX = { fr: "FAC", de: "RE", en: "INV", es: "FAC", it: "FT", pt: "FT", nl: "FAC" } as const;
+
+/** Numérotation continue par année ; le préfixe suit la langue des clients (FAC, RE, INV, FT). */
 function nextInvoiceNumber(year: string) {
+  const prefix = INVOICE_PREFIX[getDocLang()];
   const row = db
     .prepare("SELECT number FROM invoices WHERE number LIKE ? ORDER BY id DESC LIMIT 1")
-    .get(`FAC-${year}-%`) as { number: string } | undefined;
+    .get(`${prefix}-${year}-%`) as { number: string } | undefined;
   const n = row ? Number(row.number.split("-")[2]) + 1 : 1;
-  return `FAC-${year}-${String(n).padStart(4, "0")}`;
+  return `${prefix}-${year}-${String(n).padStart(4, "0")}`;
 }
 
 export function createInvoice(input: {

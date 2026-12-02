@@ -280,7 +280,7 @@ function invoiceTools(): AnyTool[] {
     betaZodTool({
       name: "create_invoice",
       description:
-        "Crée une facture numérotée automatiquement (FAC-AAAA-0001…), avec les mentions légales, enregistrée en fichier HTML imprimable. Prix unitaires HT.",
+        "Crée une facture numérotée automatiquement, dans la langue des clients et avec les mentions légales du pays, enregistrée en fichier HTML imprimable. Prix unitaires hors taxe.",
       inputSchema: z.object({
         client: z.string(),
         client_email: z.string().optional(),

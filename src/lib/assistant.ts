@@ -77,7 +77,7 @@ function assistantTools(userId: number): (AnyTool | Anthropic.Beta.BetaToolUnion
     }),
     betaZodTool({
       name: "vat_return",
-      description: "Montants de TVA (formulaire CA3) sur une période, à partir du journal.",
+      description: "Montants de la déclaration de taxe du pays (cases du formulaire officiel) sur une période, à partir du journal.",
       inputSchema: z.object({ from: z.string(), to: z.string() }),
       eager_input_streaming: true,
       run: async ({ from, to }) => JSON.stringify(vatReturn(from, to)),
