@@ -1,11 +1,18 @@
 # Passerelle Équipia (Cloudflare Workers, offre gratuite).
 name = "equipia-gateway"
+# Ne pas effacer les variables ajoutées dans le tableau de bord Cloudflare.
+keep_vars = true
 main = "src/index.js"
 compatibility_date = "2025-09-01"
 
 [vars]
 # Limite de consommation Claude par licence et par mois, en dollars, si la formule n'en précise pas.
 DEFAULT_LIMIT_USD = "10"
+# Organisation Polar qui vend les licences (non secret).
+POLAR_ORGANIZATION_ID = "953d31ce-ba66-4a12-8f0b-6241d5512709"
+# Formules : identifiant de l'avantage « License Key » Polar → nom, limite IA par mois en dollars, veille horaire.
+PLANS = '''{"4cd1a457-5fae-4750-b913-a4a8a31ffa3a":{"name":"Essentiel","limit_usd":7},"921fd974-56a4-43bf-9e3e-28eec3e21370":{"name":"Pro","limit_usd":17},"778aa63f-c12f-42bf-a367-841f594f9279":{"name":"Business","limit_usd":40},"eceed2e8-44e7-4459-af5f-8d9c2587d9a2":{"name":"Non-stop 24/7","limit_usd":110,"hourly":true}}'''
+
 
 [[durable_objects.bindings]]
 name = "LICENSES"
