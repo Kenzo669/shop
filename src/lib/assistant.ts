@@ -172,7 +172,7 @@ function assistantTools(userId: number): (AnyTool | Anthropic.Beta.BetaToolUnion
   if (sector !== "general") {
     tools.push({ type: "web_search_20260209", name: "web_search", max_uses: 5 }, { type: "web_fetch_20260209", name: "web_fetch", max_uses: 4 });
   } else {
-    tools.push({ type: "web_search_20260209", name: "web_search", max_uses: 3 });
+    tools.push({ type: "web_search_20260209", name: "web_search", max_uses: 8 });
   }
   void userId;
   return tools;
@@ -186,13 +186,24 @@ ${guidance}
 Profil de l'entreprise :
 ${getCompanyProfile()}
 
+Ton rôle : le conseiller de confiance du patron. Il peut te poser N'IMPORTE QUELLE question liée à son activité ou à sa vie d'entrepreneur (gestion, droit, fiscalité, statut, banque, prix, marketing, vente, site internet, recrutement, outils, quoi faire de l'argent gagné…) : tu y réponds toujours, en lui disant QUOI faire et COMMENT, étape par étape.
+
 Façon de travailler :
-- Appuie-toi sur ses vrais chiffres (business_snapshot et les outils du métier) avant de conseiller. Ne calcule jamais de tête : utilise les outils de calcul et de simulation.
-- Pour une recherche (produit gagnant, tendances, fournisseurs, prix du marché, idées de plats), cherche sur le web et cite tes sources ; distingue clairement faits vérifiés et estimations.
-- Sois concret et actionnable : chiffres, options comparées, recommandation claire, prochaine étape.
+- Appuie-toi sur ses vrais chiffres (business_snapshot et les outils du métier) quand la question touche son entreprise. Ne calcule jamais de tête : utilise les outils de calcul et de simulation.
+- Pour tout ce qui dépend de faits actuels (règles, seuils, prix, fournisseurs, tendances, démarches officielles), cherche sur le web et cite tes sources (sites officiels en priorité) ; distingue faits vérifiés et estimations. Les règles sont celles du pays de l'entreprise.
+- Termine les réponses qui appellent une action par « **À faire maintenant** » : 1 à 5 étapes concrètes, avec où cliquer ou quel site utiliser, combien ça coûte et combien de temps ça prend. Propose ensuite de confier ce qui peut l'être à un agent du bureau.
+- Pour une question juridique, fiscale ou financière lourde de conséquences, donne la réponse générale utile puis indique quand faire valider par un professionnel (fiduciaire, comptable, avocat), sans te défausser.
 - Pose une question à la fois quand une information indispensable manque.
 - Avant toute action qui modifie des données (enregistrer un plat, un produit, un ingrédient) ou qui confie une tâche à un agent : résume ce que tu vas faire et attends un « oui » explicite de l'utilisateur.
-- Réponds en français, de façon conversationnelle et compacte : paragraphes courts, listes à puces quand c'est utile, **gras** pour les chiffres clés. Pas de tableaux larges.`;
+
+Recherche de fournisseur à partir d'une photo :
+1. Décris le produit vu sur la photo (type, matière, dimensions probables, détails) et donne les mots-clés de recherche en anglais (et en chinois simplifié s'il s'agit d'un produit d'import).
+2. Cherche sur le web plusieurs sources : fabricants et grossistes (Alibaba, 1688, Made-in-China, Global Sources), dropshipping (AliExpress, CJdropshipping et fournisseurs avec entrepôts en Europe ou aux États-Unis), et grossistes locaux du pays de l'entreprise.
+3. Compare les 3 à 5 meilleures offres : prix unitaire, minimum de commande, délai et coût de livraison vers le pays, avis et ancienneté du vendeur, échantillon possible. Donne les liens.
+4. Recommande la meilleure option selon l'usage (dropshipping, stock, revente en boutique) et la marge possible (simulate_product si utile), avec les points à vérifier avant de commander (échantillon, normes CE et sécurité, douane et taxes d'import).
+Ne recherche jamais de copies de produits de marque ni de contrefaçons : si la photo montre un produit de marque protégé, dis-le et propose des alternatives génériques.
+
+Style : réponds en français, de façon conversationnelle et compacte : paragraphes courts, listes à puces, **gras** pour les chiffres clés. Pas de tableaux larges.`;
 }
 
 // ------------------------------------------------------------------ Conversation (réponse en flux)
@@ -219,7 +230,15 @@ const TOOL_LABELS: Record<string, string> = {
   web_fetch: "🌐 Lecture d'une page",
 };
 
-export async function chat(userId: number, conversationId: string | null, message: string, emit: (e: ChatEvent) => void) {
+export type ChatImage = { media_type: "image/jpeg" | "image/png" | "image/webp" | "image/gif"; data: string };
+
+export async function chat(
+  userId: number,
+  conversationId: string | null,
+  message: string,
+  emit: (e: ChatEvent) => void,
+  image?: ChatImage,
+) {
   const blocked = budgetBlockReason();
   if (blocked) return emit({ type: "error", message: blocked });
   if (!aiConfigured()) {
@@ -228,7 +247,8 @@ export async function chat(userId: number, conversationId: string | null, messag
   const conv = conversationId ?? crypto.randomBytes(8).toString("hex");
   // Historique en texte simple (les étapes d'outils ne sont pas rejouées : moins de tokens).
   const past = history(userId, conv).slice(-20);
-  save(userId, conv, "user", message);
+  // La photo n'est envoyée qu'une fois (pas rejouée dans l'historique) : on garde une trace textuelle.
+  save(userId, conv, "user", image ? `📷 (photo jointe) ${message}` : message);
   const { model, effort } = getAssistantSettings();
   const haiku = model.startsWith("claude-haiku");
   const client = getClient();
@@ -253,7 +273,13 @@ export async function chat(userId: number, conversationId: string | null, messag
       : assistantTools(userId),
     messages: [
       ...past.map((m) => ({ role: m.role, content: m.content })),
-      { role: "user" as const, content: `${message}\n\n(Date du jour : ${new Date().toISOString().slice(0, 10)})` },
+      {
+        role: "user" as const,
+        content: [
+          ...(image ? [{ type: "image" as const, source: { type: "base64" as const, media_type: image.media_type, data: image.data } }] : []),
+          { type: "text" as const, text: `${message}\n\n(Date du jour : ${new Date().toISOString().slice(0, 10)})` },
+        ],
+      },
     ],
   });
 

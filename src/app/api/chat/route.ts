@@ -1,7 +1,7 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { authed } from "@/lib/auth";
 import { currentTenant } from "@/lib/db";
-import { chat, history, latestConversation } from "@/lib/assistant";
+import { chat, history, latestConversation, type ChatImage } from "@/lib/assistant";
 
 export const dynamic = "force-dynamic";
 
@@ -14,8 +14,18 @@ function GET_handler(req: NextRequest) {
 
 /** Envoie un message ; la réponse arrive en flux (Server-Sent Events). */
 async function POST_handler(req: Request) {
-  const { message, conversationId } = (await req.json().catch(() => ({}))) as { message?: string; conversationId?: string | null };
-  const text = message?.trim();
+  const { message, conversationId, image } = (await req.json().catch(() => ({}))) as {
+    message?: string;
+    conversationId?: string | null;
+    image?: ChatImage;
+  };
+  if (image) {
+    if (!["image/jpeg", "image/png", "image/webp", "image/gif"].includes(image.media_type) || typeof image.data !== "string") {
+      return NextResponse.json({ error: "Format d'image non pris en charge." }, { status: 400 });
+    }
+    if (image.data.length > 6_500_000) return NextResponse.json({ error: "Image trop lourde (5 Mo maximum)." }, { status: 400 });
+  }
+  const text = message?.trim() || (image ? "Trouve-moi le meilleur fournisseur pour ce produit." : "");
   if (!text) return NextResponse.json({ error: "Message vide." }, { status: 400 });
   if (text.length > 8000) return NextResponse.json({ error: "Message trop long." }, { status: 400 });
   const userId = currentTenant().userId!;
@@ -23,7 +33,7 @@ async function POST_handler(req: Request) {
   const stream = new ReadableStream({
     start(controller) {
       const send = (e: unknown) => controller.enqueue(encoder.encode(`data: ${JSON.stringify(e)}\n\n`));
-      chat(userId, conversationId ?? null, text, send)
+      chat(userId, conversationId ?? null, text, send, image)
         .catch((err) => send({ type: "error", message: err instanceof Error ? err.message : String(err) }))
         .finally(() => controller.close());
     },

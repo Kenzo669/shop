@@ -3,7 +3,35 @@
 import { useEffect, useRef, useState } from "react";
 import { SECTOR_BY_ID, type SectorId } from "@/lib/sector-info";
 
-type Msg = { role: "user" | "assistant"; content: string; tools?: string[]; error?: boolean };
+type Msg = { role: "user" | "assistant"; content: string; tools?: string[]; error?: boolean; image?: string };
+type Img = { media_type: "image/jpeg"; data: string; preview: string };
+
+/** Réduit la photo (1280 px max, JPEG) : envoi plus rapide et moins coûteux en IA. */
+async function shrink(file: File): Promise<Img> {
+  const url = URL.createObjectURL(file);
+  try {
+    const img = await new Promise<HTMLImageElement>((ok, ko) => {
+      const i = new Image();
+      i.onload = () => ok(i);
+      i.onerror = () => ko(new Error("Image illisible"));
+      i.src = url;
+    });
+    const scale = Math.min(1, 1280 / Math.max(img.width, img.height));
+    const c = document.createElement("canvas");
+    c.width = Math.round(img.width * scale);
+    c.height = Math.round(img.height * scale);
+    c.getContext("2d")!.drawImage(img, 0, 0, c.width, c.height);
+    const preview = c.toDataURL("image/jpeg", 0.85);
+    return { media_type: "image/jpeg", data: preview.split(",")[1], preview };
+  } finally {
+    URL.revokeObjectURL(url);
+  }
+}
+
+const UNIVERSAL_PROMPTS = [
+  "Que dois-je faire en priorité pour gagner plus cette semaine ?",
+  "📷 Trouve le meilleur fournisseur pour un produit (joignez une photo)",
+];
 
 /** Rendu Markdown minimal et sûr (pas de HTML injecté) : gras, listes, titres courts, liens. */
 function Rich({ text }: { text: string }) {
@@ -73,6 +101,8 @@ export default function Assistant({ sector }: { sector: SectorId }) {
   const [input, setInput] = useState("");
   const [busy, setBusy] = useState(false);
   const [cost, setCost] = useState<number | null>(null);
+  const [img, setImg] = useState<Img | null>(null);
+  const fileInput = useRef<HTMLInputElement>(null);
   const scroller = useRef<HTMLDivElement>(null);
   const loaded = useRef(false);
 
@@ -93,18 +123,28 @@ export default function Assistant({ sector }: { sector: SectorId }) {
   }, [msgs, open]);
 
   const send = async (text: string) => {
-    const q = text.trim();
+    if (text.startsWith("📷")) {
+      fileInput.current?.click();
+      return;
+    }
+    const photo = img;
+    const q = text.trim() || (photo ? "Trouve-moi le meilleur fournisseur pour ce produit." : "");
     if (!q || busy) return;
     setInput("");
+    setImg(null);
     setBusy(true);
     setCost(null);
-    setMsgs((m) => [...m, { role: "user", content: q }, { role: "assistant", content: "", tools: [] }]);
+    setMsgs((m) => [...m, { role: "user", content: q, image: photo?.preview }, { role: "assistant", content: "", tools: [] }]);
     const patchLast = (f: (m: Msg) => Msg) => setMsgs((all) => [...all.slice(0, -1), f(all[all.length - 1])]);
     try {
       const r = await fetch("/api/chat", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ message: q, conversationId: conv }),
+        body: JSON.stringify({
+          message: q,
+          conversationId: conv,
+          image: photo ? { media_type: photo.media_type, data: photo.data } : undefined,
+        }),
       });
       if (!r.ok || !r.body) {
         const d = await r.json().catch(() => ({}));
@@ -157,7 +197,7 @@ export default function Assistant({ sector }: { sector: SectorId }) {
             <span className="grid h-9 w-9 place-items-center rounded-full bg-white/20 text-lg">{info.emoji}</span>
             <div className="min-w-0 flex-1 leading-tight">
               <div className="font-semibold">{info.assistant.title}</div>
-              <div className="truncate text-xs text-white/80">Connaît vos chiffres · cherche sur le web · agit avec votre accord</div>
+              <div className="truncate text-xs text-white/80">Répond à toutes vos questions · dit quoi faire et comment</div>
             </div>
             <button
               title="Nouvelle conversation"
@@ -180,7 +220,7 @@ export default function Assistant({ sector }: { sector: SectorId }) {
               <div>
                 <p className="text-sm text-slate-600">{info.assistant.desc}</p>
                 <div className="mt-3 space-y-2">
-                  {info.assistant.prompts.map((p) => (
+                  {[...info.assistant.prompts, ...UNIVERSAL_PROMPTS].map((p) => (
                     <button
                       key={p}
                       onClick={() => send(p)}
@@ -195,6 +235,10 @@ export default function Assistant({ sector }: { sector: SectorId }) {
             {msgs.map((m, i) =>
               m.role === "user" ? (
                 <div key={i} className="ml-10 rounded-2xl rounded-br-md bg-slate-900 px-3.5 py-2.5 text-sm text-white">
+                  {m.image && (
+                    // eslint-disable-next-line @next/next/no-img-element
+                    <img src={m.image} alt="Photo jointe" className="mb-2 max-h-40 rounded-lg" />
+                  )}
                   {m.content}
                 </div>
               ) : (
@@ -231,6 +275,16 @@ export default function Assistant({ sector }: { sector: SectorId }) {
             )}
           </div>
 
+          {img && (
+            <div className="flex items-center gap-2 border-t border-slate-100 bg-white px-3 pt-2 text-xs text-slate-500">
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img src={img.preview} alt="Photo à envoyer" className="h-12 w-12 rounded-md object-cover" />
+              Photo prête : précisez votre besoin ou envoyez directement.
+              <button className="ml-auto underline" onClick={() => setImg(null)}>
+                retirer
+              </button>
+            </div>
+          )}
           <form
             onSubmit={(e) => {
               e.preventDefault();
@@ -238,6 +292,30 @@ export default function Assistant({ sector }: { sector: SectorId }) {
             }}
             className="flex items-end gap-2 border-t border-slate-100 bg-white p-3 sm:rounded-b-2xl"
           >
+            <input
+              ref={fileInput}
+              type="file"
+              accept="image/*"
+              className="hidden"
+              onChange={async (e) => {
+                const f = e.target.files?.[0];
+                e.target.value = "";
+                if (!f) return;
+                try {
+                  setImg(await shrink(f));
+                } catch {
+                  /* image illisible : on ignore */
+                }
+              }}
+            />
+            <button
+              type="button"
+              title="Joindre une photo (produit, facture, document…)"
+              onClick={() => fileInput.current?.click()}
+              className="grid h-10 w-10 place-items-center rounded-xl border border-slate-200 text-lg hover:bg-slate-50"
+            >
+              📷
+            </button>
             <textarea
               value={input}
               onChange={(e) => setInput(e.target.value)}
@@ -252,7 +330,7 @@ export default function Assistant({ sector }: { sector: SectorId }) {
               className="max-h-32 min-h-[40px] flex-1 resize-none rounded-xl border border-slate-200 px-3 py-2 text-sm outline-none focus:ring-2 focus:ring-fuchsia-200"
             />
             <button
-              disabled={busy || !input.trim()}
+              disabled={busy || (!input.trim() && !img)}
               className="h-10 rounded-xl bg-slate-900 px-4 text-sm font-semibold text-white disabled:opacity-40"
             >
               {busy ? "…" : "Envoyer"}
