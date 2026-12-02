@@ -94,7 +94,7 @@
     }
   },
   "equipia": {
-    "gatewayUrl": "",
+    "gatewayUrl": "https://equipia-gateway.equipia.workers.dev",
     "shopUrl": ""
   }
 }
