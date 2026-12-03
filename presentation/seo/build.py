@@ -8,7 +8,7 @@ import json
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-SITE = "https://equipia.pages.dev"
+SITE = "https://equipia.eu"
 TODAY = "2026-12-03"
 
 # ------------------------------------------------------------------ Gabarit commun

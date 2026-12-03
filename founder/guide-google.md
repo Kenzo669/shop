@@ -20,9 +20,9 @@ Menu ☰ → **API et services** → **Écran de consentement OAuth** (ou « Goo
 - **Coordonnées** : ton email → **Créer**
 
 Ensuite, dans **Branding** (ou « Informations sur l'application ») :
-- **Page d'accueil** : `https://equipia.pages.dev`
-- **Règles de confidentialité** : `https://equipia.pages.dev/legal#confidentialite`
-- **Conditions d'utilisation** : `https://equipia.pages.dev/legal#cgv`
+- **Page d'accueil** : `https://equipia.eu`
+- **Règles de confidentialité** : `https://equipia.eu/legal#confidentialite`
+- **Conditions d'utilisation** : `https://equipia.eu/legal#cgv`
 
 Dans **Accès aux données** → **Ajouter ou supprimer des niveaux d'accès** → coche :
 - `.../auth/gmail.readonly`

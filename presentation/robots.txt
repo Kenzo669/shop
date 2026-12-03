@@ -2,4 +2,4 @@ User-agent: *
 Allow: /
 Disallow: /merci.html
 
-Sitemap: https://equipia.pages.dev/sitemap.xml
+Sitemap: https://equipia.eu/sitemap.xml
