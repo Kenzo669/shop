@@ -1,7 +1,7 @@
 {
   "name": "equipia-desktop",
   "productName": "Équipia",
-  "version": "0.1.8",
+  "version": "0.1.9",
   "description": "Équipia : votre équipe d'agents IA, dans un bureau virtuel.",
   "author": "Équipia",
   "main": "main.js",
