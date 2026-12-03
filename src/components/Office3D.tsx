@@ -276,6 +276,7 @@ export default function Office3D({ working, selected, onSelect, links = [] }: Pr
           maxAzimuthAngle={1.2}
         />
         <CameraIntro />
+        <FilmHook />
       </Canvas>
       {AGENTS.map((a) => {
         const isWorking = working.includes(a.id);
@@ -321,6 +322,21 @@ export default function Office3D({ working, selected, onSelect, links = [] }: Pr
       })}
     </div>
   );
+}
+
+/**
+ * Mode tournage (adresse avec ?film) : donne la main sur la caméra aux scripts qui fabriquent
+ * les vidéos de présentation (window.__film). Sans ?film, ne fait rien.
+ */
+function FilmHook() {
+  const { camera, controls } = useThree();
+  useEffect(() => {
+    if (!controls || !new URLSearchParams(window.location.search).has("film")) return;
+    const c = controls as unknown as Record<string, number | boolean>;
+    Object.assign(c, { enableDamping: false, minDistance: 0.1, maxDistance: 200, minAzimuthAngle: -Infinity, maxAzimuthAngle: Infinity, maxPolarAngle: Math.PI });
+    (window as unknown as { __film?: unknown }).__film = { camera, controls };
+  }, [camera, controls]);
+  return null;
 }
 
 /** Arrivée en douceur de la caméra au chargement. */
