@@ -12,6 +12,10 @@ const REPOS = {
   geo: { dir: "zubair-trabzada/geo-seo-claude", root: "", url: "https://github.com/zubair-trabzada/geo-seo-claude", name: "GEO-SEO Claude (Zubair Trabzada)" },
   ads: { dir: "agricidaniel/claude-ads", root: "plugins/paid-ads/skills", url: "https://github.com/AgriciDaniel/claude-ads", name: "Claude Ads (Daniel Agrici)" },
   cold: { dir: "growthenginenowoslawski/coldoutboundskills", root: "skills", url: "https://github.com/growthenginenowoslawski/coldoutboundskills", name: "Cold Outbound Skills" },
+  ig: { dir: "jakeschincariol/instagram-agent-skill", root: "skills", url: "https://github.com/Jakeschincariol/instagram-agent-skill", name: "Instagram Agent (Jake Schincariol)" },
+  local: { dir: "insightful-pipe/local-skills", root: "skills", url: "https://github.com/Insightful-Pipe/local-skills", name: "Local Skills (Insightful Pipe)" },
+  legal: { dir: "evolsb/claude-legal-skill", root: "", url: "https://github.com/evolsb/claude-legal-skill", name: "Claude Legal Skill (evolsb)", file: "skill.md" },
+  fm: { dir: "fatihguner/foreman", root: "plugins/foreman/skills", url: "https://github.com/fatihguner/foreman", name: "Foreman (Fatih Güner)" },
 };
 
 const ADS_REFS = ["ads/references/copy-frameworks.md", "ads/references/platform-specs.md"];
@@ -69,18 +73,59 @@ const PICK = [
   ["cold", "spam-word-checker", "Prospection", "prospection", "Éviter les spams", "Les règles pour que vos emails arrivent en boîte de réception."],
   ["cold", "cold-email-weekly-rhythm", "Prospection", "prospection", "Routine de prospection", "Quoi faire chaque lundi, mercredi et vendredi pour prospecter."],
   ["cold", "experiment-design", "Prospection", "prospection", "Tester ses messages", "Tester une seule chose à la fois pour savoir ce qui marche."],
+  ["ig", "ig-plan", "Instagram", "marketing", "Plan Instagram du mois", "Le calendrier de publications : Reels, carrousels et stories."],
+  ["ig", "ig-reel", "Instagram", "marketing", "Script de Reel", "Un Reel avec une accroche notée parmi 26 formules qui marchent."],
+  ["ig", "ig-carousel", "Instagram", "marketing", "Carrousel", "Un carrousel qu'on lit jusqu'au bout et qu'on enregistre."],
+  ["ig", "ig-caption", "Instagram", "marketing", "Légende de post", "Une légende qui fait réagir, avec l'appel à l'action."],
+  ["ig", "ig-story", "Instagram", "marketing", "Stories", "Une séquence de stories qui engage et qui vend."],
+  ["ig", "ig-viral", "Instagram", "marketing", "Trouver ce qui marche", "Repérer les publications qui cartonnent dans votre domaine et pourquoi."],
+  ["ig", "ig-profile", "Instagram", "marketing", "Profil Instagram", "Une bio, une photo et des stories à la une qui donnent envie de suivre."],
+  ["ig", "ig-audit", "Instagram", "marketing", "Audit du compte", "Ce qui freine votre compte et quoi changer en premier."],
+  ["ig", "ig-reply", "Instagram", "mail", "Répondre aux commentaires", "Des réponses aux commentaires qui créent la conversation."],
+  ["ig", "ig-dm", "Instagram", "mail", "Messages privés", "Répondre aux messages privés et transformer les demandes en clients."],
+  ["ig", "ig-comment", "Instagram", "marketing", "Commenter pour se faire connaître", "Des commentaires utiles sur d'autres comptes pour gagner en visibilité."],
+  ["ig", "ig-repurpose", "Instagram", "marketing", "Recycler un contenu", "Transformer une vidéo ou un article en plusieurs publications."],
+  ["ig", "ig-human", "Instagram", "marketing", "Un ton humain", "Des textes qui sonnent comme vous, pas comme une IA."],
+  ["local", "google-business-profile-manager", "Commerce local", "marketing", "Fiche Google Business", "Optimiser votre fiche Google : catégories, photos, posts, questions."],
+  ["local", "reviews-and-comments-responder", "Commerce local", "mail", "Répondre aux avis", "Une réponse juste à chaque avis, positif comme négatif."],
+  ["local", "review-generation-planner", "Commerce local", "marketing", "Obtenir plus d'avis", "Demander des avis au bon moment, dans le respect des règles de Google."],
+  ["local", "review-insights-analyzer", "Commerce local", "direction", "Analyser ses avis", "Ce que vos avis disent vraiment, et quoi améliorer."],
+  ["local", "review-removal-handler", "Commerce local", "direction", "Avis abusif ou faux", "Les démarches pour signaler un avis qui enfreint les règles."],
+  ["local", "local-competitor-gap", "Commerce local", "prospection", "Concurrents du quartier", "Ce que vos concurrents locaux font mieux sur Google, et comment les rattraper."],
+  ["local", "local-citation-nap-audit", "Commerce local", "marketing", "Annuaires locaux", "Vos nom, adresse et téléphone identiques partout : annuaires, réseaux, cartes."],
+  ["local", "local-lead-ads-planner", "Commerce local", "marketing", "Pubs locales", "Des publicités pour attirer des clients autour de chez vous."],
+  ["local", "local-business-marketing-report", "Commerce local", "direction", "Bilan marketing local", "Un bilan clair de votre visibilité locale et des priorités."],
+  ["legal", "", "Juridique", "documents", "Relire un contrat", "Les clauses à risque d'un contrat (client, fournisseur, bail, NDA) et quoi négocier."],
+  ["fm", "business-model-canvas", "Diriger et décider", "direction", "Modèle économique", "Votre activité sur une page : clients, offre, revenus, coûts."],
+  ["fm", "swot-pest-analysis", "Diriger et décider", "direction", "Forces et faiblesses (SWOT)", "Vos forces, faiblesses, opportunités et menaces."],
+  ["fm", "blue-ocean-strategy", "Diriger et décider", "direction", "Sortir de la concurrence", "Trouver un espace où vous n'êtes pas comparé aux autres."],
+  ["fm", "porters-five-forces", "Diriger et décider", "direction", "Analyser son marché", "Les forces qui pèsent sur vos prix et vos marges."],
+  ["fm", "smart-goals", "Diriger et décider", "direction", "Objectifs clairs", "Des objectifs précis, mesurables et datés."],
+  ["fm", "eisenhower-matrix", "Diriger et décider", "direction", "Priorités de la semaine", "Distinguer l'urgent de l'important pour avancer."],
+  ["fm", "scenario-planning", "Diriger et décider", "direction", "Prévoir plusieurs scénarios", "Se préparer au meilleur comme au pire."],
+  ["fm", "decision-making-under-pressure", "Diriger et décider", "direction", "Décider sous pression", "Prendre une bonne décision quand il faut aller vite."],
+  ["fm", "cooperative-negotiation", "Négocier et convaincre", "direction", "Négocier gagnant-gagnant", "Trouver un accord qui arrange les deux parties."],
+  ["fm", "competitive-negotiation", "Négocier et convaincre", "direction", "Négocier un prix", "Défendre son prix face à un client ou un fournisseur dur."],
+  ["fm", "cialdini-influence", "Négocier et convaincre", "marketing", "Les leviers de persuasion", "Les 7 principes qui font dire oui, utilisés honnêtement."],
+  ["fm", "writing-effective-emails", "Négocier et convaincre", "mail", "Emails efficaces", "Des emails courts, clairs, qui obtiennent une réponse."],
+  ["fm", "net-promoter-score", "Négocier et convaincre", "direction", "Satisfaction client", "Mesurer si vos clients vous recommandent, et agir."],
+  ["fm", "delegation-and-empowerment", "Équipe", "rh", "Déléguer", "Confier une tâche sans tout refaire derrière."],
+  ["fm", "giving-feedback", "Équipe", "rh", "Faire un retour à un employé", "Dire les choses clairement, sans braquer."],
+  ["fm", "resolving-people-conflict", "Équipe", "rh", "Régler un conflit", "Désamorcer un conflit dans l'équipe."],
+  ["fm", "employee-engagement-retention", "Équipe", "rh", "Garder ses employés", "Motiver l'équipe et éviter les départs."],
+  ["fm", "kaizen-bpr", "Équipe", "rh", "Améliorer son organisation", "Gagner du temps en améliorant les façons de faire, petit à petit."],
 ];
 
 const strip = (t) => t.replace(/^---[\s\S]*?---\s*/, "").trim();
 const skills = PICK.map(([repo, dir, category, agent, title, job, extras = []]) => {
   const r = REPOS[repo];
   const skillDir = path.join(base, r.dir, r.root, dir);
-  let body = strip(fs.readFileSync(path.join(skillDir, "SKILL.md"), "utf8"));
+  let body = strip(fs.readFileSync(path.join(skillDir, r.file ?? "SKILL.md"), "utf8"));
   for (const x of extras) {
     const f = path.join(base, r.dir, r.root, x);
     body += `\n\n## Annexe : ${path.basename(x)}\n\n${fs.readFileSync(f, "utf8").trim()}`;
   }
-  return { id: `${repo}-${path.basename(dir)}`, category, agent, title, job, source: r.name, body };
+  return { id: `${repo}-${path.basename(dir) || "contrats"}`, category, agent, title, job, source: r.name, body };
 });
 
 const here = path.dirname(new URL(import.meta.url).pathname);

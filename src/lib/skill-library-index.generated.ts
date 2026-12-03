@@ -407,5 +407,333 @@ export const SKILL_INDEX = [
     "title": "Tester ses messages",
     "job": "Tester une seule chose à la fois pour savoir ce qui marche.",
     "source": "Cold Outbound Skills"
+  },
+  {
+    "id": "ig-ig-plan",
+    "category": "Instagram",
+    "agent": "marketing",
+    "title": "Plan Instagram du mois",
+    "job": "Le calendrier de publications : Reels, carrousels et stories.",
+    "source": "Instagram Agent (Jake Schincariol)"
+  },
+  {
+    "id": "ig-ig-reel",
+    "category": "Instagram",
+    "agent": "marketing",
+    "title": "Script de Reel",
+    "job": "Un Reel avec une accroche notée parmi 26 formules qui marchent.",
+    "source": "Instagram Agent (Jake Schincariol)"
+  },
+  {
+    "id": "ig-ig-carousel",
+    "category": "Instagram",
+    "agent": "marketing",
+    "title": "Carrousel",
+    "job": "Un carrousel qu'on lit jusqu'au bout et qu'on enregistre.",
+    "source": "Instagram Agent (Jake Schincariol)"
+  },
+  {
+    "id": "ig-ig-caption",
+    "category": "Instagram",
+    "agent": "marketing",
+    "title": "Légende de post",
+    "job": "Une légende qui fait réagir, avec l'appel à l'action.",
+    "source": "Instagram Agent (Jake Schincariol)"
+  },
+  {
+    "id": "ig-ig-story",
+    "category": "Instagram",
+    "agent": "marketing",
+    "title": "Stories",
+    "job": "Une séquence de stories qui engage et qui vend.",
+    "source": "Instagram Agent (Jake Schincariol)"
+  },
+  {
+    "id": "ig-ig-viral",
+    "category": "Instagram",
+    "agent": "marketing",
+    "title": "Trouver ce qui marche",
+    "job": "Repérer les publications qui cartonnent dans votre domaine et pourquoi.",
+    "source": "Instagram Agent (Jake Schincariol)"
+  },
+  {
+    "id": "ig-ig-profile",
+    "category": "Instagram",
+    "agent": "marketing",
+    "title": "Profil Instagram",
+    "job": "Une bio, une photo et des stories à la une qui donnent envie de suivre.",
+    "source": "Instagram Agent (Jake Schincariol)"
+  },
+  {
+    "id": "ig-ig-audit",
+    "category": "Instagram",
+    "agent": "marketing",
+    "title": "Audit du compte",
+    "job": "Ce qui freine votre compte et quoi changer en premier.",
+    "source": "Instagram Agent (Jake Schincariol)"
+  },
+  {
+    "id": "ig-ig-reply",
+    "category": "Instagram",
+    "agent": "mail",
+    "title": "Répondre aux commentaires",
+    "job": "Des réponses aux commentaires qui créent la conversation.",
+    "source": "Instagram Agent (Jake Schincariol)"
+  },
+  {
+    "id": "ig-ig-dm",
+    "category": "Instagram",
+    "agent": "mail",
+    "title": "Messages privés",
+    "job": "Répondre aux messages privés et transformer les demandes en clients.",
+    "source": "Instagram Agent (Jake Schincariol)"
+  },
+  {
+    "id": "ig-ig-comment",
+    "category": "Instagram",
+    "agent": "marketing",
+    "title": "Commenter pour se faire connaître",
+    "job": "Des commentaires utiles sur d'autres comptes pour gagner en visibilité.",
+    "source": "Instagram Agent (Jake Schincariol)"
+  },
+  {
+    "id": "ig-ig-repurpose",
+    "category": "Instagram",
+    "agent": "marketing",
+    "title": "Recycler un contenu",
+    "job": "Transformer une vidéo ou un article en plusieurs publications.",
+    "source": "Instagram Agent (Jake Schincariol)"
+  },
+  {
+    "id": "ig-ig-human",
+    "category": "Instagram",
+    "agent": "marketing",
+    "title": "Un ton humain",
+    "job": "Des textes qui sonnent comme vous, pas comme une IA.",
+    "source": "Instagram Agent (Jake Schincariol)"
+  },
+  {
+    "id": "local-google-business-profile-manager",
+    "category": "Commerce local",
+    "agent": "marketing",
+    "title": "Fiche Google Business",
+    "job": "Optimiser votre fiche Google : catégories, photos, posts, questions.",
+    "source": "Local Skills (Insightful Pipe)"
+  },
+  {
+    "id": "local-reviews-and-comments-responder",
+    "category": "Commerce local",
+    "agent": "mail",
+    "title": "Répondre aux avis",
+    "job": "Une réponse juste à chaque avis, positif comme négatif.",
+    "source": "Local Skills (Insightful Pipe)"
+  },
+  {
+    "id": "local-review-generation-planner",
+    "category": "Commerce local",
+    "agent": "marketing",
+    "title": "Obtenir plus d'avis",
+    "job": "Demander des avis au bon moment, dans le respect des règles de Google.",
+    "source": "Local Skills (Insightful Pipe)"
+  },
+  {
+    "id": "local-review-insights-analyzer",
+    "category": "Commerce local",
+    "agent": "direction",
+    "title": "Analyser ses avis",
+    "job": "Ce que vos avis disent vraiment, et quoi améliorer.",
+    "source": "Local Skills (Insightful Pipe)"
+  },
+  {
+    "id": "local-review-removal-handler",
+    "category": "Commerce local",
+    "agent": "direction",
+    "title": "Avis abusif ou faux",
+    "job": "Les démarches pour signaler un avis qui enfreint les règles.",
+    "source": "Local Skills (Insightful Pipe)"
+  },
+  {
+    "id": "local-local-competitor-gap",
+    "category": "Commerce local",
+    "agent": "prospection",
+    "title": "Concurrents du quartier",
+    "job": "Ce que vos concurrents locaux font mieux sur Google, et comment les rattraper.",
+    "source": "Local Skills (Insightful Pipe)"
+  },
+  {
+    "id": "local-local-citation-nap-audit",
+    "category": "Commerce local",
+    "agent": "marketing",
+    "title": "Annuaires locaux",
+    "job": "Vos nom, adresse et téléphone identiques partout : annuaires, réseaux, cartes.",
+    "source": "Local Skills (Insightful Pipe)"
+  },
+  {
+    "id": "local-local-lead-ads-planner",
+    "category": "Commerce local",
+    "agent": "marketing",
+    "title": "Pubs locales",
+    "job": "Des publicités pour attirer des clients autour de chez vous.",
+    "source": "Local Skills (Insightful Pipe)"
+  },
+  {
+    "id": "local-local-business-marketing-report",
+    "category": "Commerce local",
+    "agent": "direction",
+    "title": "Bilan marketing local",
+    "job": "Un bilan clair de votre visibilité locale et des priorités.",
+    "source": "Local Skills (Insightful Pipe)"
+  },
+  {
+    "id": "legal-contrats",
+    "category": "Juridique",
+    "agent": "documents",
+    "title": "Relire un contrat",
+    "job": "Les clauses à risque d'un contrat (client, fournisseur, bail, NDA) et quoi négocier.",
+    "source": "Claude Legal Skill (evolsb)"
+  },
+  {
+    "id": "fm-business-model-canvas",
+    "category": "Diriger et décider",
+    "agent": "direction",
+    "title": "Modèle économique",
+    "job": "Votre activité sur une page : clients, offre, revenus, coûts.",
+    "source": "Foreman (Fatih Güner)"
+  },
+  {
+    "id": "fm-swot-pest-analysis",
+    "category": "Diriger et décider",
+    "agent": "direction",
+    "title": "Forces et faiblesses (SWOT)",
+    "job": "Vos forces, faiblesses, opportunités et menaces.",
+    "source": "Foreman (Fatih Güner)"
+  },
+  {
+    "id": "fm-blue-ocean-strategy",
+    "category": "Diriger et décider",
+    "agent": "direction",
+    "title": "Sortir de la concurrence",
+    "job": "Trouver un espace où vous n'êtes pas comparé aux autres.",
+    "source": "Foreman (Fatih Güner)"
+  },
+  {
+    "id": "fm-porters-five-forces",
+    "category": "Diriger et décider",
+    "agent": "direction",
+    "title": "Analyser son marché",
+    "job": "Les forces qui pèsent sur vos prix et vos marges.",
+    "source": "Foreman (Fatih Güner)"
+  },
+  {
+    "id": "fm-smart-goals",
+    "category": "Diriger et décider",
+    "agent": "direction",
+    "title": "Objectifs clairs",
+    "job": "Des objectifs précis, mesurables et datés.",
+    "source": "Foreman (Fatih Güner)"
+  },
+  {
+    "id": "fm-eisenhower-matrix",
+    "category": "Diriger et décider",
+    "agent": "direction",
+    "title": "Priorités de la semaine",
+    "job": "Distinguer l'urgent de l'important pour avancer.",
+    "source": "Foreman (Fatih Güner)"
+  },
+  {
+    "id": "fm-scenario-planning",
+    "category": "Diriger et décider",
+    "agent": "direction",
+    "title": "Prévoir plusieurs scénarios",
+    "job": "Se préparer au meilleur comme au pire.",
+    "source": "Foreman (Fatih Güner)"
+  },
+  {
+    "id": "fm-decision-making-under-pressure",
+    "category": "Diriger et décider",
+    "agent": "direction",
+    "title": "Décider sous pression",
+    "job": "Prendre une bonne décision quand il faut aller vite.",
+    "source": "Foreman (Fatih Güner)"
+  },
+  {
+    "id": "fm-cooperative-negotiation",
+    "category": "Négocier et convaincre",
+    "agent": "direction",
+    "title": "Négocier gagnant-gagnant",
+    "job": "Trouver un accord qui arrange les deux parties.",
+    "source": "Foreman (Fatih Güner)"
+  },
+  {
+    "id": "fm-competitive-negotiation",
+    "category": "Négocier et convaincre",
+    "agent": "direction",
+    "title": "Négocier un prix",
+    "job": "Défendre son prix face à un client ou un fournisseur dur.",
+    "source": "Foreman (Fatih Güner)"
+  },
+  {
+    "id": "fm-cialdini-influence",
+    "category": "Négocier et convaincre",
+    "agent": "marketing",
+    "title": "Les leviers de persuasion",
+    "job": "Les 7 principes qui font dire oui, utilisés honnêtement.",
+    "source": "Foreman (Fatih Güner)"
+  },
+  {
+    "id": "fm-writing-effective-emails",
+    "category": "Négocier et convaincre",
+    "agent": "mail",
+    "title": "Emails efficaces",
+    "job": "Des emails courts, clairs, qui obtiennent une réponse.",
+    "source": "Foreman (Fatih Güner)"
+  },
+  {
+    "id": "fm-net-promoter-score",
+    "category": "Négocier et convaincre",
+    "agent": "direction",
+    "title": "Satisfaction client",
+    "job": "Mesurer si vos clients vous recommandent, et agir.",
+    "source": "Foreman (Fatih Güner)"
+  },
+  {
+    "id": "fm-delegation-and-empowerment",
+    "category": "Équipe",
+    "agent": "rh",
+    "title": "Déléguer",
+    "job": "Confier une tâche sans tout refaire derrière.",
+    "source": "Foreman (Fatih Güner)"
+  },
+  {
+    "id": "fm-giving-feedback",
+    "category": "Équipe",
+    "agent": "rh",
+    "title": "Faire un retour à un employé",
+    "job": "Dire les choses clairement, sans braquer.",
+    "source": "Foreman (Fatih Güner)"
+  },
+  {
+    "id": "fm-resolving-people-conflict",
+    "category": "Équipe",
+    "agent": "rh",
+    "title": "Régler un conflit",
+    "job": "Désamorcer un conflit dans l'équipe.",
+    "source": "Foreman (Fatih Güner)"
+  },
+  {
+    "id": "fm-employee-engagement-retention",
+    "category": "Équipe",
+    "agent": "rh",
+    "title": "Garder ses employés",
+    "job": "Motiver l'équipe et éviter les départs.",
+    "source": "Foreman (Fatih Güner)"
+  },
+  {
+    "id": "fm-kaizen-bpr",
+    "category": "Équipe",
+    "agent": "rh",
+    "title": "Améliorer son organisation",
+    "job": "Gagner du temps en améliorant les façons de faire, petit à petit.",
+    "source": "Foreman (Fatih Güner)"
   }
 ] as const;
