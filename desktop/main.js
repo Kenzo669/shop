@@ -131,13 +131,62 @@ async function start() {
 
 // Mises à jour automatiques (Windows et Linux ; sur Mac il faut une app signée).
 function checkUpdates() {
-  if (!app.isPackaged || process.platform === "darwin") return;
+  if (!app.isPackaged) return;
+  if (process.platform === "darwin") return checkMacUpdate();
   try {
     const { autoUpdater } = require("electron-updater");
     autoUpdater.logger = { info: log, warn: log, error: log, debug: () => {} };
     autoUpdater.checkForUpdatesAndNotify().catch((e) => log(`mise à jour : ${e.message}`));
   } catch (e) {
     log(`mise à jour indisponible : ${e.message}`);
+  }
+}
+
+// Mac (app non signée, pas de mise à jour silencieuse) : on prévient qu'une nouvelle version existe
+// et on ouvre le bon fichier à télécharger. « Plus tard » ne redemande pas avant 3 jours pour cette version.
+const parseVersion = (v) => (String(v).match(/\d+/g) || []).slice(0, 3).map(Number);
+const isNewer = (a, b) => {
+  const [x, y] = [parseVersion(a), parseVersion(b)];
+  for (let i = 0; i < 3; i++) if ((x[i] || 0) !== (y[i] || 0)) return (x[i] || 0) > (y[i] || 0);
+  return false;
+};
+
+async function checkMacUpdate() {
+  const stateFile = path.join(app.getPath("userData"), "mise-a-jour.json");
+  try {
+    const r = await fetch("https://api.github.com/repos/Kenzo669/shop/releases/latest", {
+      headers: { Accept: "application/vnd.github+json", "User-Agent": "Equipia-desktop" },
+      signal: AbortSignal.timeout(15_000),
+    });
+    if (!r.ok) return log(`mise à jour Mac : GitHub ${r.status}`);
+    const rel = await r.json();
+    const latest = parseVersion(rel.tag_name).join(".");
+    if (!isNewer(latest, app.getVersion())) return;
+    let state = {};
+    try {
+      state = JSON.parse(fs.readFileSync(stateFile, "utf8"));
+    } catch {}
+    if (state.version === latest && Date.now() - (state.at || 0) < 3 * 24 * 3600 * 1000) return;
+    const asset = (rel.assets || []).find((a) => a.name === `Equipia-mac-${process.arch}.dmg`);
+    const url = asset ? asset.browser_download_url : rel.html_url;
+    const { response } = await dialog.showMessageBox(win, {
+      type: "info",
+      buttons: ["Télécharger", "Plus tard"],
+      defaultId: 0,
+      cancelId: 1,
+      title: "Mise à jour d'Équipia",
+      message: `Une nouvelle version d'Équipia est disponible (${latest}).`,
+      detail:
+        "Cliquez sur Télécharger, ouvrez le fichier reçu puis glissez Équipia dans le dossier Applications en choisissant « Remplacer ». " +
+        `Vos données sont conservées. Vous avez actuellement la version ${app.getVersion()}.`,
+    });
+    if (response === 0) {
+      shell.openExternal(url);
+    } else {
+      fs.writeFileSync(stateFile, JSON.stringify({ version: latest, at: Date.now() }));
+    }
+  } catch (e) {
+    log(`mise à jour Mac : ${e.message}`);
   }
 }
 
