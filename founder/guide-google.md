@@ -9,7 +9,8 @@ Pour que tes clients puissent relier leur Gmail, Google doit connaître l'applic
 ## 2. Activer les deux services
 Menu ☰ → **API et services** → **Bibliothèque** :
 - cherche **Gmail API** → **Activer** ;
-- cherche **Google Calendar API** → **Activer**.
+- cherche **Google Calendar API** → **Activer** ;
+- cherche **Google Drive API** → **Activer**.
 
 ## 3. L'écran de consentement (ce que voit le client)
 Menu ☰ → **API et services** → **Écran de consentement OAuth** (ou « Google Auth Platform ») → **Commencer** :
@@ -27,6 +28,7 @@ Dans **Accès aux données** → **Ajouter ou supprimer des niveaux d'accès** �
 - `.../auth/gmail.readonly`
 - `.../auth/gmail.send`
 - `.../auth/calendar.events`
+- `.../auth/drive.file` (Équipia ne voit que les fichiers qu'il dépose lui-même dans Drive)
 - `openid`, `.../auth/userinfo.email`, `.../auth/userinfo.profile`
 
 Dans **Audience** → **Utilisateurs tests** → **Ajouter des utilisateurs** : ton email et celui de chaque testeur (100 maximum).

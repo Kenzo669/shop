@@ -10,6 +10,7 @@ const TYPES: Record<string, string> = {
   ".txt": "text/plain; charset=utf-8",
   ".csv": "text/csv; charset=utf-8",
   ".json": "application/json; charset=utf-8",
+  ".mp3": "audio/mpeg",
 };
 
 async function GET_handler(_req: Request, { params }: { params: Promise<{ name: string }> }) {

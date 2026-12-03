@@ -9,6 +9,7 @@ export const GOOGLE_SCOPES = [
   "https://www.googleapis.com/auth/gmail.readonly", // lire les mails
   "https://www.googleapis.com/auth/gmail.send", // envoyer les mails validés
   "https://www.googleapis.com/auth/calendar.events", // lire et créer des rendez-vous
+  "https://www.googleapis.com/auth/drive.file", // déposer des documents dans Drive (uniquement ceux créés par Équipia)
 ];
 
 const AUTH_URL = "https://accounts.google.com/o/oauth2/v2/auth";
@@ -284,4 +285,39 @@ export async function calendarCreate(ev: {
     }),
   });
   return { id: e.id, lien: e.htmlLink };
+}
+
+// ---------- Google Drive ----------
+
+/** Dépose un fichier dans le dossier « Équipia » du Drive (créé au besoin). Accès limité aux fichiers créés par Équipia. */
+export async function driveUpload(name: string, content: Buffer, mimeType: string) {
+  const token = await accessToken();
+  const auth = { Authorization: `Bearer ${token}` };
+  const q = encodeURIComponent("name = 'Équipia' and mimeType = 'application/vnd.google-apps.folder' and trashed = false");
+  const found = await api<{ files: { id: string }[] }>(`https://www.googleapis.com/drive/v3/files?q=${q}&fields=files(id)`);
+  const folder =
+    found.files[0]?.id ??
+    (
+      await api<{ id: string }>("https://www.googleapis.com/drive/v3/files?fields=id", {
+        method: "POST",
+        body: JSON.stringify({ name: "Équipia", mimeType: "application/vnd.google-apps.folder" }),
+      })
+    ).id;
+  const boundary = `equipia${Date.now()}`;
+  const body = Buffer.concat([
+    Buffer.from(`--${boundary}\r\nContent-Type: application/json; charset=UTF-8\r\n\r\n${JSON.stringify({ name, parents: [folder] })}\r\n--${boundary}\r\nContent-Type: ${mimeType}\r\n\r\n`),
+    content,
+    Buffer.from(`\r\n--${boundary}--`),
+  ]);
+  const r = await fetch("https://www.googleapis.com/upload/drive/v3/files?uploadType=multipart&fields=id,webViewLink", {
+    method: "POST",
+    headers: { ...auth, "Content-Type": `multipart/related; boundary=${boundary}` },
+    body,
+  });
+  if (!r.ok) {
+    const t = await r.text();
+    if (r.status === 403) throw new Error("Drive n'est pas autorisé pour ce compte : reconnectez Google depuis le menu Connexions.");
+    throw new Error(`Google Drive ${r.status} : ${t.slice(0, 300)}`);
+  }
+  return (await r.json()) as { id: string; webViewLink?: string };
 }

@@ -57,7 +57,7 @@ export default function ConnectionsModal({ notice, onClose }: { notice: { ok: bo
               <li key={`g${a.id}`} className="flex items-center gap-3 rounded-lg border border-emerald-200 bg-emerald-50/50 p-3 text-sm">
                 <Logo text="G" color="#4285f4" />
                 <div className="min-w-0 flex-1">
-                  <div className="font-medium">Google — Gmail et Agenda</div>
+                  <div className="font-medium">Google — Gmail, Agenda et Drive</div>
                   <div className="truncate text-xs text-gray-500">{a.account_email} · Léa, Nora</div>
                 </div>
                 <button
@@ -81,7 +81,7 @@ export default function ConnectionsModal({ notice, onClose }: { notice: { ok: bo
 
       <h3 className="mb-2 text-sm font-semibold">Messagerie & agenda</h3>
       <div className="mb-4 grid gap-2 sm:grid-cols-2">
-        <Card logo="G" color="#4285f4" name="Google" desc="Gmail et Google Agenda : Léa lit et prépare vos réponses, Nora gère vos rendez-vous">
+        <Card logo="G" color="#4285f4" name="Google" desc="Gmail, Agenda et Drive : Léa prépare vos réponses, Nora gère vos rendez-vous, vos documents vont dans Drive">
           <button
             disabled={!google?.available.google || googleBusy}
             onClick={async () => {
@@ -121,6 +121,11 @@ export default function ConnectionsModal({ notice, onClose }: { notice: { ok: bo
       {google && !google.available.google && (
         <p className="-mt-2 mb-4 text-xs text-amber-700">La connexion Google arrive dans une prochaine mise à jour d&apos;Équipia.</p>
       )}
+
+      <h3 className="mb-2 text-sm font-semibold">Voix</h3>
+      <div className="mb-4">
+        <VoiceCard />
+      </div>
 
       {CATEGORIES.map((cat) => (
         <section key={cat} className="mb-4">
@@ -285,17 +290,27 @@ function ConnectForm({ entry, onDone }: { entry?: CatalogEntry; onDone: () => vo
             setErr(null);
             try {
               const d = await postJson("/api/connect/mcp", { catalogId: entry?.id, name, url, method, token, agents });
-              if (d.authorizeUrl) window.location.href = d.authorizeUrl;
-              else onDone();
+              if (!d.authorizeUrl) return onDone();
+              // La page de l'éditeur s'ouvre dans le navigateur habituel ; on attend le retour de la connexion.
+              const count = async () => ((await fetch("/api/mcp").then((r) => r.json())) as { connections: unknown[] }).connections.length;
+              const before = await count();
+              window.open(d.authorizeUrl, "_blank");
+              setErr(`Terminez la connexion dans votre navigateur, puis revenez ici.`);
+              for (let i = 0; i < 100; i++) {
+                await new Promise((ok) => setTimeout(ok, 3000));
+                if ((await count()) > before) return onDone();
+              }
+              setErr("Connexion non terminée. Réessayez.");
+              setBusy(false);
             } catch (e) {
               setErr(e instanceof Error ? e.message : String(e));
               setBusy(false);
             }
           }}
         >
-          {busy ? "Connexion…" : method === "oauth" ? `Continuer chez ${entry?.name ?? "l'éditeur"}` : "Connecter"}
+          {busy ? "En attente…" : method === "oauth" ? `Continuer chez ${entry?.name ?? "l'éditeur"}` : "Connecter"}
         </button>
-        {err && <span className="text-xs text-red-600">{err}</span>}
+        {err && <span className={`text-xs ${busy ? "text-slate-600" : "text-red-600"}`}>{err}</span>}
       </div>
     </div>
   );
@@ -392,5 +407,85 @@ function ConnectedTool({ c, onChange }: { c: McpConnection; onChange: () => void
         </div>
       )}
     </li>
+  );
+}
+
+/** ElevenLabs : voix off pour vidéos, reels, publicités et répondeur. Clé du compte ElevenLabs de l'entreprise. */
+function VoiceCard() {
+  const [connected, setConnected] = useState<boolean | null>(null);
+  const [open, setOpen] = useState(false);
+  const [key, setKey] = useState("");
+  const [busy, setBusy] = useState(false);
+  const [err, setErr] = useState<string | null>(null);
+  const load = useCallback(() => {
+    fetch("/api/settings/elevenlabs").then((r) => r.json()).then((d) => setConnected(d.connected));
+  }, []);
+  useEffect(load, [load]);
+  return (
+    <div>
+      <Card
+        logo="11"
+        color="#000000"
+        name="ElevenLabs"
+        desc="Voix off réalistes pour vos vidéos, reels, publicités et message de répondeur"
+        connected={Boolean(connected)}
+      >
+        {connected ? (
+          <button
+            className="text-xs text-red-600 hover:underline"
+            onClick={async () => {
+              if (!confirm("Déconnecter ElevenLabs ?")) return;
+              await fetch("/api/settings/elevenlabs", { method: "DELETE" });
+              load();
+            }}
+          >
+            Déconnecter
+          </button>
+        ) : (
+          <button className="rounded-md bg-slate-800 px-3 py-1.5 text-sm font-semibold text-white hover:bg-slate-700" onClick={() => setOpen(!open)}>
+            Connecter
+          </button>
+        )}
+      </Card>
+      {open && !connected && (
+        <div className="mt-2 space-y-2 rounded-lg border bg-slate-50 p-3 text-sm">
+          <p className="text-xs text-gray-600">
+            Sur elevenlabs.io, ouvrez votre profil → <b>API Keys</b> → <b>Create API key</b>, puis collez la clé ici. Les voix off utilisent les
+            crédits de votre compte ElevenLabs (une offre gratuite existe).
+          </p>
+          <div className="flex flex-wrap gap-2">
+            <input
+              type="password"
+              value={key}
+              onChange={(e) => setKey(e.target.value)}
+              placeholder="Clé ElevenLabs"
+              className="min-w-0 flex-1 rounded-md border p-2"
+              autoComplete="off"
+            />
+            <button
+              disabled={busy || !key.trim()}
+              className="rounded-md bg-emerald-600 px-3 py-1.5 font-semibold text-white disabled:opacity-50"
+              onClick={async () => {
+                setBusy(true);
+                setErr(null);
+                try {
+                  await postJson("/api/settings/elevenlabs", { key });
+                  setKey("");
+                  setOpen(false);
+                  load();
+                } catch (e) {
+                  setErr(e instanceof Error ? e.message : String(e));
+                } finally {
+                  setBusy(false);
+                }
+              }}
+            >
+              {busy ? "Vérification…" : "Connecter"}
+            </button>
+          </div>
+          {err && <p className="text-xs text-red-600">{err}</p>}
+        </div>
+      )}
+    </div>
   );
 }

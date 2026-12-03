@@ -3,6 +3,8 @@ import { AGENT_BY_ID } from "@/lib/agents";
 import { CATALOG_BY_ID } from "@/lib/catalog";
 import { connectWithToken, startOAuth } from "@/lib/mcp";
 import { authed } from "@/lib/auth";
+import { currentTenant } from "@/lib/db";
+import { rememberDesktopState } from "@/lib/google";
 
 /** Démarre la connexion d'un outil : OAuth (renvoie l'adresse de consentement) ou clé d'accès. */
 async function POST_handler(req: Request) {
@@ -36,6 +38,8 @@ async function POST_handler(req: Request) {
       await connectWithToken({ catalogId, name, url: r.url, agents });
       return NextResponse.json({ connected: name });
     }
+    // La page de l'éditeur s'ouvre dans le navigateur habituel (connexion Google, gestionnaire de mots de passe…).
+    rememberDesktopState(r.state, currentTenant());
     return NextResponse.json({ authorizeUrl: r.authorizeUrl });
   } catch (err) {
     return NextResponse.json({ error: err instanceof Error ? err.message : String(err) }, { status: 400 });

@@ -6,7 +6,8 @@ import type { BetaRunnableTool } from "@anthropic-ai/sdk/lib/tools/BetaRunnableT
 import type Anthropic from "@anthropic-ai/sdk";
 import { addLog, db, filesDir } from "./db";
 import { AGENTS, type AgentDef } from "./agents";
-import { calendarCreate, calendarList, gmailRead, gmailSearch, googleConnected } from "./google";
+import { calendarCreate, calendarList, driveUpload, gmailRead, gmailSearch, googleConnected } from "./google";
+import { textToSpeech, voiceConfigured } from "./voice";
 import { addDays, createInvoice, listInvoices, markInvoicePaid, mondayOf, vatReturn, weekPlanning } from "./business";
 import { getCountryInfo } from "./company";
 import {
@@ -20,7 +21,8 @@ import {
   upsertRecipe,
 } from "./sectors";
 
-const ALLOWED_EXT = [".md", ".txt", ".csv", ".html", ".json"];
+const ALLOWED_EXT = [".md", ".txt", ".csv", ".html", ".json", ".mp3"];
+const TEXT_EXT = [".md", ".txt", ".csv", ".html", ".json"];
 
 /** Nettoie un nom de fichier venant du modèle : pas de dossier, pas de "..". */
 export function safeFileName(name: string): string | null {
@@ -87,7 +89,8 @@ function fileTools(): AnyTool[] {
       }),
       run: async ({ filename, content }) => {
         const name = safeFileName(filename);
-        if (!name) return `Nom de fichier refusé. Extensions acceptées : ${ALLOWED_EXT.join(", ")}`;
+        if (!name || !TEXT_EXT.includes(path.extname(name).toLowerCase()))
+          return `Nom de fichier refusé. Extensions acceptées : ${TEXT_EXT.join(", ")}`;
         fs.writeFileSync(path.join(filesDir(), name), content, "utf8");
         return `Fichier enregistré : ${name} (${content.length} caractères)`;
       },
@@ -109,7 +112,57 @@ function fileTools(): AnyTool[] {
         const name = safeFileName(filename);
         const p = name && path.join(filesDir(), name);
         if (!p || !fs.existsSync(p)) return "Fichier introuvable.";
+        if (!TEXT_EXT.includes(path.extname(p).toLowerCase())) return "Fichier audio : il ne se lit pas comme du texte.";
         return fs.readFileSync(p, "utf8").slice(0, 40_000); // limite la taille relue (coût)
+      },
+    }),
+  ];
+}
+
+const MIME: Record<string, string> = {
+  ".html": "text/html",
+  ".md": "text/markdown",
+  ".txt": "text/plain",
+  ".csv": "text/csv",
+  ".json": "application/json",
+  ".mp3": "audio/mpeg",
+};
+
+function driveTools(): AnyTool[] {
+  return [
+    betaZodTool({
+      name: "drive_save",
+      description:
+        "Dépose une copie d'un fichier de l'espace partagé dans le Google Drive connecté (dossier « Équipia »). Les tableaux .csv deviennent des Google Sheets, les .html des Google Docs.",
+      inputSchema: z.object({ filename: z.string() }),
+      run: async ({ filename }) => {
+        const name = safeFileName(filename);
+        const p = name && path.join(filesDir(), name);
+        if (!p || !fs.existsSync(p)) return "Fichier introuvable dans l'espace partagé.";
+        const r = await driveUpload(name!, fs.readFileSync(p), MIME[path.extname(p).toLowerCase()] ?? "application/octet-stream");
+        return `Déposé dans Google Drive, dossier Équipia${r.webViewLink ? ` : ${r.webViewLink}` : ""}.`;
+      },
+    }),
+  ];
+}
+
+function voiceTools(): AnyTool[] {
+  return [
+    betaZodTool({
+      name: "create_voiceover",
+      description:
+        "Crée une voix off (fichier .mp3 dans l'espace partagé) avec ElevenLabs : vidéo, reel, publicité, message d'accueil du répondeur. Le texte est lu tel quel : écris-le pour l'oral, phrases courtes. Sans voix précisée, une voix adaptée est choisie.",
+      inputSchema: z.object({
+        text: z.string().max(5000),
+        filename: z.string().describe("Nom du fichier, ex. voix-off-promo.mp3"),
+        voice: z.string().optional().describe("Nom d'une voix de la bibliothèque ElevenLabs (facultatif)"),
+      }),
+      run: async ({ text, filename, voice }) => {
+        const base = safeFileName(filename.replace(/\.[^.]*$/, "") + ".mp3");
+        if (!base) return "Nom de fichier refusé.";
+        const r = await textToSpeech(text, voice);
+        fs.writeFileSync(path.join(filesDir(), base), r.audio);
+        return `Voix off enregistrée : ${base} (voix « ${r.voice} »).`;
       },
     }),
   ];
@@ -726,6 +779,8 @@ export function buildTools(ctx: Ctx): (AnyTool | Anthropic.Beta.BetaToolUnion)[]
     tools.push(...sectorTools(groups.includes("compta")).map((t) => logged(ctx, t)));
   if (groups.includes("crm")) tools.push(...crmTools().map((t) => logged(ctx, t)));
   if (groups.includes("files")) tools.push(...fileTools().map((t) => logged(ctx, t)));
+  if (groups.includes("files") && google) tools.push(...driveTools().map((t) => logged(ctx, t)));
+  if (groups.includes("files") && voiceConfigured()) tools.push(...voiceTools().map((t) => logged(ctx, t)));
   if (groups.includes("site")) tools.push(...siteTools().map((t) => logged(ctx, t)));
   if (groups.includes("web")) tools.push(...webTools(ctx.model));
   return tools;
