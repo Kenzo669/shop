@@ -47,6 +47,7 @@ import {
 } from "./sales";
 import { WEBSITE_BRIEF, readWebsite, saveWebsite } from "./website";
 import { kindOf } from "./sector-info";
+import { hasMethods, methodTool } from "./methods";
 
 type Ctx = {
   agent: AgentDef;
@@ -782,6 +783,7 @@ export function buildTools(ctx: Ctx): (AnyTool | Anthropic.Beta.BetaToolUnion)[]
   if (groups.includes("files") && google) tools.push(...driveTools().map((t) => logged(ctx, t)));
   if (groups.includes("files") && voiceConfigured()) tools.push(...voiceTools().map((t) => logged(ctx, t)));
   if (groups.includes("site")) tools.push(...siteTools().map((t) => logged(ctx, t)));
+  if (hasMethods(ctx.agent.id)) tools.push(logged(ctx, methodTool("agent", ctx.agent.id)));
   if (groups.includes("web")) tools.push(...webTools(ctx.model));
   return tools;
 }

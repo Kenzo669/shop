@@ -22,6 +22,7 @@ import { todayOverview, vatReturn } from "./business";
 import { safeFileName, sectorTools, type AnyTool } from "./tools";
 import { FOUNDER_SKILLS } from "./founder-skills.generated";
 import { SKILL_LIBRARY } from "./skill-library.generated";
+import { methodIndex, methodInstructions, methodTool } from "./methods";
 import fs from "fs";
 import path from "path";
 import { filesDir } from "./db";
@@ -104,23 +105,10 @@ function founderTools(prefix = "fondateur"): AnyTool[] {
   ];
 }
 
-/** Consignes pour appliquer une méthode du Studio fondateur dans le conseiller d'Équipia. */
+/** Méthode choisie par le client dans la bibliothèque. */
 function libraryModePrompt(mode: string) {
-  const skill = SKILL_LIBRARY.find((s) => s.id === mode);
-  if (!skill) return "";
-  return `
-
----
-MÉTHODE : « ${skill.title} » (${skill.job}). Source : ${skill.source}, licence MIT.
-Applique la méthode ci-dessous, écrite pour Claude Code, avec ces adaptations à Équipia :
-- Le client est une petite entreprise ou un indépendant (souvent local, souvent francophone) : adapte les exemples, les canaux et les budgets à sa taille, à son métier et à son pays. Ignore ce qui ne concerne que les grandes entreprises ou les logiciels SaaS, ou transpose-le.
-- Tu n'as ni sous-agents, ni scripts, ni outils ou API externes cités par la méthode (Ahrefs, DataForSEO, Smartlead, Prospeo, Firecrawl, comptes publicitaires…) : fais le travail toi-même avec la recherche web et les données de l'entreprise, et dis clairement ce qui demanderait un outil payant. Les fichiers de référence mentionnés mais absents sont remplacés par tes connaissances.
-- Pour analyser un site (le sien ou un concurrent), lis les pages avec la recherche et la lecture web. Pour le site créé dans Équipia, l'adresse est dans le profil ou l'onglet Site internet.
-- Enregistre les livrables (audit, plan, textes, calendrier…) avec save_founder_doc ; ils sont rangés dans les Fichiers. Propose ensuite de confier l'exécution au bon agent du bureau.
-- Réponds en français (les textes destinés aux clients dans la langue des clients), sans promesse trompeuse ni faux avis, en respectant les règles du pays.
-- Pose une question à la fois quand une information indispensable manque.
-
-${skill.body}`;
+  const text = methodInstructions(mode, "conseiller");
+  return text ? `\n\n---\n${text}` : "";
 }
 
 function founderModePrompt(mode: string) {
@@ -141,7 +129,7 @@ Applique la méthode ci-dessous, écrite pour Claude Code, avec ces adaptations 
 ${skill.body}`;
 }
 
-function assistantTools(userId: number, mode?: string): (AnyTool | Anthropic.Beta.BetaToolUnion)[] {
+function assistantTools(userId: number, mode?: string, onSuggest: (step: string) => void = () => {}): (AnyTool | Anthropic.Beta.BetaToolUnion)[] {
   const sector = getSector();
   const tools: (AnyTool | Anthropic.Beta.BetaToolUnion)[] = [
     betaZodTool({
@@ -252,7 +240,23 @@ function assistantTools(userId: number, mode?: string): (AnyTool | Anthropic.Bet
     tools.push({ type: "web_search_20260209", name: "web_search", max_uses: 8 });
   }
   void userId;
-  if (mode) tools.push(...founderTools(FOUNDER_SKILLS.some((s) => s.id === mode) ? "fondateur" : "methode"));
+  tools.push(...founderTools(mode && FOUNDER_SKILLS.some((s) => s.id === mode) ? "fondateur" : "methode"));
+  if (!mode) {
+    // Méthodes d'experts : choisies automatiquement. Studio fondateur : proposé au client avec un bouton.
+    tools.push(
+      methodTool("conseiller"),
+      betaZodTool({
+        name: "suggest_studio",
+        description:
+          "Affiche dans la conversation un bouton qui lance une étape du Studio fondateur. À utiliser quand l'utilisateur envisage une nouvelle idée, offre, produit, activité ou un lancement, après avoir expliqué en deux phrases ce que fera l'étape.",
+        inputSchema: z.object({ step: z.enum(FOUNDER_SKILLS.map((s) => s.id) as [string, ...string[]]) }),
+        run: async ({ step }) => {
+          onSuggest(step);
+          return "Bouton affiché sous ta réponse. Ne lance pas la méthode toi-même : le client clique s'il le souhaite.";
+        },
+      }),
+    );
+  }
   return tools;
 }
 
@@ -281,7 +285,17 @@ Recherche de fournisseur à partir d'une photo :
 4. Recommande la meilleure option selon l'usage (dropshipping, stock, revente en boutique) et la marge possible (simulate_product si utile), avec les points à vérifier avant de commander (échantillon, normes CE et sécurité, douane et taxes d'import).
 Ne recherche jamais de copies de produits de marque ni de contrefaçons : si la photo montre un produit de marque protégé, dis-le et propose des alternatives génériques.
 
-Style : réponds en français, de façon conversationnelle et compacte : paragraphes courts, listes à puces, **gras** pour les chiffres clés. Pas de tableaux larges.${mode ? founderModePrompt(mode) : ""}`;
+Style : réponds en français, de façon conversationnelle et compacte : paragraphes courts, listes à puces, **gras** pour les chiffres clés. Pas de tableaux larges.${mode ? founderModePrompt(mode) : autoMethodsPrompt()}`;
+}
+
+/** Sans méthode choisie : le conseiller choisit lui-même une méthode d'expert, et propose le Studio fondateur. */
+function autoMethodsPrompt() {
+  return `
+
+Méthodes d'experts : quand une question correspond clairement à l'une des méthodes ci-dessous, charge-la avec use_method et suis-la, en l'annonçant en une ligne (« J'applique la méthode *…* »). Pour une question simple ou rapide, réponds directement sans méthode.
+${methodIndex()}
+
+Studio fondateur (${FOUNDER_SKILLS.length} étapes : ${FOUNDER_SKILLS.map((s) => `${s.id} = ${s.title}`).join(" ; ")}) : ne le lance jamais toi-même. Quand l'utilisateur envisage une nouvelle idée, une nouvelle offre, un nouveau produit, une nouvelle activité ou un lancement, ou demande si une idée peut marcher, réponds d'abord brièvement, puis explique en deux phrases ce que l'étape adaptée lui apportera (en général « board » pour commencer) et affiche le bouton avec suggest_studio.`;
 }
 
 // ------------------------------------------------------------------ Conversation (réponse en flux)
@@ -308,6 +322,8 @@ const TOOL_LABELS: Record<string, string> = {
   web_fetch: "🌐 Lecture d'une page",
   save_founder_doc: "💾 Enregistrement du document",
   read_founder_docs: "📂 Lecture des documents du projet",
+  use_method: "📚 Méthode d'expert",
+  suggest_studio: "🚀 Studio fondateur",
 };
 
 export type ChatImage = { media_type: "image/jpeg" | "image/png" | "image/webp" | "image/gif"; data: string };
@@ -335,6 +351,13 @@ export async function chat(
   const haiku = model.startsWith("claude-haiku");
   const client = getClient();
 
+  // Bouton « Studio fondateur » : un repère dans le texte, affiché comme un bouton par l'interface.
+  const onSuggest = (step: string) => {
+    const marker = `\n\n[[studio:${step}]]\n\n`;
+    answer += marker;
+    emit({ type: "text", delta: marker });
+  };
+  let answer = "";
   const runner = client.beta.messages.toolRunner({
     model,
     max_tokens: 16000,
@@ -345,14 +368,14 @@ export async function chat(
     cache_control: { type: "ephemeral" },
     system: systemPrompt(mode),
     tools: haiku
-      ? assistantTools(userId, mode).map((t) =>
+      ? assistantTools(userId, mode, onSuggest).map((t) =>
           "type" in t && t.type === "web_search_20260209"
             ? { type: "web_search_20250305" as const, name: "web_search" as const, max_uses: 5 }
             : "type" in t && t.type === "web_fetch_20260209"
               ? { type: "web_fetch_20250910" as const, name: "web_fetch" as const, max_uses: 4 }
               : t,
         )
-      : assistantTools(userId, mode),
+      : assistantTools(userId, mode, onSuggest),
     messages: [
       ...past.map((m) => ({ role: m.role, content: m.content })),
       {
@@ -365,7 +388,6 @@ export async function chat(
     ],
   });
 
-  let answer = "";
   let cost = 0;
   try {
     for await (const stream of runner) {

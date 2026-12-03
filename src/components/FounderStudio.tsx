@@ -29,9 +29,20 @@ export default function FounderStudio() {
           {open ? "masquer" : "voir les 11 étapes"}
         </button>
       </div>
-      <p className="mt-1 text-xs text-gray-600">
-        Nouvelle offre, nouveau produit, nouvelle activité : 11 experts passent votre idée au crible, dans l&apos;ordre. Chaque document est rangé dans vos Fichiers.
-      </p>
+      <div className="mt-2 grid gap-2 text-xs text-gray-600 sm:grid-cols-3">
+        <p>
+          <b className="text-gray-800">C&apos;est quoi ?</b> Une équipe d&apos;experts virtuels qui juge votre idée comme le ferait un investisseur :
+          est-ce que ça peut marcher, contre qui, à quel prix, combien ça rapporte, comment lancer.
+        </p>
+        <p>
+          <b className="text-gray-800">Quand l&apos;utiliser ?</b> Avant de dépenser de l&apos;argent : un 2e salon, une nouvelle prestation, une gamme
+          de produits, des cours en ligne, une boutique en ligne…
+        </p>
+        <p>
+          <b className="text-gray-800">Comment ?</b> Cliquez, répondez à quelques questions : 10 à 20 minutes par étape. Chaque étape produit un
+          document rangé dans vos Fichiers.
+        </p>
+      </div>
       {!open ? (
         <button
           className="mt-3 rounded-md bg-amber-600 px-3 py-1.5 text-sm font-semibold text-white hover:bg-amber-700"

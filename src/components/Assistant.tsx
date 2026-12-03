@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import { SECTOR_BY_ID, type SectorId } from "@/lib/sector-info";
 import { FOUNDER_STEPS } from "./FounderStudio";
+import { askAdvisor } from "./shared";
 import { SKILL_INDEX } from "@/lib/skill-library-index.generated";
 
 const FOUNDER_TITLES: Record<string, string> = Object.fromEntries([
@@ -112,6 +113,26 @@ function Rich({ text }: { text: string }) {
       continue;
     }
     flush();
+    // Bouton proposé par le conseiller : lance une étape du Studio fondateur.
+    const studio = /^\[\[studio:([\w-]+)\]\]$/.exec(line.trim());
+    if (studio) {
+      const step = FOUNDER_STEPS.find((x) => x.id === studio[1]);
+      if (step)
+        out.push(
+          <button
+            key={out.length}
+            onClick={() => askAdvisor(step.ask, step.id)}
+            className="my-2 flex w-full items-center gap-2 rounded-xl bg-gradient-to-r from-amber-500 to-rose-500 px-3 py-2.5 text-left text-white shadow-sm transition hover:brightness-110"
+          >
+            <span className="text-lg">{step.emoji}</span>
+            <span>
+              <span className="block text-sm font-semibold">Lancer le Studio fondateur : {step.title}</span>
+              <span className="block text-xs text-white/85">{step.job}</span>
+            </span>
+          </button>,
+        );
+      continue;
+    }
     const h = /^#{1,4}\s+(.*)$/.exec(line);
     if (h) out.push(<p key={out.length} className="mt-2 font-semibold">{inline(h[1])}</p>);
     else if (line.trim() === "") out.push(<div key={out.length} className="h-2" />);
@@ -315,6 +336,21 @@ export default function Assistant({ sector }: { sector: SectorId }) {
                     <span className="block text-xs text-slate-500">Pub, Google, ChatGPT, réseaux, prospection, prix… : une méthode d&apos;expert, pas à pas</span>
                   </span>
                 </button>
+                <button
+                  onClick={() => askAdvisor(FOUNDER_STEPS[0].ask, FOUNDER_STEPS[0].id)}
+                  className="mt-2 flex w-full items-center gap-2 rounded-xl bg-gradient-to-r from-amber-50 to-rose-50 px-3 py-2.5 text-left text-sm ring-1 ring-amber-200 transition hover:ring-amber-300"
+                >
+                  <span className="text-lg">🚀</span>
+                  <span>
+                    <span className="block font-medium text-slate-800">Tester une idée avant d&apos;y mettre de l&apos;argent</span>
+                    <span className="block text-xs text-slate-500">
+                      Studio fondateur : 11 experts jugent votre idée (prix, concurrents, chiffres, lancement). Commence par le conseil d&apos;administration.
+                    </span>
+                  </span>
+                </button>
+                <p className="mt-2 text-[11px] text-slate-400">
+                  Posez simplement votre question : le conseiller choisit lui-même la méthode d&apos;expert adaptée.
+                </p>
                 <div className="mt-3 space-y-2">
                   {[...info.assistant.prompts, ...UNIVERSAL_PROMPTS].map((p) => (
                     <button
