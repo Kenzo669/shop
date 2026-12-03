@@ -205,7 +205,7 @@ export default function Dashboard({
             }
           >
             <span className={`h-1.5 w-1.5 rounded-full ${state?.aiConfigured ? "bg-emerald-500" : "bg-amber-500"}`} />
-            {state?.aiConfigured ? (state.desktop ? "Équipia activé" : "IA connectée") : state?.desktop ? "Activer Équipia" : "Clé API manquante"}
+            {state?.aiConfigured ? (state.desktop ? "Équipia activé" : "IA connectée") : state?.desktop ? "Activer Équipia" : "Clé de licence manquante"}
           </button>
           <HeaderButton onClick={() => setShowUsage(true)} icon="💰">
             {state ? usd(state.monthSpend) : "…"}
@@ -1135,6 +1135,37 @@ function Members({ isOwner }: { isOwner: boolean }) {
   );
 }
 
+/** Thème de l'affichage : sombre par défaut, clair au choix (mémorisé sur cet ordinateur). */
+function ThemePicker() {
+  const [theme, setTheme] = useState<"dark" | "light">("dark");
+  useEffect(() => {
+    setTheme(document.documentElement.dataset.theme === "light" ? "light" : "dark");
+  }, []);
+  const choose = (t: "dark" | "light") => {
+    document.documentElement.dataset.theme = t;
+    try {
+      localStorage.setItem("equipia-theme", t);
+    } catch {}
+    setTheme(t);
+  };
+  return (
+    <div className="mt-5 border-t pt-4">
+      <h3 className="text-sm font-semibold">Affichage</h3>
+      <div className="mt-2 flex gap-2">
+        {(["dark", "light"] as const).map((t) => (
+          <button
+            key={t}
+            onClick={() => choose(t)}
+            className={`rounded-md border px-3 py-1.5 text-sm ${theme === t ? "border-slate-800 bg-slate-800 text-white" : "hover:bg-gray-50"}`}
+          >
+            {t === "dark" ? "🌙 Sombre" : "☀️ Clair"}
+          </button>
+        ))}
+      </div>
+    </div>
+  );
+}
+
 function SectorPicker() {
   const [sector, setSector] = useState<SectorId | null>(null);
   const [saved, setSaved] = useState(false);
@@ -1305,6 +1336,7 @@ function CompanyModal({
             Enregistrer
           </button>
         </div>
+        <ThemePicker />
         {isOwner && <CountryPicker />}
         {isOwner && <SectorPicker />}
         <Members isOwner={isOwner} />

@@ -173,7 +173,7 @@ export default function ConnectionsModal({ notice, onClose }: { notice: { ok: bo
 
 function Logo({ text, color }: { text: string; color: string }) {
   return (
-    <span className="grid h-9 w-9 shrink-0 place-items-center rounded-md text-sm font-bold text-white" style={{ background: color }}>
+    <span className="grid h-9 w-9 shrink-0 place-items-center rounded-md text-sm font-bold ring-1 ring-gray-300" style={{ background: color, color: "#fff" }}>
       {text}
     </span>
   );
