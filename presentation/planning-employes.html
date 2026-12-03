@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Planning des employés : faire le planning de la semaine avec l&#x27;IA | Équipia</title>
+<meta name="description" content="Faites le planning hebdomadaire de votre équipe en une minute : contrats, congés et absences pris en compte, alertes sur les heures par jour et par semaine et sur les repos. Restaurants, salons, commerces.">
+<link rel="canonical" href="https://equipia.pages.dev/planning-employes">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Équipia">
+<meta property="og:locale" content="fr_FR">
+<meta property="og:url" content="https://equipia.pages.dev/planning-employes">
+<meta property="og:title" content="Planning des employés : faire le planning de la semaine avec l&#x27;IA | Équipia">
+<meta property="og:description" content="Faites le planning hebdomadaire de votre équipe en une minute : contrats, congés et absences pris en compte, alertes sur les heures par jour et par semaine et sur les repos. Restaurants, salons, commerces.">
+<meta property="og:image" content="https://equipia.pages.dev/img/office-day.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%238b5cf6'/%3E%3Cstop offset='.6' stop-color='%23d946ef'/%3E%3Cstop offset='1' stop-color='%23fbbf24'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='64' height='64' rx='16' fill='url(%23g)'/%3E%3Cpath d='M32 12l4 16 16 4-16 4-4 16-4-16-16-4 16-4z' fill='white'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,700;12..96,800&family=Figtree:wght@400;600&display=swap">
+<style>
+:root { --bg:#f7f6fb; --surface:#fff; --ink:#1b1530; --muted:#625c76; --line:#e6e2ef; --accent:#b5179e; --soft:#f1ecfa;
+  --shadow:0 1px 2px rgba(27,21,48,.06),0 12px 32px -12px rgba(27,21,48,.18);
+  --display:"Bricolage Grotesque","Avenir Next","Segoe UI",system-ui,sans-serif; --body:"Figtree","Segoe UI",system-ui,sans-serif; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --bg:#121019; --surface:#1b1826; --ink:#f1eef8; --muted:#a8a2bb; --line:#2d2939; --accent:#e25bd0; --soft:#231e31; color-scheme:dark; } }
+:root[data-theme="dark"] { --bg:#121019; --surface:#1b1826; --ink:#f1eef8; --muted:#a8a2bb; --line:#2d2939; --accent:#e25bd0; --soft:#231e31; color-scheme:dark; }
+* { box-sizing:border-box; }
+body { margin:0; background:var(--bg); color:var(--ink); font:17px/1.65 var(--body); }
+a { color:var(--accent); }
+.wrap { max-width:960px; margin:0 auto; padding:0 16px; }
+header.top { display:flex; align-items:center; gap:16px; padding:18px 0; flex-wrap:wrap; }
+.brand { display:flex; align-items:center; gap:10px; font:800 20px var(--display); color:var(--ink); text-decoration:none; }
+.brand i { width:34px; height:34px; border-radius:10px; display:grid; place-items:center; color:#fff; font-style:normal; background:linear-gradient(135deg,#8b5cf6,#d946ef 60%,#fbbf24); }
+header.top nav { margin-left:auto; display:flex; gap:14px; flex-wrap:wrap; font-size:15px; }
+header.top nav a { color:var(--muted); text-decoration:none; }
+.btn { display:inline-block; padding:12px 20px; border-radius:999px; font-weight:600; text-decoration:none; border:1px solid var(--line); color:var(--ink); background:var(--surface); }
+.btn.primary { background:var(--ink); color:var(--bg); border-color:var(--ink); }
+.hero { padding:40px 0 24px; }
+.eyebrow { font:600 13px var(--body); letter-spacing:.08em; text-transform:uppercase; color:var(--accent); }
+h1 { font:800 clamp(32px,5vw,52px)/1.05 var(--display); letter-spacing:-.02em; margin:10px 0 16px; }
+h2 { font:700 clamp(24px,3.4vw,32px)/1.15 var(--display); margin:56px 0 12px; }
+h3 { font:700 19px/1.3 var(--display); margin:0 0 6px; }
+.lead { font-size:20px; color:var(--muted); max-width:720px; margin:0 0 24px; }
+.ctas { display:flex; gap:10px; flex-wrap:wrap; }
+p, li { color:var(--muted); }
+strong { color:var(--ink); }
+.grid { display:grid; gap:14px; grid-template-columns:repeat(auto-fit,minmax(260px,1fr)); }
+.card { background:var(--surface); border:1px solid var(--line); border-radius:18px; padding:20px; box-shadow:var(--shadow); }
+.card p { margin:0; }
+.shot { margin:24px 0 0; border-radius:16px; overflow:hidden; border:1px solid var(--line); box-shadow:var(--shadow); background:var(--surface); }
+.shot img { display:block; width:100%; height:auto; }
+.pains li { margin:6px 0; }
+details { background:var(--surface); border:1px solid var(--line); border-radius:14px; padding:14px 18px; margin:10px 0; }
+summary { cursor:pointer; font-weight:600; color:var(--ink); }
+details p { margin:10px 0 0; }
+.band { margin:56px 0; padding:28px; border-radius:22px; background:var(--soft); }
+.band h2 { margin-top:0; }
+.tool { background:var(--surface); border:1px solid var(--line); border-radius:18px; padding:20px; box-shadow:var(--shadow); }
+.tool label { display:block; font-weight:600; color:var(--ink); margin:12px 0 6px; font-size:15px; }
+.tool input, .tool select { width:100%; padding:12px; border-radius:12px; border:1px solid var(--line); background:var(--bg); color:var(--ink); font:inherit; }
+.tool .row { display:grid; gap:12px; grid-template-columns:repeat(auto-fit,minmax(180px,1fr)); }
+.result { margin-top:16px; padding:16px; border-radius:14px; background:var(--soft); }
+.result b { font:800 26px var(--display); color:var(--ink); display:block; }
+pre.letter { white-space:pre-wrap; background:var(--surface); border:1px solid var(--line); border-radius:14px; padding:18px; font:15px/1.6 var(--body); color:var(--ink); }
+.links a { display:inline-block; margin:4px 8px 4px 0; padding:8px 14px; border:1px solid var(--line); border-radius:999px; text-decoration:none; color:var(--ink); background:var(--surface); font-size:15px; }
+footer { margin:64px 0 0; padding:28px 0 40px; border-top:1px solid var(--line); font-size:14px; color:var(--muted); }
+footer a { color:var(--muted); }
+</style>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Équipia", "item": "https://equipia.pages.dev/"}, {"@type": "ListItem", "position": 2, "name": "Planning des employés : faire le planning de la semaine avec l'IA", "item": "https://equipia.pages.dev/planning-employes"}]}</script><script type="application/ld+json">{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "Quelles règles sont contrôlées ?", "acceptedAnswer": {"@type": "Answer", "text": "Des seuils indicatifs du pays choisi : heures maximales par jour et par semaine, repos minimum entre deux journées, au moins un jour de repos, pas de créneau pendant une absence. Les conventions collectives particulières restent à vérifier."}}, {"@type": "Question", "name": "Les congés sont-ils pris en compte ?", "acceptedAnswer": {"@type": "Answer", "text": "Oui : vous enregistrez congés, maladie ou formation, et Équipia évite de planifier ces jours-là."}}, {"@type": "Question", "name": "Combien ça coûte ?", "acceptedAnswer": {"@type": "Answer", "text": "Dès 39 € HT par mois, l'IA est comprise, avec les autres agents (compta, factures, mails, marketing)."}}]}</script>
+</head>
+<body>
+<div class="wrap">
+<header class="top"><a class="brand" href="/"><i>✦</i>Équipia</a><nav><a href="/logiciel-coiffeur-barbier">Coiffeurs</a><a href="/logiciel-restaurant">Restaurants</a><a href="/logiciel-independant">Indépendants</a><a href="/logiciel-e-commerce">E-commerce</a><a href="/logiciel-artisan">Artisans</a><a href="/#formules">Tarifs</a></nav></header>
+<main>
+<section class="hero"><div class="eyebrow">Planning · équipe · congés</div><h1>Le planning de la semaine prochaine, prêt en une minute</h1><p class="lead">Inès, votre agente RH, prépare le planning selon les contrats, les congés et vos horaires d'ouverture, puis signale ce qui ne va pas : trop d'heures, repos trop court, aucun jour de repos.</p>
+<div class="ctas"><a class="btn primary" href="/#formules">Voir les formules</a><a class="btn" href="/#telecharger">Télécharger Équipia</a></div></section><h2>Comment ça marche</h2><div class="grid"><div class="card"><h3>1. Votre équipe</h3><p>Ajoutez vos employés avec leurs heures de contrat, leurs disponibilités et leurs contraintes.</p></div><div class="card"><h3>2. Une phrase suffit</h3><p>« Fais le planning de la semaine : service midi 11h-15h, soir 18h30-23h, fermé lundi. »</p></div><div class="card"><h3>3. Les alertes</h3><p>Heures par jour et par semaine, repos entre deux journées, jour de repos, créneau pendant une absence : tout est contrôlé selon les seuils du pays.</p></div></div><figure class="shot"><img src="/img/planning.jpg" alt="Planning de la semaine préparé par Équipia avec les alertes d&#x27;heures." loading="lazy"></figure><p>Le pilote automatique peut préparer le planning de la semaine suivante <strong>chaque jeudi</strong>, tout seul. Vous n'avez plus qu'à le relire.</p>
+<h2>Questions fréquentes</h2><details><summary>Quelles règles sont contrôlées ?</summary><p>Des seuils indicatifs du pays choisi : heures maximales par jour et par semaine, repos minimum entre deux journées, au moins un jour de repos, pas de créneau pendant une absence. Les conventions collectives particulières restent à vérifier.</p></details><details><summary>Les congés sont-ils pris en compte ?</summary><p>Oui : vous enregistrez congés, maladie ou formation, et Équipia évite de planifier ces jours-là.</p></details><details><summary>Combien ça coûte ?</summary><p>Dès 39 € HT par mois, l&#x27;IA est comprise, avec les autres agents (compta, factures, mails, marketing).</p></details>
+<section class="band">
+  <h2>Essayez Équipia sur votre ordinateur</h2>
+  <p>Mac et Windows. L'IA est comprise dans l'abonnement, dès 39 € HT par mois, sans engagement et satisfait ou remboursé 14 jours.</p>
+  <div class="ctas"><a class="btn primary" href="/#formules">Voir les formules</a><a class="btn" href="/#telecharger">Télécharger</a></div>
+</section>
+<h2>Pour aller plus loin</h2>
+<p class="links"><a href="/logiciel-coiffeur-barbier">Logiciel pour coiffeurs et barbiers</a><a href="/logiciel-restaurant">Logiciel pour restaurants</a><a href="/logiciel-independant">Logiciel pour indépendants</a><a href="/logiciel-e-commerce">Logiciel e-commerce et dropshipping</a><a href="/logiciel-artisan">Logiciel pour artisans</a><a href="/logiciel-facturation-devis">Factures et devis</a><a href="/relance-facture-impayee">Relancer une facture impayée</a><a href="/calculateur-tva">Calculateur de TVA</a><a href="/calculateur-tarif-independant">Calculateur de tarif</a></p>
+</main>
+<footer>Équipia · logiciel de gestion avec agents IA pour les petites entreprises · <a href="/legal#cgv">Conditions de vente</a> · <a href="/legal#confidentialite">Confidentialité</a> · <a href="/legal#mentions">Mentions légales</a> · <a href="mailto:equipia.support@etik.com">Contact</a></footer>
+</div>
+</body>
+</html>
