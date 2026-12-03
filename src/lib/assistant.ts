@@ -331,6 +331,10 @@ const TOOL_LABELS: Record<string, string> = {
   suggest_studio: "🚀 Studio fondateur",
 };
 
+// Conversation au micro : la réponse sera lue à voix haute.
+const VOICE_NOTE = `
+(Conversation vocale : l'utilisateur vous parle au micro et votre réponse sera lue à voix haute. Répondez comme un secrétaire au téléphone : 2 à 5 phrases naturelles, sans tableau, sans liste à puces, sans titres ni emojis, chiffres arrondis et dits simplement. S'il faut plus de détails, proposez de les afficher à l'écran. Pour une action qui modifie des données, demandez « Je le fais ? » et attendez son oui.)`;
+
 export type ChatImage = { media_type: "image/jpeg" | "image/png" | "image/webp" | "image/gif"; data: string };
 
 export async function chat(
@@ -340,6 +344,7 @@ export async function chat(
   emit: (e: ChatEvent) => void,
   image?: ChatImage,
   mode?: string,
+  voice = false,
 ) {
   if (mode && !FOUNDER_SKILLS.some((x) => x.id === mode) && !SKILL_LIBRARY.some((x) => x.id === mode)) mode = undefined;
   const blocked = budgetBlockReason();
@@ -387,7 +392,7 @@ export async function chat(
         role: "user" as const,
         content: [
           ...(image ? [{ type: "image" as const, source: { type: "base64" as const, media_type: image.media_type, data: image.data } }] : []),
-          { type: "text" as const, text: `${message}\n\n(Date du jour : ${new Date().toISOString().slice(0, 10)})` },
+          { type: "text" as const, text: `${message}\n\n(Date du jour : ${new Date().toISOString().slice(0, 10)})${voice ? VOICE_NOTE : ""}` },
         ],
       },
     ],

@@ -65,7 +65,8 @@
       "identity": "-",
       "hardenedRuntime": false,
       "extendInfo": {
-        "CFBundleDisplayName": "Équipia"
+        "CFBundleDisplayName": "Équipia",
+        "NSMicrophoneUsageDescription": "Équipia utilise le micro quand vous parlez au conseiller."
       }
     },
     "dmg": {

@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { useVoiceChat, type VoicePhase } from "./voice-chat";
 import { SECTOR_BY_ID, type SectorId } from "@/lib/sector-info";
 import { FOUNDER_STEPS } from "./FounderStudio";
 import { askAdvisor } from "./shared";
@@ -213,14 +214,16 @@ export default function Assistant({ sector }: { sector: SectorId }) {
     scroller.current?.scrollTo({ top: scroller.current.scrollHeight, behavior: "smooth" });
   }, [msgs, open]);
 
-  const send = async (text: string) => {
+  /** Envoie la question ; renvoie la réponse complète (lue à voix haute en conversation vocale). */
+  const send = async (text: string, voice = false): Promise<string> => {
     if (text.startsWith("📷")) {
       fileInput.current?.click();
-      return;
+      return "";
     }
     const photo = img;
     const q = text.trim() || (photo ? "Trouve-moi le meilleur fournisseur pour ce produit." : "");
-    if (!q || busy) return;
+    if (!q || busy) return "";
+    let full = "";
     setInput("");
     setImg(null);
     setBusy(true);
@@ -236,12 +239,13 @@ export default function Assistant({ sector }: { sector: SectorId }) {
           conversationId: conv,
           image: photo ? { media_type: photo.media_type, data: photo.data } : undefined,
           mode: mode ?? undefined,
+          voice: voice || undefined,
         }),
       });
       if (!r.ok || !r.body) {
         const d = await r.json().catch(() => ({}));
         patchLast((m) => ({ ...m, content: d.error ?? "Erreur", error: true }));
-        return;
+        return d.error ?? "Erreur";
       }
       const reader = r.body.getReader();
       const dec = new TextDecoder();
@@ -256,9 +260,15 @@ export default function Assistant({ sector }: { sector: SectorId }) {
           const line = ev.replace(/^data: /, "");
           if (!line) continue;
           const e = JSON.parse(line);
-          if (e.type === "text") patchLast((m) => ({ ...m, content: m.content + e.delta }));
+          if (e.type === "text") {
+            full += e.delta;
+            patchLast((m) => ({ ...m, content: m.content + e.delta }));
+          }
           else if (e.type === "tool") patchLast((m) => ({ ...m, tools: [...(m.tools ?? []), e.label] }));
-          else if (e.type === "error") patchLast((m) => ({ ...m, content: (m.content ? m.content + "\n\n" : "") + e.message, error: !m.content }));
+          else if (e.type === "error") {
+            full += (full ? "\n\n" : "") + e.message;
+            patchLast((m) => ({ ...m, content: (m.content ? m.content + "\n\n" : "") + e.message, error: !m.content }));
+          }
           else if (e.type === "done") {
             setConv(e.conversationId);
             setCost(e.cost);
@@ -270,9 +280,12 @@ export default function Assistant({ sector }: { sector: SectorId }) {
     } finally {
       setBusy(false);
     }
+    return full;
   };
 
   sendRef.current = send;
+  const voice = useVoiceChat((t) => send(t, true));
+  const talking = voice.phase !== "off";
 
   return (
     <>
@@ -308,7 +321,12 @@ export default function Assistant({ sector }: { sector: SectorId }) {
             >
               ＋
             </button>
-            <button onClick={() => setOpen(false)} className="rounded-lg px-2 py-1 text-sm hover:bg-white/15" aria-label="Fermer">
+            <button
+              onClick={() => {
+                voice.stop();
+                setOpen(false);
+              }}
+              className="rounded-lg px-2 py-1 text-sm hover:bg-white/15" aria-label="Fermer">
               ✕
             </button>
           </div>
@@ -327,8 +345,20 @@ export default function Assistant({ sector }: { sector: SectorId }) {
               <div>
                 <p className="text-sm text-slate-600">{info.assistant.desc}</p>
                 <button
+                  onClick={() => voice.start()}
+                  className="mt-3 flex w-full items-center gap-2 rounded-xl bg-gradient-to-r from-sky-50 to-violet-50 px-3 py-2.5 text-left text-sm ring-1 ring-violet-200 transition hover:ring-violet-300"
+                >
+                  <span className="text-lg">🎙️</span>
+                  <span>
+                    <span className="block font-medium text-slate-800">Parler à voix haute, comme à un secrétaire</span>
+                    <span className="block text-xs text-slate-500">
+                      « Combien j&apos;ai facturé ce mois ? », « Qui ne m&apos;a pas encore payé ? »… Il vous répond à l&apos;oral.
+                    </span>
+                  </span>
+                </button>
+                <button
                   onClick={() => setShowLib(true)}
-                  className="mt-3 flex w-full items-center gap-2 rounded-xl bg-gradient-to-r from-violet-50 to-fuchsia-50 px-3 py-2.5 text-left text-sm ring-1 ring-fuchsia-200 transition hover:ring-fuchsia-300"
+                  className="mt-2 flex w-full items-center gap-2 rounded-xl bg-gradient-to-r from-violet-50 to-fuchsia-50 px-3 py-2.5 text-left text-sm ring-1 ring-fuchsia-200 transition hover:ring-fuchsia-300"
                 >
                   <span className="text-lg">📚</span>
                   <span>
@@ -399,6 +429,15 @@ export default function Assistant({ sector }: { sector: SectorId }) {
                       </span>
                     )}
                   </div>
+                  {m.content && !m.error && !(busy && i === msgs.length - 1) && (
+                    <button
+                      onClick={() => voice.readAloud(m.content)}
+                      className="mt-1 text-[11px] text-slate-400 hover:text-fuchsia-600"
+                      title="Lire cette réponse à voix haute"
+                    >
+                      🔊 Écouter
+                    </button>
+                  )}
                 </div>
               ),
             )}
@@ -416,6 +455,9 @@ export default function Assistant({ sector }: { sector: SectorId }) {
                 retirer
               </button>
             </div>
+          )}
+          {(talking || voice.notice) && (
+            <VoiceBar phase={voice.phase} notice={voice.notice} onStop={voice.stop} onClose={() => voice.setNotice(null)} />
           )}
           <form
             onSubmit={(e) => {
@@ -448,6 +490,17 @@ export default function Assistant({ sector }: { sector: SectorId }) {
             >
               📷
             </button>
+            <button
+              type="button"
+              title={talking ? "Arrêter la conversation vocale" : "Parler au conseiller (il vous répond à voix haute)"}
+              onClick={() => (talking ? voice.stop() : voice.start())}
+              disabled={busy && !talking}
+              className={`grid h-10 w-10 place-items-center rounded-xl border text-lg disabled:opacity-40 ${
+                talking ? "animate-pulse border-fuchsia-400 bg-fuchsia-50" : "border-slate-200 hover:bg-slate-50"
+              }`}
+            >
+              🎙️
+            </button>
             <textarea
               value={input}
               onChange={(e) => setInput(e.target.value)}
@@ -458,7 +511,7 @@ export default function Assistant({ sector }: { sector: SectorId }) {
                 }
               }}
               rows={1}
-              placeholder="Posez votre question…"
+              placeholder={talking ? "On vous écoute…" : "Écrivez ou cliquez sur 🎙️"}
               className="max-h-32 min-h-[40px] flex-1 resize-none rounded-xl border border-slate-200 px-3 py-2 text-sm outline-none focus:ring-2 focus:ring-fuchsia-200"
             />
             <button
@@ -471,5 +524,39 @@ export default function Assistant({ sector }: { sector: SectorId }) {
         </div>
       )}
     </>
+  );
+}
+
+const PHASES: Record<Exclude<VoicePhase, "off">, string> = {
+  listening: "🎙️ Je vous écoute… parlez normalement",
+  transcribing: "✍️ Je note ce que vous avez dit…",
+  thinking: "💭 Je regarde vos chiffres et je réfléchis…",
+  speaking: "🔊 Je vous réponds…",
+};
+
+function VoiceBar({ phase, notice, onStop, onClose }: { phase: VoicePhase; notice: string | null; onStop: () => void; onClose: () => void }) {
+  if (phase === "off" && notice) {
+    return (
+      <div className="flex items-start gap-2 border-t border-amber-200 bg-amber-50 px-3 py-2 text-xs text-amber-900">
+        <span className="flex-1">{notice}</span>
+        <button className="underline" onClick={onClose}>
+          ok
+        </button>
+      </div>
+    );
+  }
+  if (phase === "off") return null;
+  return (
+    <div className="flex items-center gap-2 border-t border-fuchsia-100 bg-fuchsia-50 px-3 py-2 text-xs text-fuchsia-900">
+      <span className="relative flex h-2.5 w-2.5">
+        <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-fuchsia-400 opacity-75" />
+        <span className="relative inline-flex h-2.5 w-2.5 rounded-full bg-fuchsia-500" />
+      </span>
+      <span className="flex-1">{PHASES[phase]}</span>
+      <span className="hidden text-fuchsia-700/70 sm:inline">dites « au revoir » pour finir</span>
+      <button onClick={onStop} className="rounded-lg bg-white px-2 py-1 font-semibold ring-1 ring-fuchsia-200 hover:bg-fuchsia-100">
+        Arrêter
+      </button>
+    </div>
   );
 }
