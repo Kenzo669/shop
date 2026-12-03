@@ -7,8 +7,23 @@ import { COUNTRY_LIST } from "@/lib/country";
 
 type Mode = "login" | "signup" | "join";
 
+const STAGES = [
+  {
+    id: "existing",
+    emoji: "🏪",
+    title: "Oui, elle tourne déjà",
+    desc: "Vous avez déjà des clients. Équipia prend en charge la gestion : devis, factures, relances d'impayés, mails, planning, prospection et site internet.",
+  },
+  {
+    id: "creating",
+    emoji: "🌱",
+    title: "Non, je la crée",
+    desc: "Vous avez une idée ou vous démarrez. Pack création de A à Z : tester l'idée, concurrents, prix, chiffres, statut et démarches, banque, marque, site, lancement et premiers clients.",
+  },
+] as const;
+
 export default function AuthForm({ mode, token, orgName }: { mode: Mode; token?: string; orgName?: string }) {
-  const [f, setF] = useState({ name: "", email: "", password: "", orgName: "", sector: "general", country: "FR" });
+  const [f, setF] = useState({ name: "", email: "", password: "", orgName: "", sector: "general", country: "FR", stage: "existing" });
   const [hasAccount, setHasAccount] = useState(false);
   const [err, setErr] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
@@ -59,7 +74,27 @@ export default function AuthForm({ mode, token, orgName }: { mode: Mode; token?:
             <Field label="Votre nom" value={f.name} onChange={(v) => setF({ ...f, name: v })} autoComplete="name" />
           )}
           {mode === "signup" && (
-            <Field label="Nom de votre entreprise" value={f.orgName} onChange={(v) => setF({ ...f, orgName: v })} autoComplete="organization" />
+            <fieldset className="space-y-2">
+              <legend className="mb-1 text-sm text-gray-600">Votre entreprise existe-t-elle déjà ?</legend>
+              {STAGES.map((s) => (
+                <button
+                  key={s.id}
+                  type="button"
+                  onClick={() => setF({ ...f, stage: s.id })}
+                  className={`block w-full rounded-lg border p-3 text-left transition ${
+                    f.stage === s.id ? "border-slate-800 ring-2 ring-slate-300" : "hover:border-slate-400"
+                  }`}
+                >
+                  <span className="block text-sm font-semibold">
+                    {s.emoji} {s.title}
+                  </span>
+                  <span className="mt-0.5 block text-xs text-gray-500">{s.desc}</span>
+                </button>
+              ))}
+            </fieldset>
+          )}
+          {mode === "signup" && (
+            <Field label={f.stage === "creating" ? "Nom de votre projet (provisoire si besoin)" : "Nom de votre entreprise"} value={f.orgName} onChange={(v) => setF({ ...f, orgName: v })} autoComplete="organization" />
           )}
           {mode === "signup" && (
             <label className="block text-sm">

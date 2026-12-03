@@ -3,7 +3,7 @@
 import dynamic from "next/dynamic";
 import { useEffect, useState } from "react";
 import { AGENTS, AGENT_BY_ID } from "@/lib/agents";
-import { AskButton, askAdvisor, eur, setCurrentCountry, usd, useCountry, usePoll } from "./shared";
+import { AskButton, askAdvisor, eur, postJson, setCurrentCountry, usd, useCountry, usePoll } from "./shared";
 import { COUNTRY_LIST, LANG_LABEL, type CountryId, type DocLang } from "@/lib/country";
 import Today from "./Today";
 import ComptaPanel from "./Compta";
@@ -141,6 +141,17 @@ export default function Dashboard({
   const [showRecurring, setShowRecurring] = useState(false);
   const [showCompany, setShowCompany] = useState(false);
   const [showConnections, setShowConnections] = useState(false);
+  // Fenêtres ouvertes depuis la liste de démarrage.
+  useEffect(() => {
+    const onOpen = (e: Event) => {
+      const m = (e as CustomEvent<string>).detail;
+      if (m === "company") setShowCompany(true);
+      else if (m === "connections") setShowConnections(true);
+      else if (m === "recurring") setShowRecurring(true);
+    };
+    window.addEventListener("equipia:open", onOpen);
+    return () => window.removeEventListener("equipia:open", onOpen);
+  }, []);
   const [notice, setNotice] = useState<{ ok: boolean; text: string } | null>(
     null,
   );
@@ -1135,6 +1146,43 @@ function Members({ isOwner }: { isOwner: boolean }) {
   );
 }
 
+/** Entreprise existante ou en création : change la liste de démarrage et les conseils. */
+function StagePicker() {
+  const [d, setD] = useState<{ stage: "existing" | "creating"; hidden: boolean } | null>(null);
+  useEffect(() => {
+    fetch("/api/onboarding").then((r) => r.json()).then(setD);
+  }, []);
+  if (!d) return null;
+  const save = async (body: object) => setD(await postJson("/api/onboarding", body));
+  return (
+    <div className="mt-5 border-t pt-4">
+      <h3 className="text-sm font-semibold">Situation de l&apos;entreprise</h3>
+      <div className="mt-2 flex flex-wrap gap-2">
+        {(
+          [
+            ["existing", "🏪 Elle tourne déjà"],
+            ["creating", "🌱 En création"],
+          ] as const
+        ).map(([id, label]) => (
+          <button
+            key={id}
+            onClick={() => save({ stage: id })}
+            className={`rounded-md border px-3 py-1.5 text-sm ${d.stage === id ? "border-slate-800 bg-slate-800 text-white" : "hover:bg-gray-50"}`}
+          >
+            {label}
+          </button>
+        ))}
+        {d.hidden && (
+          <button className="text-xs underline" onClick={() => save({ hidden: false })}>
+            Réafficher la liste de démarrage
+          </button>
+        )}
+      </div>
+      <p className="mt-1 text-xs text-gray-500">En création, la page Aujourd&apos;hui affiche le pack de création de A à Z.</p>
+    </div>
+  );
+}
+
 /** Thème de l'affichage : sombre par défaut, clair au choix (mémorisé sur cet ordinateur). */
 function ThemePicker() {
   const [theme, setTheme] = useState<"dark" | "light">("dark");
@@ -1337,6 +1385,7 @@ function CompanyModal({
           </button>
         </div>
         <ThemePicker />
+        {isOwner && <StagePicker />}
         {isOwner && <CountryPicker />}
         {isOwner && <SectorPicker />}
         <Members isOwner={isOwner} />

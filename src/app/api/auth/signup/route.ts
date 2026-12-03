@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { setStage } from "@/lib/onboarding";
 import { createAccount, findUserByEmail, startSession, validEmail, validatePassword } from "@/lib/auth";
 import { runAsOrg, setCompanyProfile } from "@/lib/db";
 import { setSector } from "@/lib/sectors";
@@ -8,7 +9,7 @@ import { setCountry } from "@/lib/company";
 
 /** Inscription : crée le compte, l'entreprise et la session. */
 export async function POST(req: Request) {
-  const b = (await req.json().catch(() => ({}))) as { name?: string; email?: string; password?: string; orgName?: string; sector?: SectorId; country?: string };
+  const b = (await req.json().catch(() => ({}))) as { name?: string; email?: string; password?: string; orgName?: string; sector?: SectorId; country?: string; stage?: string };
   const name = b.name?.trim() ?? "";
   const email = b.email?.trim() ?? "";
   const orgName = b.orgName?.trim() ?? "";
@@ -24,6 +25,7 @@ export async function POST(req: Request) {
   runAsOrg({ orgId, userId, role: "owner" }, () => {
     setCountry(country);
     setSector(sector);
+    setStage(b.stage === "creating" ? "creating" : "existing");
     setCompanyProfile(`Nom : ${orgName}
 Activité : ${SECTOR_BY_ID[sector].label} — (précisez vos produits ou services)
 Ville / pays : (votre ville), ${COUNTRIES[country].label}

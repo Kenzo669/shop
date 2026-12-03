@@ -23,6 +23,7 @@ import { safeFileName, sectorTools, type AnyTool } from "./tools";
 import { FOUNDER_SKILLS } from "./founder-skills.generated";
 import { SKILL_LIBRARY } from "./skill-library.generated";
 import { methodIndex, methodInstructions, methodTool } from "./methods";
+import { markStudioStep, onboardingHint } from "./onboarding";
 import fs from "fs";
 import path from "path";
 import { filesDir } from "./db";
@@ -73,7 +74,7 @@ const ingredientInput = z.object({
 /** Documents du Studio fondateur : rangés dans les Fichiers sous « fondateur-… ». */
 const docName = (prefix: string, name: string) => safeFileName(`${prefix}-${name.replace(new RegExp(`^${prefix}-`), "").replace(/\//g, "-")}`);
 
-function founderTools(prefix = "fondateur"): AnyTool[] {
+function founderTools(prefix = "fondateur", step?: string): AnyTool[] {
   const founderName = (name: string) => docName(prefix, name);
   return [
     betaZodTool({
@@ -85,6 +86,7 @@ function founderTools(prefix = "fondateur"): AnyTool[] {
         const file = founderName(name);
         if (!file) return "Nom refusé : utilisez une extension .md, .csv, .json ou .txt.";
         fs.writeFileSync(path.join(filesDir(), file), content, "utf8");
+        if (step) markStudioStep(step); // étape cochée dans la liste de démarrage
         return `Enregistré : ${file}`;
       },
     }),
@@ -240,7 +242,8 @@ function assistantTools(userId: number, mode?: string, onSuggest: (step: string)
     tools.push({ type: "web_search_20260209", name: "web_search", max_uses: 8 });
   }
   void userId;
-  tools.push(...founderTools(mode && FOUNDER_SKILLS.some((s) => s.id === mode) ? "fondateur" : "methode"));
+  const founderStep = mode && FOUNDER_SKILLS.some((s) => s.id === mode) ? mode : undefined;
+  tools.push(...founderTools(founderStep ? "fondateur" : "methode", founderStep));
   if (!mode) {
     // Méthodes d'experts : choisies automatiquement. Studio fondateur : proposé au client avec un bouton.
     tools.push(
@@ -291,6 +294,8 @@ Style : réponds en français, de façon conversationnelle et compacte : paragra
 /** Sans méthode choisie : le conseiller choisit lui-même une méthode d'expert, et propose le Studio fondateur. */
 function autoMethodsPrompt() {
   return `
+
+${onboardingHint()}
 
 Méthodes d'experts : quand une question correspond clairement à l'une des méthodes ci-dessous, charge-la avec use_method et suis-la, en l'annonçant en une ligne (« J'applique la méthode *…* »). Pour une question simple ou rapide, réponds directement sans méthode.
 ${methodIndex()}

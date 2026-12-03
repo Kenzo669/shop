@@ -3,7 +3,7 @@
 import { useState } from "react";
 import { AskButton, Stat, eur, postJson, usd, usePoll } from "./shared";
 import Journey from "./Journey";
-import FounderStudio from "./FounderStudio";
+import Onboarding from "./Onboarding";
 
 type TodayData = {
   today: string;
@@ -157,6 +157,7 @@ export default function Today({
   sector: string;
 }) {
   const [d] = usePoll<TodayData>("/api/today", 10000);
+  const [ob] = usePoll<{ stage: "existing" | "creating" }>("/api/onboarding", 60000);
   if (!d) return <p className="text-sm text-gray-500">Chargement…</p>;
 
   const todo: {
@@ -246,7 +247,8 @@ export default function Today({
       ),
       tone: "blue",
     });
-  if (d.vat)
+  // En création, pas de rappel de TVA tant que rien n'est encore encaissé.
+  if (d.vat && (ob?.stage !== "creating" || d.vat.estimate !== 0))
     todo.push({
       icon: "🧾",
       title: `${d.vat.label} : environ ${eur(d.vat.estimate)} à payer`,
@@ -377,11 +379,14 @@ export default function Today({
             ))}
           </ul>
           <div className="mt-5">
-            <Journey sector={sector} onAsked={onAsked} goTo={goTo} />
+            <Onboarding goTo={goTo} />
           </div>
-          <div className="mt-4">
-            <FounderStudio />
-          </div>
+          {/* Entreprise existante : parcours de croissance. En création, le pack ci-dessus remplace parcours et Studio. */}
+          {ob?.stage === "existing" && (
+            <div className="mt-4">
+              <Journey sector={sector} onAsked={onAsked} goTo={goTo} />
+            </div>
+          )}
           {d.upcomingLeaves.length > 0 && (
             <>
               <h3 className="mb-2 mt-5 font-semibold">Absences à venir</h3>
@@ -448,17 +453,10 @@ function Welcome() {
       <div className="text-base font-semibold">
         👋 Bienvenue dans votre bureau
       </div>
-      <ol className="mt-2 list-inside list-decimal space-y-1 text-gray-700">
-        <li>
-          Décrivez votre entreprise dans <strong>⚙️ Entreprise</strong>{" "}
-          (tous les agents le lisent).
-        </li>
-        <li>
-          Ajoutez vos employés dans <strong>👥 Équipe & planning</strong>, vos
-          factures dans <strong>💶 Compta & TVA</strong>.
-        </li>
-        <li>Cliquez sur un agent dans le bureau et confiez-lui une tâche.</li>
-      </ol>
+      <p className="mt-1 text-gray-700">
+        Suivez la liste de démarrage ci-dessous : chaque étape a son bouton. Pour tout essayer sans risque, chargez d&apos;abord une
+        entreprise d&apos;exemple.
+      </p>
       <div className="mt-3 flex flex-wrap items-center gap-3">
         <button
           disabled={busy}
