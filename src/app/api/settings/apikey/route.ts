@@ -1,4 +1,3 @@
-import Anthropic from "@anthropic-ai/sdk";
 import { NextResponse } from "next/server";
 import { authed } from "@/lib/auth";
 import { checkLicense, currentLicense, desktopMode, looksLikeApiKey, looksLikeLicense, saveApiKey } from "@/lib/apikey";
@@ -20,18 +19,9 @@ async function POST_handler(req: Request) {
   const { key } = (await req.json().catch(() => ({}))) as { key?: string };
   const k = (key ?? "").trim();
 
+  // Seules les clés de licence Équipia sont acceptées : l'IA passe toujours par la passerelle Équipia.
   if (looksLikeApiKey(k)) {
-    // Clé API Claude personnelle : vérifiée directement auprès d'Anthropic (appel gratuit).
-    try {
-      await new Anthropic({ apiKey: k, baseURL: "https://api.anthropic.com" }).models.list({ limit: 1 });
-    } catch (e) {
-      const status = (e as { status?: number }).status;
-      if (status === 401 || status === 403) {
-        return NextResponse.json({ error: "Clé refusée par Anthropic : vérifiez-la ou créez-en une nouvelle." }, { status: 400 });
-      }
-    }
-    saveApiKey(k);
-    return NextResponse.json({ ok: true });
+    return NextResponse.json({ error: "Collez la clé de licence Équipia reçue après votre abonnement (elle commence par EQP-)." }, { status: 400 });
   }
 
   if (!looksLikeLicense(k)) {

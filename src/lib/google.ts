@@ -1,4 +1,5 @@
 import { getConnection, saveConnection, updateAccessToken } from "./connections";
+import type { Tenant } from "./db";
 
 // Accès demandés au client quand il connecte son compte Google.
 export const GOOGLE_SCOPES = [
@@ -15,6 +16,23 @@ const TOKEN_URL = "https://oauth2.googleapis.com/token";
 const REVOKE_URL = "https://oauth2.googleapis.com/revoke";
 const GMAIL = "https://gmail.googleapis.com/gmail/v1/users/me";
 const CALENDAR = "https://www.googleapis.com/calendar/v3/calendars/primary";
+
+// Connexions lancées depuis le logiciel de bureau et terminées dans le navigateur : état → entreprise (10 minutes).
+const g = globalThis as unknown as { __googleStates?: Map<string, { tenant: Tenant; until: number }> };
+const desktopStates = (g.__googleStates ??= new Map());
+
+export function rememberDesktopState(state: string, tenant: Tenant) {
+  const now = Date.now();
+  for (const [k, v] of desktopStates) if (v.until < now) desktopStates.delete(k);
+  desktopStates.set(state, { tenant, until: now + 10 * 60_000 });
+}
+
+export function takeDesktopState(state: string) {
+  const v = desktopStates.get(state);
+  if (!v) return null;
+  desktopStates.delete(state);
+  return v.until >= Date.now() ? v.tenant : null;
+}
 
 export function googleConfigured() {
   return Boolean(process.env.GOOGLE_CLIENT_ID && process.env.GOOGLE_CLIENT_SECRET);

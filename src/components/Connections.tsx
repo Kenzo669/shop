@@ -22,17 +22,24 @@ type McpConnection = {
   last_error: string | null;
 };
 
-const CATEGORIES = ["Automatisation", "Documents & projets", "Ventes & clients", "Paiements", "Support client"] as const;
+const CATEGORIES = ["Création & documents"] as const;
 
 export default function ConnectionsModal({ notice, onClose }: { notice: { ok: boolean; text: string } | null; onClose: () => void }) {
   const [google, setGoogle] = useState<GoogleData | null>(null);
   const [mcp, setMcp] = useState<McpConnection[]>([]);
   const [open, setOpen] = useState<string | null>(null); // entrée du catalogue en cours de connexion
-  const load = useCallback(() => {
-    fetch("/api/connections").then((r) => r.json()).then(setGoogle);
+  const [googleBusy, setGoogleBusy] = useState(false);
+  const [googleMsg, setGoogleMsg] = useState<string | null>(null);
+  /** Recharge les connexions ; renvoie le nombre de comptes Google reliés. */
+  const load = useCallback(async () => {
     fetch("/api/mcp").then((r) => r.json()).then((d) => setMcp(d.connections));
+    const d = (await fetch("/api/connections").then((r) => r.json())) as GoogleData;
+    setGoogle(d);
+    return d.connections.filter((c) => c.provider === "google").length;
   }, []);
-  useEffect(load, [load]);
+  useEffect(() => {
+    void load();
+  }, [load]);
 
   const googleAccounts = google?.connections.filter((c) => c.provider === "google") ?? [];
 
@@ -74,29 +81,51 @@ export default function ConnectionsModal({ notice, onClose }: { notice: { ok: bo
 
       <h3 className="mb-2 text-sm font-semibold">Messagerie & agenda</h3>
       <div className="mb-4 grid gap-2 sm:grid-cols-2">
-        <Card logo="G" color="#4285f4" name="Google" desc="Gmail et Google Agenda · Léa, Nora">
-          <a
-            href="/api/connect/google"
+        <Card logo="G" color="#4285f4" name="Google" desc="Gmail et Google Agenda : Léa lit et prépare vos réponses, Nora gère vos rendez-vous">
+          <button
+            disabled={!google?.available.google || googleBusy}
+            onClick={async () => {
+              setGoogleBusy(true);
+              setGoogleMsg(null);
+              try {
+                // Google exige le vrai navigateur : la page de connexion s'ouvre dans le navigateur habituel.
+                const r = await fetch("/api/connect/google?mode=external");
+                const d = await r.json();
+                if (!r.ok || !d.url) throw new Error(d.error ?? "Connexion impossible");
+                window.open(d.url, "_blank");
+                setGoogleMsg("Terminez la connexion dans votre navigateur, puis revenez ici.");
+                const before = googleAccounts.length;
+                for (let i = 0; i < 60; i++) {
+                  await new Promise((ok) => setTimeout(ok, 3000));
+                  const n = await load();
+                  if (n > before) {
+                    setGoogleMsg("Compte Google connecté ✓");
+                    break;
+                  }
+                }
+              } catch (e) {
+                setGoogleMsg(e instanceof Error ? e.message : String(e));
+              } finally {
+                setGoogleBusy(false);
+              }
+            }}
             className={`rounded-md px-3 py-1.5 text-sm font-semibold ${
-              google?.available.google ? "bg-slate-800 text-white hover:bg-slate-700" : "pointer-events-none bg-gray-100 text-gray-400"
-            }`}
+              google?.available.google ? "bg-slate-800 text-white hover:bg-slate-700" : "bg-gray-100 text-gray-400"
+            } disabled:opacity-60`}
           >
-            {googleAccounts.length ? "Ajouter" : "Connecter"}
-          </a>
-        </Card>
-        <Card logo="O" color="#0078d4" name="Microsoft 365" desc="Outlook et Calendrier — via Zapier en attendant">
-          <span className="rounded-full bg-gray-100 px-2 py-1 text-xs text-gray-500">Bientôt</span>
+            {googleBusy ? "En attente…" : googleAccounts.length ? "Ajouter" : "Connecter"}
+          </button>
         </Card>
       </div>
+      {googleMsg && <p className="-mt-2 mb-4 text-xs text-slate-600">{googleMsg}</p>}
       {google && !google.available.google && (
-        <p className="-mt-2 mb-4 text-xs text-amber-700">Google : à configurer par l&apos;administrateur (GOOGLE_CLIENT_ID et GOOGLE_CLIENT_SECRET, voir README).</p>
+        <p className="-mt-2 mb-4 text-xs text-amber-700">La connexion Google arrive dans une prochaine mise à jour d&apos;Équipia.</p>
       )}
 
       {CATEGORIES.map((cat) => (
         <section key={cat} className="mb-4">
           <h3 className="mb-2 text-sm font-semibold">
             {cat}
-            {cat === "Automatisation" && <span className="ml-2 text-xs font-normal text-gray-500">le plus puissant : des milliers d&apos;applications en une connexion</span>}
           </h3>
           <div className="grid gap-2 sm:grid-cols-2">
             {CATALOG.filter((e) => e.category === cat).map((e) => {

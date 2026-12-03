@@ -95,6 +95,8 @@
   },
   "equipia": {
     "gatewayUrl": "https://equipia-gateway.equipia.workers.dev",
-    "shopUrl": "https://equipia.pages.dev/#formules"
+    "shopUrl": "https://equipia.pages.dev/#formules",
+    "googleClientId": "",
+    "googleClientSecret": ""
   }
 }

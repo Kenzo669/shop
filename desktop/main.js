@@ -96,6 +96,9 @@ async function start() {
       EQUIPIA_DESKTOP: "1",
       EQUIPIA_GATEWAY_URL: process.env.EQUIPIA_GATEWAY_URL || SERVICE.gatewayUrl || "",
       EQUIPIA_SHOP_URL: process.env.EQUIPIA_SHOP_URL || SERVICE.shopUrl || "",
+      // Client OAuth Google de type « application de bureau » : pour ce type, Google ne considère pas le secret comme confidentiel.
+      GOOGLE_CLIENT_ID: process.env.GOOGLE_CLIENT_ID || SERVICE.googleClientId || "",
+      GOOGLE_CLIENT_SECRET: process.env.GOOGLE_CLIENT_SECRET || SERVICE.googleClientSecret || "",
       NEXT_TELEMETRY_DISABLED: "1",
     },
   });

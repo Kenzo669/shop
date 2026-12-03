@@ -424,7 +424,6 @@ export function ApiKeyModal({
           </a>
         </p>
       )}
-      <p className="mt-1 text-xs text-slate-400">Utilisateur avancé : une clé API Claude personnelle (sk-ant-…) fonctionne aussi.</p>
       <div className="mt-3 flex justify-end gap-2">
         <button className="rounded-md px-3 py-1.5 text-sm text-slate-600 hover:bg-slate-100" onClick={() => onClose(false)}>
           Plus tard
