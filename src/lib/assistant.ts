@@ -21,6 +21,7 @@ import { sectorAlerts } from "./sectors";
 import { todayOverview, vatReturn } from "./business";
 import { safeFileName, sectorTools, type AnyTool } from "./tools";
 import { FOUNDER_SKILLS } from "./founder-skills.generated";
+import { SKILL_LIBRARY } from "./skill-library.generated";
 import fs from "fs";
 import path from "path";
 import { filesDir } from "./db";
@@ -69,14 +70,15 @@ const ingredientInput = z.object({
 });
 
 /** Documents du Studio fondateur : rangés dans les Fichiers sous « fondateur-… ». */
-const founderName = (name: string) => safeFileName(`fondateur-${name.replace(/^fondateur-/, "").replace(/\//g, "-")}`);
+const docName = (prefix: string, name: string) => safeFileName(`${prefix}-${name.replace(new RegExp(`^${prefix}-`), "").replace(/\//g, "-")}`);
 
-function founderTools(): AnyTool[] {
+function founderTools(prefix = "fondateur"): AnyTool[] {
+  const founderName = (name: string) => docName(prefix, name);
   return [
     betaZodTool({
       name: "save_founder_doc",
       description:
-        "Enregistre un document du Studio fondateur (ex. « idea.md », « board.md », « competitors.csv », « numbers.json »). Il est rangé dans les Fichiers de l'entreprise sous « fondateur-… ». Extensions : .md, .csv, .json, .txt.",
+        `Enregistre un document de travail (ex. « idea.md », « plan.md », « audit.md », « campagne.csv »). Il est rangé dans les Fichiers de l'entreprise sous « ${prefix}-… ». Extensions : .md, .csv, .json, .txt, .html.`,
       inputSchema: z.object({ name: z.string().describe("Nom du document, ex. board.md"), content: z.string() }),
       run: async ({ name, content }) => {
         const file = founderName(name);
@@ -87,11 +89,11 @@ function founderTools(): AnyTool[] {
     }),
     betaZodTool({
       name: "read_founder_docs",
-      description: "Liste les documents du Studio fondateur déjà écrits, ou lit l'un d'eux (paramètre name).",
+      description: "Liste les documents de travail déjà écrits (Studio fondateur et méthodes), ou lit l'un d'eux (paramètre name).",
       inputSchema: z.object({ name: z.string().optional() }),
       run: async ({ name }) => {
         if (!name) {
-          const list = fs.readdirSync(filesDir()).filter((f) => f.startsWith("fondateur-"));
+          const list = fs.readdirSync(filesDir()).filter((f) => f.startsWith("fondateur-") || f.startsWith("methode-"));
           return list.length ? list.join("\n") : "Aucun document pour l'instant.";
         }
         const file = founderName(name);
@@ -103,9 +105,27 @@ function founderTools(): AnyTool[] {
 }
 
 /** Consignes pour appliquer une méthode du Studio fondateur dans le conseiller d'Équipia. */
-function founderModePrompt(mode: string) {
-  const skill = FOUNDER_SKILLS.find((s) => s.id === mode);
+function libraryModePrompt(mode: string) {
+  const skill = SKILL_LIBRARY.find((s) => s.id === mode);
   if (!skill) return "";
+  return `
+
+---
+MÉTHODE : « ${skill.title} » (${skill.job}). Source : ${skill.source}, licence MIT.
+Applique la méthode ci-dessous, écrite pour Claude Code, avec ces adaptations à Équipia :
+- Le client est une petite entreprise ou un indépendant (souvent local, souvent francophone) : adapte les exemples, les canaux et les budgets à sa taille, à son métier et à son pays. Ignore ce qui ne concerne que les grandes entreprises ou les logiciels SaaS, ou transpose-le.
+- Tu n'as ni sous-agents, ni scripts, ni outils ou API externes cités par la méthode (Ahrefs, DataForSEO, Smartlead, Prospeo, Firecrawl, comptes publicitaires…) : fais le travail toi-même avec la recherche web et les données de l'entreprise, et dis clairement ce qui demanderait un outil payant. Les fichiers de référence mentionnés mais absents sont remplacés par tes connaissances.
+- Pour analyser un site (le sien ou un concurrent), lis les pages avec la recherche et la lecture web. Pour le site créé dans Équipia, l'adresse est dans le profil ou l'onglet Site internet.
+- Enregistre les livrables (audit, plan, textes, calendrier…) avec save_founder_doc ; ils sont rangés dans les Fichiers. Propose ensuite de confier l'exécution au bon agent du bureau.
+- Réponds en français (les textes destinés aux clients dans la langue des clients), sans promesse trompeuse ni faux avis, en respectant les règles du pays.
+- Pose une question à la fois quand une information indispensable manque.
+
+${skill.body}`;
+}
+
+function founderModePrompt(mode: string) {
+  if (!FOUNDER_SKILLS.some((s) => s.id === mode)) return libraryModePrompt(mode);
+  const skill = FOUNDER_SKILLS.find((s) => s.id === mode)!;
   return `
 
 ---
@@ -232,7 +252,7 @@ function assistantTools(userId: number, mode?: string): (AnyTool | Anthropic.Bet
     tools.push({ type: "web_search_20260209", name: "web_search", max_uses: 8 });
   }
   void userId;
-  if (mode) tools.push(...founderTools());
+  if (mode) tools.push(...founderTools(FOUNDER_SKILLS.some((s) => s.id === mode) ? "fondateur" : "methode"));
   return tools;
 }
 
@@ -300,7 +320,7 @@ export async function chat(
   image?: ChatImage,
   mode?: string,
 ) {
-  if (mode && !FOUNDER_SKILLS.some((x) => x.id === mode)) mode = undefined;
+  if (mode && !FOUNDER_SKILLS.some((x) => x.id === mode) && !SKILL_LIBRARY.some((x) => x.id === mode)) mode = undefined;
   const blocked = budgetBlockReason();
   if (blocked) return emit({ type: "error", message: blocked });
   if (!aiConfigured()) {

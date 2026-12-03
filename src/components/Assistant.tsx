@@ -3,8 +3,53 @@
 import { useEffect, useRef, useState } from "react";
 import { SECTOR_BY_ID, type SectorId } from "@/lib/sector-info";
 import { FOUNDER_STEPS } from "./FounderStudio";
+import { SKILL_INDEX } from "@/lib/skill-library-index.generated";
 
-const FOUNDER_TITLES = Object.fromEntries(FOUNDER_STEPS.map((s) => [s.id, s.title]));
+const FOUNDER_TITLES: Record<string, string> = Object.fromEntries([
+  ...FOUNDER_STEPS.map((s) => [s.id, `🚀 Studio fondateur · ${s.title}`]),
+  ...SKILL_INDEX.map((s) => [s.id, `📚 ${s.title}`]),
+]);
+const LIB_CATEGORIES = [...new Set(SKILL_INDEX.map((s) => s.category))];
+
+/** Bibliothèque de méthodes : chaque méthode ouvre une conversation qui la suit pas à pas. */
+function Library({ onPick }: { onPick: (id: string, title: string) => void }) {
+  const [q, setQ] = useState("");
+  const norm = (t: string) => t.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+  const list = SKILL_INDEX.filter((s) => !q || norm(`${s.title} ${s.job} ${s.category}`).includes(norm(q)));
+  return (
+    <div className="space-y-3">
+      <input
+        autoFocus
+        value={q}
+        onChange={(e) => setQ(e.target.value)}
+        placeholder="Chercher une méthode : pub, Google, prix, emails…"
+        className="w-full rounded-xl border border-slate-200 px-3 py-2 text-sm outline-none focus:ring-2 focus:ring-fuchsia-200"
+      />
+      {LIB_CATEGORIES.map((cat) => {
+        const items = list.filter((s) => s.category === cat);
+        if (!items.length) return null;
+        return (
+          <div key={cat}>
+            <div className="mb-1 text-xs font-semibold uppercase tracking-wide text-slate-500">{cat}</div>
+            <div className="space-y-1.5">
+              {items.map((s) => (
+                <button
+                  key={s.id}
+                  onClick={() => onPick(s.id, s.title)}
+                  className="block w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-left shadow-sm transition hover:border-fuchsia-300"
+                >
+                  <span className="block text-sm font-medium text-slate-800">{s.title}</span>
+                  <span className="block text-xs text-slate-500">{s.job}</span>
+                </button>
+              ))}
+            </div>
+          </div>
+        );
+      })}
+      <p className="text-[10px] text-slate-400">Méthodes libres (licence MIT) de Corey Haines, Daniel Agrici, Zubair Trabzada et d&apos;autres, adaptées pour Équipia.</p>
+    </div>
+  );
+}
 
 type Msg = { role: "user" | "assistant"; content: string; tools?: string[]; error?: boolean; image?: string };
 type Img = { media_type: "image/jpeg"; data: string; preview: string };
@@ -107,6 +152,7 @@ export default function Assistant({ sector }: { sector: SectorId }) {
   const [img, setImg] = useState<Img | null>(null);
   // Méthode du Studio fondateur suivie dans cette conversation (vide = conseiller normal).
   const [mode, setMode] = useState<string | null>(null);
+  const [showLib, setShowLib] = useState(false);
   const fileInput = useRef<HTMLInputElement>(null);
   const scroller = useRef<HTMLDivElement>(null);
   const loaded = useRef(false);
@@ -225,7 +271,7 @@ export default function Assistant({ sector }: { sector: SectorId }) {
             <div className="min-w-0 flex-1 leading-tight">
               <div className="font-semibold">{info.assistant.title}</div>
               <div className="truncate text-xs text-white/80">
-                {mode ? `🚀 Studio fondateur · ${FOUNDER_TITLES[mode] ?? mode}` : "Répond à toutes vos questions · dit quoi faire et comment"}
+                {mode ? (FOUNDER_TITLES[mode] ?? mode) : "Répond à toutes vos questions · dit quoi faire et comment"}
               </div>
             </div>
             <button
@@ -235,6 +281,7 @@ export default function Assistant({ sector }: { sector: SectorId }) {
                 setMsgs([]);
                 setCost(null);
                 setMode(null);
+                setShowLib(false);
               }}
               className="rounded-lg px-2 py-1 text-sm hover:bg-white/15"
             >
@@ -246,9 +293,28 @@ export default function Assistant({ sector }: { sector: SectorId }) {
           </div>
 
           <div ref={scroller} className="flex-1 space-y-3 overflow-y-auto bg-slate-50 p-4">
-            {msgs.length === 0 && (
+            {msgs.length === 0 && showLib && (
+              <Library
+                onPick={(id, title) => {
+                  setShowLib(false);
+                  setMode(id);
+                  setTimeout(() => sendRef.current(`Applique la méthode « ${title} » à mon entreprise : commence par me poser les questions nécessaires, une à la fois.`), 50);
+                }}
+              />
+            )}
+            {msgs.length === 0 && !showLib && (
               <div>
                 <p className="text-sm text-slate-600">{info.assistant.desc}</p>
+                <button
+                  onClick={() => setShowLib(true)}
+                  className="mt-3 flex w-full items-center gap-2 rounded-xl bg-gradient-to-r from-violet-50 to-fuchsia-50 px-3 py-2.5 text-left text-sm ring-1 ring-fuchsia-200 transition hover:ring-fuchsia-300"
+                >
+                  <span className="text-lg">📚</span>
+                  <span>
+                    <span className="block font-medium text-slate-800">Bibliothèque de méthodes ({SKILL_INDEX.length})</span>
+                    <span className="block text-xs text-slate-500">Pub, Google, ChatGPT, réseaux, prospection, prix… : une méthode d&apos;expert, pas à pas</span>
+                  </span>
+                </button>
                 <div className="mt-3 space-y-2">
                   {[...info.assistant.prompts, ...UNIVERSAL_PROMPTS].map((p) => (
                     <button

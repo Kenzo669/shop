@@ -95,6 +95,24 @@ export default function Website({ onAsked, sector }: { onAsked: OnAsked; sector:
         </div>
       )}
 
+      <div className="flex flex-wrap items-center gap-2 rounded-xl bg-violet-50 p-3 text-sm">
+        <span className="font-medium">📚 Méthodes d&apos;expert :</span>
+        {[
+          ["seo-seo", "Analyse SEO complète"],
+          ["seo-seo-local", "SEO local et fiche Google"],
+          ["geo-geo", "Être visible dans ChatGPT"],
+          ["mk-copywriting", "Textes qui vendent"],
+        ].map(([id, t]) => (
+          <button
+            key={id}
+            className="rounded-full bg-white px-3 py-1 text-xs ring-1 ring-violet-200 hover:ring-violet-400"
+            onClick={() => askAdvisor(`Applique la méthode « ${t} » à mon entreprise et à mon site : commence par me poser les questions nécessaires, une à la fois.`, id)}
+          >
+            {t}
+          </button>
+        ))}
+      </div>
+
       <div className="grid gap-3 lg:grid-cols-2">
         <Guide title="1. Le mettre en ligne gratuitement" emoji="🚀">
           <ol className="list-inside list-decimal space-y-1">

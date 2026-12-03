@@ -3,7 +3,7 @@
 import dynamic from "next/dynamic";
 import { useEffect, useState } from "react";
 import { AGENTS, AGENT_BY_ID } from "@/lib/agents";
-import { AskButton, eur, setCurrentCountry, usd, useCountry, usePoll } from "./shared";
+import { AskButton, askAdvisor, eur, setCurrentCountry, usd, useCountry, usePoll } from "./shared";
 import { COUNTRY_LIST, LANG_LABEL, type CountryId, type DocLang } from "@/lib/country";
 import Today from "./Today";
 import ComptaPanel from "./Compta";
@@ -886,6 +886,22 @@ function Prospects({ prospects, onAsked }: { prospects: Prospect[]; onAsked: (ta
     );
   return (
     <div>
+      <div className="mb-3 flex flex-wrap items-center gap-2 text-xs">
+        <span className="font-medium">📚 Méthodes :</span>
+        {[
+          ["cold-icp-onboarding", "Définir son client idéal"],
+          ["cold-campaign-copywriting", "Emails de prospection"],
+          ["cold-campaign-strategy", "Idées de campagnes"],
+        ].map(([id, t]) => (
+          <button
+            key={id}
+            className="rounded-full bg-violet-50 px-2.5 py-1 ring-1 ring-violet-200 hover:ring-violet-400"
+            onClick={() => askAdvisor(`Applique la méthode « ${t} » à mon entreprise : commence par me poser les questions nécessaires, une à la fois.`, id)}
+          >
+            {t}
+          </button>
+        ))}
+      </div>
       <div className="mb-3 flex flex-wrap items-center gap-2 text-xs">
         {["nouveau", "contacté", "intéressé", "client", "perdu"].map((st) => (
           <span key={st} className="rounded-full bg-slate-100 px-2.5 py-1">
