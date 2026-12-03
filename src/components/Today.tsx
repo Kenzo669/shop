@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { AskButton, Stat, eur, postJson, usd, usePoll } from "./shared";
 import Journey from "./Journey";
+import FounderStudio from "./FounderStudio";
 
 type TodayData = {
   today: string;
@@ -377,6 +378,9 @@ export default function Today({
           </ul>
           <div className="mt-5">
             <Journey sector={sector} onAsked={onAsked} goTo={goTo} />
+          </div>
+          <div className="mt-4">
+            <FounderStudio />
           </div>
           {d.upcomingLeaves.length > 0 && (
             <>

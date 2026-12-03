@@ -19,7 +19,11 @@ import {
 } from "./sectors";
 import { sectorAlerts } from "./sectors";
 import { todayOverview, vatReturn } from "./business";
-import { sectorTools, type AnyTool } from "./tools";
+import { safeFileName, sectorTools, type AnyTool } from "./tools";
+import { FOUNDER_SKILLS } from "./founder-skills.generated";
+import fs from "fs";
+import path from "path";
+import { filesDir } from "./db";
 import { budgetBlockReason, getAssistantSettings, monthSpend, recordUsage } from "./billing";
 import { aiConfigured, createTask, getClient, startTask } from "./runner";
 
@@ -64,7 +68,60 @@ const ingredientInput = z.object({
   waste_pct: z.number().min(0).max(95).optional(),
 });
 
-function assistantTools(userId: number): (AnyTool | Anthropic.Beta.BetaToolUnion)[] {
+/** Documents du Studio fondateur : rangés dans les Fichiers sous « fondateur-… ». */
+const founderName = (name: string) => safeFileName(`fondateur-${name.replace(/^fondateur-/, "").replace(/\//g, "-")}`);
+
+function founderTools(): AnyTool[] {
+  return [
+    betaZodTool({
+      name: "save_founder_doc",
+      description:
+        "Enregistre un document du Studio fondateur (ex. « idea.md », « board.md », « competitors.csv », « numbers.json »). Il est rangé dans les Fichiers de l'entreprise sous « fondateur-… ». Extensions : .md, .csv, .json, .txt.",
+      inputSchema: z.object({ name: z.string().describe("Nom du document, ex. board.md"), content: z.string() }),
+      run: async ({ name, content }) => {
+        const file = founderName(name);
+        if (!file) return "Nom refusé : utilisez une extension .md, .csv, .json ou .txt.";
+        fs.writeFileSync(path.join(filesDir(), file), content, "utf8");
+        return `Enregistré : ${file}`;
+      },
+    }),
+    betaZodTool({
+      name: "read_founder_docs",
+      description: "Liste les documents du Studio fondateur déjà écrits, ou lit l'un d'eux (paramètre name).",
+      inputSchema: z.object({ name: z.string().optional() }),
+      run: async ({ name }) => {
+        if (!name) {
+          const list = fs.readdirSync(filesDir()).filter((f) => f.startsWith("fondateur-"));
+          return list.length ? list.join("\n") : "Aucun document pour l'instant.";
+        }
+        const file = founderName(name);
+        const p = file && path.join(filesDir(), file);
+        return p && fs.existsSync(p) ? fs.readFileSync(p, "utf8").slice(0, 60_000) : "Document introuvable.";
+      },
+    }),
+  ];
+}
+
+/** Consignes pour appliquer une méthode du Studio fondateur dans le conseiller d'Équipia. */
+function founderModePrompt(mode: string) {
+  const skill = FOUNDER_SKILLS.find((s) => s.id === mode);
+  if (!skill) return "";
+  return `
+
+---
+MODE STUDIO FONDATEUR : « ${skill.title} » (${skill.job})
+Applique la méthode ci-dessous, écrite pour Claude Code, avec ces adaptations à Équipia :
+- Tu n'as ni sous-agents ni scripts Python. Quand la méthode lance des sous-agents, joue chaque rôle toi-même, l'un après l'autre, en restant strictement dans ce rôle et sans laisser les rôles s'influencer. Pour le panel d'acheteurs, utilise 20 acheteurs (le mode « --quick ») sauf si l'utilisateur en demande plus, chacun avec une carte différente (revenu, habitudes, objection), et n'oublie pas que des acheteurs simulés sont trop optimistes : présente le taux d'achat comme un maximum.
+- Quand la méthode appelle un script de calcul (unit_economics.py, van_westendorp.py, panel.py, compile.py), fais le calcul toi-même pas à pas, montre chaque formule et chaque chiffre d'entrée, et ne devine jamais une donnée manquante : demande-la ou marque-la comme estimation.
+- Les fichiers « founder/xxx » s'enregistrent avec save_founder_doc (nom « xxx ») et se lisent avec read_founder_docs. Lis d'abord les documents déjà écrits par les autres étapes.
+- Les commandes « /founder-xxx » correspondent aux étapes du Studio fondateur dans Équipia : propose l'étape suivante à la fin.
+- Réponds en français, dans la monnaie et selon les règles du pays de l'entreprise. Pas de conseil juridique, fiscal ou financier définitif : dis quoi vérifier et auprès de qui.
+- Pose les questions nécessaires une à la fois avant de produire les livrables.
+
+${skill.body}`;
+}
+
+function assistantTools(userId: number, mode?: string): (AnyTool | Anthropic.Beta.BetaToolUnion)[] {
   const sector = getSector();
   const tools: (AnyTool | Anthropic.Beta.BetaToolUnion)[] = [
     betaZodTool({
@@ -175,10 +232,11 @@ function assistantTools(userId: number): (AnyTool | Anthropic.Beta.BetaToolUnion
     tools.push({ type: "web_search_20260209", name: "web_search", max_uses: 8 });
   }
   void userId;
+  if (mode) tools.push(...founderTools());
   return tools;
 }
 
-function systemPrompt() {
+function systemPrompt(mode?: string) {
   const info = SECTOR_BY_ID[getSector()];
   const guidance = `\n${countryGuidance()}\n${info.guidance["*"] ? info.guidance["*"] + " (si ces consignes citent des règles d'un autre pays, applique celles de ce pays)\n" : ""}`;
   return `Tu es l'assistant conseil intégré à Équipia : ${info.assistant.title.toLowerCase()}. Tu aides l'entrepreneur à réfléchir et à décider, comme un associé expérimenté de son métier.
@@ -203,7 +261,7 @@ Recherche de fournisseur à partir d'une photo :
 4. Recommande la meilleure option selon l'usage (dropshipping, stock, revente en boutique) et la marge possible (simulate_product si utile), avec les points à vérifier avant de commander (échantillon, normes CE et sécurité, douane et taxes d'import).
 Ne recherche jamais de copies de produits de marque ni de contrefaçons : si la photo montre un produit de marque protégé, dis-le et propose des alternatives génériques.
 
-Style : réponds en français, de façon conversationnelle et compacte : paragraphes courts, listes à puces, **gras** pour les chiffres clés. Pas de tableaux larges.`;
+Style : réponds en français, de façon conversationnelle et compacte : paragraphes courts, listes à puces, **gras** pour les chiffres clés. Pas de tableaux larges.${mode ? founderModePrompt(mode) : ""}`;
 }
 
 // ------------------------------------------------------------------ Conversation (réponse en flux)
@@ -228,6 +286,8 @@ const TOOL_LABELS: Record<string, string> = {
   upsert_product: "💾 Enregistrement du produit",
   web_search: "🔎 Recherche sur le web",
   web_fetch: "🌐 Lecture d'une page",
+  save_founder_doc: "💾 Enregistrement du document",
+  read_founder_docs: "📂 Lecture des documents du projet",
 };
 
 export type ChatImage = { media_type: "image/jpeg" | "image/png" | "image/webp" | "image/gif"; data: string };
@@ -238,7 +298,9 @@ export async function chat(
   message: string,
   emit: (e: ChatEvent) => void,
   image?: ChatImage,
+  mode?: string,
 ) {
+  if (mode && !FOUNDER_SKILLS.some((x) => x.id === mode)) mode = undefined;
   const blocked = budgetBlockReason();
   if (blocked) return emit({ type: "error", message: blocked });
   if (!aiConfigured()) {
@@ -261,16 +323,16 @@ export async function chat(
     ...(haiku ? {} : { betas: ["server-side-fallback-2026-07-01"], fallbacks: "default" as const }),
     output_config: { effort },
     cache_control: { type: "ephemeral" },
-    system: systemPrompt(),
+    system: systemPrompt(mode),
     tools: haiku
-      ? assistantTools(userId).map((t) =>
+      ? assistantTools(userId, mode).map((t) =>
           "type" in t && t.type === "web_search_20260209"
             ? { type: "web_search_20250305" as const, name: "web_search" as const, max_uses: 5 }
             : "type" in t && t.type === "web_fetch_20260209"
               ? { type: "web_fetch_20250910" as const, name: "web_fetch" as const, max_uses: 4 }
               : t,
         )
-      : assistantTools(userId),
+      : assistantTools(userId, mode),
     messages: [
       ...past.map((m) => ({ role: m.role, content: m.content })),
       {

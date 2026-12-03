@@ -2,6 +2,9 @@
 
 import { useEffect, useRef, useState } from "react";
 import { SECTOR_BY_ID, type SectorId } from "@/lib/sector-info";
+import { FOUNDER_STEPS } from "./FounderStudio";
+
+const FOUNDER_TITLES = Object.fromEntries(FOUNDER_STEPS.map((s) => [s.id, s.title]));
 
 type Msg = { role: "user" | "assistant"; content: string; tools?: string[]; error?: boolean; image?: string };
 type Img = { media_type: "image/jpeg"; data: string; preview: string };
@@ -102,6 +105,8 @@ export default function Assistant({ sector }: { sector: SectorId }) {
   const [busy, setBusy] = useState(false);
   const [cost, setCost] = useState<number | null>(null);
   const [img, setImg] = useState<Img | null>(null);
+  // Méthode du Studio fondateur suivie dans cette conversation (vide = conseiller normal).
+  const [mode, setMode] = useState<string | null>(null);
   const fileInput = useRef<HTMLInputElement>(null);
   const scroller = useRef<HTMLDivElement>(null);
   const loaded = useRef(false);
@@ -122,8 +127,10 @@ export default function Assistant({ sector }: { sector: SectorId }) {
   const sendRef = useRef<(t: string) => void>(() => {});
   useEffect(() => {
     const onAsk = (e: Event) => {
-      const text = (e as CustomEvent<{ text: string }>).detail?.text;
+      const detail = (e as CustomEvent<{ text: string; mode?: string }>).detail;
+      const text = detail?.text;
       if (!text) return;
+      setMode(detail.mode ?? null);
       // Nouvelle conversation dédiée à cette question (l'historique n'écrase pas l'envoi).
       loaded.current = true;
       setConv(null);
@@ -161,6 +168,7 @@ export default function Assistant({ sector }: { sector: SectorId }) {
           message: q,
           conversationId: conv,
           image: photo ? { media_type: photo.media_type, data: photo.data } : undefined,
+          mode: mode ?? undefined,
         }),
       });
       if (!r.ok || !r.body) {
@@ -216,7 +224,9 @@ export default function Assistant({ sector }: { sector: SectorId }) {
             <span className="grid h-9 w-9 place-items-center rounded-full bg-white/20 text-lg">{info.emoji}</span>
             <div className="min-w-0 flex-1 leading-tight">
               <div className="font-semibold">{info.assistant.title}</div>
-              <div className="truncate text-xs text-white/80">Répond à toutes vos questions · dit quoi faire et comment</div>
+              <div className="truncate text-xs text-white/80">
+                {mode ? `🚀 Studio fondateur · ${FOUNDER_TITLES[mode] ?? mode}` : "Répond à toutes vos questions · dit quoi faire et comment"}
+              </div>
             </div>
             <button
               title="Nouvelle conversation"
@@ -224,6 +234,7 @@ export default function Assistant({ sector }: { sector: SectorId }) {
                 setConv(null);
                 setMsgs([]);
                 setCost(null);
+                setMode(null);
               }}
               className="rounded-lg px-2 py-1 text-sm hover:bg-white/15"
             >

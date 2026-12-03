@@ -150,6 +150,6 @@ export function AskButton({
 }
 
 /** Ouvre le conseiller et lui pose une question (depuis n'importe quel écran). */
-export function askAdvisor(text: string) {
-  window.dispatchEvent(new CustomEvent("equipia:ask", { detail: { text } }));
+export function askAdvisor(text: string, mode?: string) {
+  window.dispatchEvent(new CustomEvent("equipia:ask", { detail: { text, mode } }));
 }

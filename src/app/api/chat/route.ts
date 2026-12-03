@@ -14,10 +14,11 @@ function GET_handler(req: NextRequest) {
 
 /** Envoie un message ; la réponse arrive en flux (Server-Sent Events). */
 async function POST_handler(req: Request) {
-  const { message, conversationId, image } = (await req.json().catch(() => ({}))) as {
+  const { message, conversationId, image, mode } = (await req.json().catch(() => ({}))) as {
     message?: string;
     conversationId?: string | null;
     image?: ChatImage;
+    mode?: string;
   };
   if (image) {
     if (!["image/jpeg", "image/png", "image/webp", "image/gif"].includes(image.media_type) || typeof image.data !== "string") {
@@ -33,7 +34,7 @@ async function POST_handler(req: Request) {
   const stream = new ReadableStream({
     start(controller) {
       const send = (e: unknown) => controller.enqueue(encoder.encode(`data: ${JSON.stringify(e)}\n\n`));
-      chat(userId, conversationId ?? null, text, send, image)
+      chat(userId, conversationId ?? null, text, send, image, typeof mode === "string" ? mode : undefined)
         .catch((err) => send({ type: "error", message: err instanceof Error ? err.message : String(err) }))
         .finally(() => controller.close());
     },
