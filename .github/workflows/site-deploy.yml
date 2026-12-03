@@ -5,7 +5,7 @@ name: Site Équipia
 on:
   push:
     branches: [main, "claude/**"]
-    paths: ["presentation/index.html", "presentation/legal.html", "presentation/merci.html", "presentation/robots.txt", "presentation/sitemap.xml", "presentation/office3d.js", "presentation/img/**"]
+    paths: ["presentation/index.html", "presentation/legal.html", "presentation/merci.html", "presentation/robots.txt", "presentation/sitemap.xml", "presentation/google*.html", "presentation/office3d.js", "presentation/img/**"]
   workflow_dispatch:
 
 jobs:
@@ -14,7 +14,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - name: Fichiers du site
-        run: mkdir -p public && cp presentation/index.html presentation/legal.html presentation/merci.html presentation/robots.txt presentation/sitemap.xml presentation/office3d.js public/ && cp -r presentation/img public/
+        run: mkdir -p public && cp presentation/index.html presentation/legal.html presentation/merci.html presentation/robots.txt presentation/sitemap.xml presentation/google*.html presentation/office3d.js public/ && cp -r presentation/img public/
       - name: Projet Cloudflare Pages
         run: npx --yes wrangler@4.160.1 pages project create equipia --production-branch=main || true
         env:
