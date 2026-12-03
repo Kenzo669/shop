@@ -1,6 +1,6 @@
 // Modules par métier : calculs exacts (sans IA) et données propres à chaque secteur.
 import { db, getSetting, registerSchema, setSetting } from "./db";
-import { SECTOR_BY_ID, type SectorId } from "./sector-info";
+import { SECTOR_BY_ID, kindOf, type SectorId } from "./sector-info";
 
 registerSchema(`
   CREATE TABLE IF NOT EXISTS ingredients (
@@ -288,12 +288,12 @@ export const setRateInputs = (i: Partial<RateInputs>) => setSetting("rate_inputs
 
 /** Alertes métier pour le tableau « Aujourd'hui ». */
 export function sectorAlerts() {
-  const s = getSector();
-  if (s === "restaurant") {
+  const k = kindOf(getSector());
+  if (k === "restaurant") {
     const o = restaurantOverview();
     return o.alertes.length ? [{ kind: "food_cost", names: o.alertes, target: o.target }] : [];
   }
-  if (s === "ecommerce" || s === "dropshipping") {
+  if (k === "products" || k === "dropshipping") {
     const o = productsOverview();
     const out: { kind: string; names: string[]; target?: number }[] = [];
     if (o.a_perte.length) out.push({ kind: "loss", names: o.a_perte });

@@ -6,7 +6,7 @@ import { z } from "zod";
 import { betaZodTool } from "@anthropic-ai/sdk/helpers/beta/zod";
 import { db, getCompanyProfile, registerSchema } from "./db";
 import { AGENTS, AGENT_BY_ID } from "./agents";
-import { SECTOR_BY_ID } from "./sector-info";
+import { SECTOR_BY_ID, kindOf } from "./sector-info";
 import { countryGuidance } from "./company";
 import {
   getSector,
@@ -177,7 +177,7 @@ function assistantTools(userId: number, mode?: string): (AnyTool | Anthropic.Bet
     }),
   ];
 
-  if (sector === "restaurant") {
+  if (kindOf(sector) === "restaurant") {
     tools.push(
       betaZodTool({
         name: "simulate_recipe",
@@ -214,7 +214,7 @@ function assistantTools(userId: number, mode?: string): (AnyTool | Anthropic.Bet
       }),
     );
   }
-  if (sector === "ecommerce" || sector === "dropshipping") {
+  if (kindOf(sector) === "products" || kindOf(sector) === "dropshipping") {
     tools.push(
       betaZodTool({
         name: "simulate_product",

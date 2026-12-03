@@ -44,6 +44,7 @@ import {
   setQuoteStatus,
 } from "./sales";
 import { WEBSITE_BRIEF, readWebsite, saveWebsite } from "./website";
+import { kindOf } from "./sector-info";
 
 type Ctx = {
   agent: AgentDef;
@@ -608,8 +609,8 @@ function webTools(model: string): Anthropic.Beta.BetaToolUnion[] {
 
 /** Outils du métier de l'entreprise. canEdit : l'agent peut modifier les fiches (sinon lecture). */
 export function sectorTools(canEdit: boolean): AnyTool[] {
-  const sector = getSector();
-  if (sector === "restaurant") {
+  const kind = kindOf(getSector());
+  if (kind === "restaurant") {
     const read = betaZodTool({
       name: "restaurant_costing",
       description:
@@ -652,7 +653,7 @@ export function sectorTools(canEdit: boolean): AnyTool[] {
       }),
     ];
   }
-  if (sector === "ecommerce" || sector === "dropshipping") {
+  if (kind === "products" || kind === "dropshipping") {
     const read = betaZodTool({
       name: "products_margins",
       description:
@@ -686,7 +687,7 @@ export function sectorTools(canEdit: boolean): AnyTool[] {
       }),
     ];
   }
-  if (sector === "services") {
+  if (kind === "rates") {
     return [
       betaZodTool({
         name: "rate_calculator",

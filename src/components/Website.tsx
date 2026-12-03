@@ -9,11 +9,20 @@ type OnAsked = (taskId: number, agentId: string) => void;
 const STYLES = ["Moderne et épuré", "Chaleureux et convivial", "Haut de gamme", "Coloré et dynamique", "Naturel et doux"];
 const GOALS = ["Prendre des rendez-vous", "Recevoir des appels", "Recevoir des demandes de devis", "Vendre en ligne", "Faire venir en boutique"];
 
+const QUOTE_SECTORS = ["artisan", "nettoyage", "garage", "creatif", "agence", "evenementiel", "services", "immobilier", "transport"];
+const SHOP_SECTORS = ["commerce", "boulangerie", "restaurant"];
+function defaultGoal(sector: string) {
+  if (sector === "ecommerce" || sector === "dropshipping") return GOALS[3];
+  if (SHOP_SECTORS.includes(sector)) return GOALS[4];
+  if (QUOTE_SECTORS.includes(sector)) return GOALS[2];
+  return GOALS[0];
+}
+
 /** Onglet « Site internet » : création par Chloé, aperçu, publication gratuite, nom de domaine et référencement. */
 export default function Website({ onAsked, sector }: { onAsked: OnAsked; sector: string }) {
   const [info, reload] = usePoll<SiteInfo>("/api/website", 8000);
   const [style, setStyle] = useState(STYLES[0]);
-  const [goal, setGoal] = useState(sector === "ecommerce" || sector === "dropshipping" ? GOALS[3] : GOALS[0]);
+  const [goal, setGoal] = useState(defaultGoal(sector));
   const [colors, setColors] = useState("");
   const [extra, setExtra] = useState("");
   const [change, setChange] = useState("");

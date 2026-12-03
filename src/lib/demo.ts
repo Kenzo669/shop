@@ -4,6 +4,7 @@ import fs from "fs";
 import path from "path";
 import { db, filesDir, setCompanyProfile } from "./db";
 import { addDays, createInvoice, markInvoicePaid, mondayOf } from "./business";
+import { kindOf } from "./sector-info";
 import { getSector, setRateInputs, upsertIngredient, upsertProduct, upsertRecipe } from "./sectors";
 
 export function isEmpty() {
@@ -95,7 +96,9 @@ function loadSectorDemo() {
     services: "Nom : Camille Martin Conseil (exemple)\nActivité : consultante indépendante en marketing digital pour PME\nClients cibles : PME et commerces de la région lyonnaise\nTon de communication : professionnel et accessible\nSignature des mails : Camille Martin",
   };
   if (profiles[sector]) setCompanyProfile(profiles[sector]!);
-  if (sector === "restaurant") {
+  // Les autres métiers reprennent les données d'exemple de leur famille d'outils.
+  const kind = kindOf(sector);
+  if (kind === "restaurant") {
     const ing: [string, string, number, number, string][] = [
       ["Bœuf haché 15 %", "kg", 13.9, 0, "Boucherie Martin"],
       ["Pain burger brioché", "pièce", 0.42, 0, "Boulangerie Petit"],
@@ -124,17 +127,17 @@ function loadSectorDemo() {
       { ingredient: "Œuf", quantity: 8 }, { ingredient: "Sucre", quantity: 0.25 }, { ingredient: "Crème liquide 35 %", quantity: 0.2 } ] });
     upsertRecipe({ name: "Frites maison", category: "Accompagnement", portions: 10, price_ttc: 4.5, items: [
       { ingredient: "Pomme de terre", quantity: 2.5 }, { ingredient: "Huile de friture", quantity: 0.8 } ] });
-  } else if (sector === "ecommerce") {
+  } else if (kind === "products") {
     upsertProduct({ name: "Bougie parfumée Figue", supplier: "Atelier Cire", cost_ht: 6.5, shipping_cost: 4.9, packaging_cost: 1.2, price_ttc: 29, ad_cost: 3, stock: 42, reorder_level: 20 });
     upsertProduct({ name: "Coffret 3 bougies", supplier: "Atelier Cire", cost_ht: 17, shipping_cost: 5.9, packaging_cost: 2.5, price_ttc: 69, ad_cost: 6, stock: 8, reorder_level: 10 });
     upsertProduct({ name: "Diffuseur rotin", supplier: "Maison Sud", cost_ht: 9, shipping_cost: 4.9, packaging_cost: 1, price_ttc: 24, ad_cost: 7, stock: 65, reorder_level: 15 });
     upsertProduct({ name: "Bougie Amazon (vendue sur la place de marché)", supplier: "Atelier Cire", cost_ht: 6.5, shipping_cost: 5.5, packaging_cost: 1.2, marketplace_pct: 15, price_ttc: 22, ad_cost: 2, stock: 30, reorder_level: 10 });
-  } else if (sector === "dropshipping") {
+  } else if (kind === "dropshipping") {
     upsertProduct({ name: "Lampe coucher de soleil", supplier: "Fournisseur EU (5-8 j)", cost_ht: 8.9, shipping_cost: 3.5, price_ttc: 34.9, ad_cost: 11 });
     upsertProduct({ name: "Correcteur de posture", supplier: "Fournisseur EU (6-9 j)", cost_ht: 6.2, shipping_cost: 3.2, price_ttc: 29.9, ad_cost: 16 });
     upsertProduct({ name: "Organiseur de câbles", supplier: "Fournisseur Asie (12-18 j)", cost_ht: 2.1, shipping_cost: 2.4, price_ttc: 19.9, ad_cost: 6.5 });
     upsertProduct({ name: "Mini projecteur", supplier: "Fournisseur EU (4-7 j)", cost_ht: 38, shipping_cost: 6, price_ttc: 89, ad_cost: 22 });
-  } else if (sector === "services") {
+  } else if (kind === "rates") {
     setRateInputs({ revenu_net_annuel: 48000, taux_charges_sociales_pct: 25, charges_fixes_annuelles: 4800, jours_travailles_an: 215, taux_facturable_pct: 65 });
   }
 }

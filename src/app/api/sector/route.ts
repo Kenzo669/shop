@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import { authed } from "@/lib/auth";
 import { currentTenant } from "@/lib/db";
-import type { SectorId } from "@/lib/sector-info";
+import { kindOf, type SectorId } from "@/lib/sector-info";
 import {
   deleteIngredient,
   deleteProduct,
@@ -29,9 +29,9 @@ function GET_handler() {
   return NextResponse.json({
     sector,
     targets: getTargets(),
-    restaurant: sector === "restaurant" ? restaurantOverview() : null,
-    products: sector === "ecommerce" || sector === "dropshipping" ? productsOverview() : null,
-    rates: sector === "services" ? rateCalculator(getRateInputs()) : null,
+    restaurant: kindOf(sector) === "restaurant" ? restaurantOverview() : null,
+    products: kindOf(sector) === "products" || kindOf(sector) === "dropshipping" ? productsOverview() : null,
+    rates: kindOf(sector) === "rates" ? rateCalculator(getRateInputs()) : null,
   });
 }
 
