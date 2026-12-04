@@ -159,3 +159,15 @@ J'ai embauché 7 employés qui bossent jour et nuit… pour moins qu'un café pa
 
 Pourquoi elle peut marcher : accroche « j'ai embauché 7 employés » (curiosité), comparaison concrète (un café), retournement à la fin (« c'est des IA ») qui pousse à regarder jusqu'au bout et à commenter.
 Prix affiché : 39 € HT par mois (le prix du site).
+
+---
+
+## Série Léo : equipia-leo-partie1.mp4
+
+Mini-histoire en épisodes : la fin ouverte (« partie deux ») pousse à regarder jusqu'au bout et à s'abonner. Poste la partie 2 dans les 48 h si la partie 1 marche.
+
+**Légende**
+Léo, 18 ans, 100 € et un rêve : Dubaï 🌴 Cette nuit, son téléphone a vibré… Partie 2 bientôt 👀 (histoire fictive)
+#dropshipping #entrepreneur #ecommerce #storytime #ia
+
+Astuce : épingle un commentaire « Tu veux la partie 2 ? Écris LÉO 👇 » pour faire monter les commentaires.

@@ -1,0 +1,9 @@
+{"keywords":"léo|équipia|dubaï|ding|vente|100","scenes":[
+{"type":"hook","tone":"night","lines":["2h du matin.","Son téléphone","vibre…"],"size":56,"emoji":"📱"},
+{"type":"stat","at":"il","tone":"violet","emoji":"🧑","pre":"Léo · 18 ans","big":"100 €","size":110,"cue":"cent","post":["Et un rêve : Dubaï 🌴","dubaï"]},
+{"type":"stat","at":"trois","tone":"red","emoji":"😵‍💫","pre":"3 semaines plus tôt…","big":"PERDU","size":96,"cue":"commencer"},
+{"type":"team","at":"puis","pre":"Puis il installe Équipia","big":"7 agents","cue":"sept"},
+{"type":"list","at":"un#2","tone":"blue","title":"Son équipe","items":[["🔎","Trouver le produit","produit"],["💸","Calculer la vraie marge","marge"],["🛒","Monter la boutique","boutique"],["📣","Lancer les pubs","pubs"]]},
+{"type":"stat","at":"cinq","tone":"night","emoji":"😶","pre":"Jour 1… 2… 3… 4… 5…","big":"0 VENTE","size":88,"cue":"rien"},
+{"type":"stat","at":"et#2","tone":"green","emoji":"🛒","pre":"Et cette nuit…","big":"DING !","size":110,"cue":"ding","post":["Sa première vente 🎉","vente"]},
+{"type":"cta","at":"et#3","link":"abonne-toi","tagline":"Partie 2 bientôt 👀 Abonne-toi"}]}
