@@ -1,0 +1,8 @@
+{"keywords":"équipia|bio|studio|fondateur|experts","scenes":[
+{"type":"hook","tone":"red","lines":["Ton idée","est peut-être","nulle"],"size":56,"emoji":"💡"},
+{"type":"team","at":"sauf","pre":"Présente-la d'abord à","big":"11 experts","cue":"onze"},
+{"type":"jobs","at":"un","items":[[0,"Le prix","💰","prix"],[3,"Les concurrents","🥊","concurrents"],[2,"Les chiffres","📊","chiffres"],[5,"Le lancement","🚀","lancement"]]},
+{"type":"list","at":"ils","tone":"violet","title":"Le verdict","items":[["✅","Est-ce que ça tient ?","tient"],["✏️","Quoi changer, exactement","changer"]]},
+{"type":"stat","at":"avant","tone":"green","emoji":"🛡️","pre":"Avant de dépenser","big":"1 FRANC","size":100,"cue":"franc"},
+{"type":"stat","at":"ça#2","tone":"gold","pre":"Ça s'appelle","big":"Studio fondateur","size":58,"cue":"studio","robots":true},
+{"type":"cta","at":"équipia","tagline":"Le Studio fondateur, dans Équipia"}]}

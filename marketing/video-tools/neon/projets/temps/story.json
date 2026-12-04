@@ -1,0 +1,6 @@
+{"keywords":"équipia|bio|famille|compté","scenes":[
+{"type":"hook","tone":"gold","lines":["Combien","d'heures","perdues ?"],"size":60,"emoji":"⏳"},
+{"type":"stat","at":"cinq","tone":"red","emoji":"😩","pre":"Chaque semaine en admin","big":"5 H ? 10 H ?","size":88,"cue":"cinq"},
+{"type":"cards","at":"équipia","tone":"violet","title":"Ton temps gagné, compté","items":[["🧾","Factures","+","facture"],["🔁","Relances","+","relance"],["✉️","Mails","+","mail"]]},
+{"type":"swap","at":"et","tone":"green","pill":"Ce temps-là","from":"⏱️","to":"❤️","cue2":"famille","pill2":"Pour ta famille"},
+{"type":"cta","at":"lien"}]}

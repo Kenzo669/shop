@@ -1,0 +1,7 @@
+{"keywords":"équipia|bio|trente|secondes|facture","scenes":[
+{"type":"hook","tone":"blue","lines":["Un devis","en 30 s"],"size":64,"emoji":"⏱️"},
+{"type":"list","at":"tu","tone":"blue","title":"Tu dis juste","check":false,"items":[["🪵","Pose de parquet","parquet"],["📐","25 m²","carrés"],["📦","Fourniture comprise","comprise"]]},
+{"type":"cards","at":"équipia","tone":"violet","title":"Équipia fait le reste","items":[["💰","Tes prix","✓","prix"],["🧮","Le calcul","✓","calcule"],["🧾","La TVA","✓","tva"]]},
+{"type":"swap","at":"le","tone":"green","pill":"Devis","from":"📄","to":"🧾","cue2":"devient","pill2":"Facture ✓"},
+{"type":"stat","at":"avant","tone":"gold","emoji":"🌙","pre":"Avant : une soirée. Maintenant :","big":"30 s","size":130,"cue":"maintenant"},
+{"type":"cta","at":"équipia#2"}]}

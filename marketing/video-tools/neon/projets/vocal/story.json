@@ -1,0 +1,5 @@
+{"keywords":"équipia|bio|secrétaire|voix","scenes":[
+{"type":"hook","tone":"violet","lines":["Parle à","ton ordi"],"size":68,"emoji":"🎙️"},
+{"type":"list","at":"combien","tone":"violet","title":"Tu demandes","check":false,"items":[["💰","Combien j'ai facturé ?","combien"],["⏳","Qui m'a pas payé ?","qui"],["📋","Quoi faire aujourd'hui ?","qu'est-ce"]]},
+{"type":"chat","at":"équipia","q":["Combien j'ai facturé ce mois ?","équipia"],"a":[["4 800 CHF","répond",true],["🔊 Réponse à voix haute","voix"],["📊 Avec les vrais chiffres","chiffres"]]},
+{"type":"cta","at":"lien","tagline":"Ton secrétaire IA, dans ton ordi"}]}

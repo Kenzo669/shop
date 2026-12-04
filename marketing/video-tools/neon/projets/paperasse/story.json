@@ -1,0 +1,7 @@
+{"keywords":"équipia|bio|métier|paperasse","scenes":[
+{"type":"hook","tone":"violet","lines":["Pas pour","la paperasse"],"size":60,"decor":"invoices","item":"📄 Formulaire"},
+{"type":"cards","at":"pourtant","tone":"red","title":"Pourtant, chaque soir…","items":[["🧾","Factures","!","factures"],["🔁","Relances","!","relances"],["✉️","Mails","!","mails"],["🏛️","TVA","!","tva"]]},
+{"type":"stat","at":"et","tone":"violet","emoji":"🤔","pre":"Et si quelqu'un","big":"S'EN OCCUPAIT ?","size":56,"cue":"occupait"},
+{"type":"team","at":"équipia","pre":"Un pour chaque corvée","big":"7 agents","cue":"sept"},
+{"type":"stat","at":"toi#2","tone":"green","emoji":"🛠️","pre":"Toi, tu reprends","big":"TON MÉTIER","size":80,"cue":"reprends"},
+{"type":"cta","at":"lien"}]}

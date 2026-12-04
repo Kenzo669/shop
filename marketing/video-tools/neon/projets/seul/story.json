@@ -1,0 +1,8 @@
+{"keywords":"équipia|bio|trois|agents","scenes":[
+{"type":"hook","tone":"night","lines":["Tu bosses","seul"],"size":72,"emoji":"🧍"},
+{"type":"cards","at":"mais","tone":"violet","title":"Mais t'as besoin d'un…","items":[["📞","Secrétaire","","secrétaire"],["📊","Comptable","","comptable"],["🤝","Commercial","","commercial"]]},
+{"type":"stat","at":"et#2","tone":"red","emoji":"💸","pre":"Et t'as","big":"PAS LE BUDGET","size":62,"cue":"budget"},
+{"type":"stat","at":"équipia","tone":"green","emoji":"✅","pre":"Équipia, c'est","big":"LES TROIS","size":92,"cue":"trois"},
+{"type":"team","at":"sept","pre":"Dans ton ordi","big":"7 agents","cue":"sept"},
+{"type":"swap","at":"ils","tone":"night","pill":"Quand tu veux","from":"☀️","to":"🌙","cue2":"nuit","pill2":"Même la nuit"},
+{"type":"cta","at":"lien"}]}

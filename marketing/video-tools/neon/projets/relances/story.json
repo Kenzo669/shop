@@ -1,0 +1,7 @@
+{"keywords":"équipia|bio|relances|argent","scenes":[
+{"type":"hook","tone":"red","lines":["Il te doit","de l'argent","depuis 2 mois"],"size":50,"decor":"invoices","item":"⏳ Impayé"},
+{"type":"stat","at":"normal","tone":"red","emoji":"😬","pre":"Relancer un client ?","big":"GÊNANT","size":96,"cue":"personne"},
+{"type":"stat","at":"avec","tone":"violet","pre":"Avec Équipia, tu relances","big":"PERSONNE","size":84,"cue":"personne#2","robots":true},
+{"type":"list","at":"un","tone":"violet","title":"Relances automatiques","items":[["😊","1er rappel · gentil","premier"],["📅","1 semaine après · plus ferme","ferme"],["⚠️","Dernier rappel · très clair","dernier"]]},
+{"type":"stat","at":"toi#2","tone":"green","emoji":"💰","pre":"Sans un seul coup de fil","big":"PAYÉ ✓","size":100,"cue":"rentrer"},
+{"type":"cta","at":"équipia#2"}]}

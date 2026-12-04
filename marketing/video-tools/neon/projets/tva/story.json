@@ -1,0 +1,6 @@
+{"keywords":"équipia|bio|marc|règles","scenes":[
+{"type":"hook","tone":"red","lines":["TVA.","Déclarations.","Délais."],"size":52,"emoji":"⏰"},
+{"type":"stat","at":"chaque","tone":"red","emoji":"💥","pre":"Chaque pays a ses règles","big":"ÇA COÛTE CHER","size":56,"cue":"erreur"},
+{"type":"jobs","at":"marc","items":[[2,"Marc · règles de ton pays","🏛️","marc"]]},
+{"type":"list","at":"il","tone":"green","title":"Marc te dit","items":[["✅","Quoi faire","quoi"],["📅","Et quand","quand"],["🙅","Fini les surprises","surprises"]]},
+{"type":"cta","at":"équipia"}]}

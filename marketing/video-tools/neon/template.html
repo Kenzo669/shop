@@ -1,0 +1,268 @@
+<!doctype html>
+<html><head><meta charset="utf-8">
+<!-- Modèle de vidéo « robots néon » : les scènes sont décrites dans window.__STORY, calées sur les mots de la voix (window.__WORDS). -->
+<style>
+  html,body{margin:0;width:540px;height:960px;overflow:hidden;background:#0b0820}
+  body{font-family:Inter,"SF Pro Display",system-ui,sans-serif;color:#fff}
+  #stage{position:relative;width:540px;height:960px;overflow:hidden}
+  .abs{position:absolute}
+  .title{position:absolute;left:0;right:0;text-align:center;font-weight:900;letter-spacing:-.01em;line-height:1.02;text-transform:uppercase}
+  .pill{position:absolute;left:50%;border-radius:12px;padding:8px 16px;font-weight:900;font-size:22px;letter-spacing:.02em;text-transform:uppercase;white-space:nowrap}
+  .cap{position:absolute;left:30px;right:30px;top:735px;text-align:center;font-weight:800;font-size:27px;line-height:1.25}
+  .card{position:absolute;border-radius:16px;background:#170f3a;box-shadow:0 0 0 1.5px rgba(255,255,255,.16),0 0 26px rgba(168,85,247,.35)}
+</style></head>
+<body><div id="stage"></div>
+<script>
+const WORDS = window.__WORDS || [];
+const STORY = window.__STORY || { scenes: [] };
+const stage = document.getElementById("stage");
+const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x));
+const ease = (x) => 1 - Math.pow(1 - clamp(x), 3);
+const back = (x) => { x = clamp(x); const c = 1.7; return 1 + (c + 1) * Math.pow(x - 1, 3) + c * Math.pow(x - 1, 2); };
+const norm = (w) => w.toLowerCase().replace(/[^\p{L}\d]/gu, "");
+// « mot » ou « mot#2 » → heure où ce mot est prononcé
+const cue = (c) => {
+  if (typeof c === "number") return c;
+  const [word, nth] = c.split("#");
+  let k = 0;
+  for (const w of WORDS) if (norm(w[0]) === norm(word) && ++k === (Number(nth) || 1)) return w[1];
+  throw new Error("mot introuvable : " + c);
+};
+const TONES = { red: ["#3b0f2e", "#fb7185", "#e11d48"], violet: ["#2a1b5e", "#c4b5fd", "#8b5cf6"], night: ["#0f2050", "#a5b4fc", "#6366f1"], green: ["#073b34", "#6ee7b7", "#10b981"], blue: ["#0c2d57", "#93c5fd", "#3b82f6"], gold: ["#3d2a06", "#fcd34d", "#f59e0b"] };
+const TEAM = [["#a78bfa", "✦"], ["#f472b6", "✉"], ["#34d399", "€"], ["#fbbf24", "◎"], ["#f87171", "◐"], ["#60a5fa", "▤"], ["#2dd4bf", "☷"]];
+const GRAD = "background:linear-gradient(90deg,#a78bfa,#f0abfc,#fbbf24);-webkit-background-clip:text;color:transparent";
+
+function robot({ x, y, s = 1, color = "#a78bfa", eyes = "#5eead4", mood = "ok", t = 0, glow = 0.6, icon = "" }) {
+  const bob = Math.sin(t * 3 + x) * 3;
+  const blink = Math.floor(t * 10 + x) % 37 === 0 ? 0.15 : 1;
+  const eyeY = mood === "tired" ? 4 : 0, eyeH = (mood === "tired" ? 5 : 11) * blink, id = "g" + Math.round(x * 10 + y);
+  return `<svg class="abs" style="left:${x - 60 * s}px;top:${y - 70 * s + bob}px;width:${120 * s}px;height:${150 * s}px;overflow:visible" viewBox="0 0 120 150">
+    <defs><radialGradient id="${id}" cx="50%" cy="40%"><stop offset="0" stop-color="${color}" stop-opacity="${glow}"/><stop offset="1" stop-color="${color}" stop-opacity="0"/></radialGradient></defs>
+    <ellipse cx="60" cy="70" rx="70" ry="70" fill="url(#${id})"/>
+    <line x1="60" y1="8" x2="60" y2="22" stroke="#cbd5e1" stroke-width="4" stroke-linecap="round"/>
+    <circle cx="60" cy="7" r="6" fill="${eyes}" style="filter:drop-shadow(0 0 6px ${eyes})"/>
+    <rect x="16" y="20" width="88" height="66" rx="30" fill="${color}"/>
+    <rect x="28" y="36" width="64" height="34" rx="17" fill="#120c2c"/>
+    <rect x="37" y="${48 + eyeY}" width="12" height="${eyeH}" rx="6" fill="${eyes}" style="filter:drop-shadow(0 0 5px ${eyes})"/>
+    <rect x="71" y="${48 + eyeY}" width="12" height="${eyeH}" rx="6" fill="${eyes}" style="filter:drop-shadow(0 0 5px ${eyes})"/>
+    <rect x="32" y="88" width="56" height="44" rx="18" fill="${color}" opacity=".92"/>
+    <circle cx="60" cy="109" r="11" fill="#120c2c"/>
+    <text x="60" y="114" text-anchor="middle" font-size="14" fill="#fde68a">${icon || "✦"}</text>
+    ${mood === "tired" ? `<text x="96" y="22" font-size="18" fill="#cbd5e1">z</text><text x="106" y="10" font-size="13" fill="#cbd5e1">z</text>` : ""}
+  </svg>`;
+}
+
+const STARS = Array.from({ length: 70 }, (_, i) => [(i * 137.5) % 540, (i * 251.3) % 960, 0.6 + ((i * 7) % 10) / 8, i]);
+const mix = (a, b, k) => {
+  const p = (h) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16));
+  const [x, y] = [p(a), p(b)];
+  return "#" + x.map((v, i) => Math.round(v + (y[i] - v) * clamp(k)).toString(16).padStart(2, "0")).join("");
+};
+function background(t, top) {
+  const stars = STARS.map(([x, y, r, i]) => `<circle cx="${x}" cy="${y}" r="${r}" fill="#fff" opacity="${0.15 + 0.35 * (0.5 + 0.5 * Math.sin(t * 2 + i))}"/>`).join("");
+  return `<div class="abs" style="inset:0;background:radial-gradient(ellipse at 50% 30%,${top},#0b0820 75%)"></div><svg class="abs" style="inset:0" width="540" height="960">${stars}</svg>`;
+}
+
+let CTA_T = 999;
+function captions(t) {
+  if (t > CTA_T - 0.1) return "";
+  const chunks = [];
+  let cur = [];
+  WORDS.forEach((w, i) => {
+    cur.push(w);
+    if (/[.,?…!:]$/.test(w[0]) || cur.length >= 4 || i === WORDS.length - 1) { chunks.push(cur); cur = []; }
+  });
+  const c = chunks.find((ch, i) => t >= ch[0][1] - 0.08 && t < (chunks[i + 1] ? chunks[i + 1][0][1] - 0.08 : 999));
+  if (!c) return "";
+  const k = ease((t - c[0][1] + 0.08) / 0.18);
+  const keys = new RegExp(STORY.keywords || "équipia|bio", "i");
+  return `<div class="cap" style="opacity:${k};transform:translateY(${(1 - k) * 10}px) scale(${0.96 + 0.04 * k})">${c
+    .map((w) => `<span style="color:${t >= w[1] ? (keys.test(w[0]) ? "#fbbf24" : "#fff") : "rgba(255,255,255,.35)"};text-shadow:0 2px 10px rgba(0,0,0,.6)">${w[0]}</span>`)
+    .join(" ")}</div>`;
+}
+
+// ---------------------------------------------------------------- Bibliothèque de scènes
+const pop = (t, t0, d = 0.3) => back((t - cue(t0) + 0.05) / d);
+const S = {
+  // Grosse accroche qui tremble + décor
+  hook(t, s, tone) {
+    let h = "";
+    const k = back((t - 0.05) / 0.35);
+    const shake = t < 0.6 ? Math.sin(t * 70) * (0.6 - t) * 8 : 0;
+    const lines = s.lines.map((l, i) => (i === s.lines.length - 1 ? `<span style="color:${tone[1]}">${l}</span>` : l)).join("<br>");
+    h += `<div class="title" style="top:${s.top ?? 40}px;font-size:${s.size || 56}px;transform:translateX(${shake}px) scale(${0.7 + 0.3 * k});opacity:${clamp(k)};text-shadow:0 0 28px ${tone[2]}">${lines}</div>`;
+    if (s.decor === "invoices") {
+      for (let i = 0; i < 7; i++) {
+        const d = ease((t - 0.25 - i * 0.12) / 0.25);
+        h += `<div class="card" style="left:${90 + (i % 2) * 22}px;top:${460 - i * 30 - (1 - d) * 90}px;width:250px;height:54px;opacity:${d};transform:rotate(${(i % 3 - 1) * 4}deg);display:flex;align-items:center;padding:0 14px;font-weight:800;font-size:19px;box-shadow:0 0 0 1.5px ${tone[1]}99,0 0 18px ${tone[2]}66">${s.item || "🧾 Facture"} n° ${1040 + i}</div>`;
+      }
+      h += robot({ x: 430, y: 380, s: 1.1, color: "#94a3b8", eyes: tone[1], mood: "tired", t, glow: 0.25 });
+    } else {
+      const d = back((t - 0.3) / 0.4);
+      h += `<div class="abs" style="left:0;right:0;top:300px;text-align:center;font-size:150px;transform:scale(${d}) rotate(${Math.sin(t * 4) * 6}deg);filter:drop-shadow(0 0 30px ${tone[2]})">${s.emoji || "😩"}</div>`;
+    }
+    return h;
+  },
+  // Étiquette + gros emoji qui se transforme (☀️ → 🌙)
+  swap(t, s, tone) {
+    const k2 = s.cue2 ? ease((t - cue(s.cue2)) / 0.45) : 0;
+    let h = `<div class="pill" style="top:60px;transform:translateX(-50%) scale(${pop(t, s.at)});background:${tone[2]};box-shadow:0 0 30px ${tone[2]}">${k2 > 0.5 && s.pill2 ? s.pill2 : s.pill}</div>`;
+    h += `<div class="abs" style="left:${90 + k2 * 60}px;top:${140 + k2 * 240}px;font-size:140px;opacity:${1 - k2}">${s.from}</div>`;
+    if (s.to) h += `<div class="abs" style="left:290px;top:${380 - k2 * 240}px;font-size:140px;opacity:${k2};filter:drop-shadow(0 0 30px rgba(165,180,252,.8))">${s.to}</div>`;
+    if (s.clock) {
+      const ang = (t - cue(s.at)) * 260;
+      h += `<svg class="abs" style="left:180px;top:350px;transform:scale(1.3)" width="140" height="140" viewBox="0 0 140 140"><circle cx="70" cy="70" r="62" fill="#120c2c" stroke="${tone[1]}" stroke-width="5"/>
+        <line x1="70" y1="70" x2="${70 + 40 * Math.sin((ang * Math.PI) / 180)}" y2="${70 - 40 * Math.cos((ang * Math.PI) / 180)}" stroke="#fff" stroke-width="6" stroke-linecap="round"/>
+        <line x1="70" y1="70" x2="${70 + 28 * Math.sin((ang * Math.PI) / 2160)}" y2="${70 - 28 * Math.cos((ang * Math.PI) / 2160)}" stroke="${tone[1]}" stroke-width="7" stroke-linecap="round"/></svg>`;
+    }
+    return h;
+  },
+  // Jusqu'à 4 cartes (icône, texte, pastille), chacune sur son mot
+  cards(t, s, tone) {
+    let h = s.title ? `<div class="title" style="top:40px;font-size:30px;color:${tone[1]}">${s.title}</div>` : "";
+    s.items.forEach(([ic, label, badge, at], i) => {
+      const k = pop(t, at);
+      const pulse = 1 + 0.04 * Math.sin((t - cue(at)) * 12) * (t > cue(at) ? 1 : 0);
+      h += `<div class="card" style="left:${i % 2 ? 285 : 35}px;top:${110 + Math.floor(i / 2) * 175}px;width:220px;height:150px;opacity:${clamp(k)};transform:scale(${(0.5 + 0.5 * k) * pulse});display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;text-align:center;box-shadow:0 0 0 2px ${tone[1]}bb,0 0 30px ${tone[2]}77">
+        <div style="font-size:46px">${ic}</div><div style="font-weight:900;font-size:20px;text-transform:uppercase;padding:0 8px">${label}</div>
+        ${badge ? `<div class="abs" style="right:-10px;top:-12px;background:${tone[2]};border-radius:999px;padding:4px 11px;font-weight:900;font-size:20px;box-shadow:0 0 14px ${tone[2]}">${badge}</div>` : ""}</div>`;
+    });
+    return h;
+  },
+  // Liste cochée, une ligne par mot
+  list(t, s, tone) {
+    let h = s.title ? `<div class="pill" style="top:40px;transform:translateX(-50%) scale(${pop(t, s.at)});background:${tone[2]};box-shadow:0 0 30px ${tone[2]}">${s.title}</div>` : "";
+    s.items.forEach(([ic, text, at], i) => {
+      const k = pop(t, at);
+      const done = s.check !== false && t > cue(at) + 0.35;
+      h += `<div class="card" style="left:40px;width:460px;top:${120 + i * 92}px;height:74px;display:flex;align-items:center;gap:14px;padding:0 18px;box-sizing:border-box;opacity:${clamp(k)};transform:translateX(${(1 - clamp(k)) * -60}px);box-shadow:0 0 0 1.5px ${tone[1]}88,0 0 22px ${tone[2]}55">
+        <span style="font-size:34px">${ic}</span><span style="font-weight:800;font-size:21px;flex:1">${text}</span>
+        <span style="width:34px;height:34px;border-radius:999px;display:grid;place-items:center;font-weight:900;background:${done ? "#10b981" : "rgba(255,255,255,.1)"};transform:scale(${done ? back((t - cue(at) - 0.35) / 0.25) : 1})">${done ? "✓" : ""}</span></div>`;
+    });
+    return h;
+  },
+  // « 7 agents » + les robots qui tombent
+  team(t, s) {
+    const k = pop(t, s.cue, 0.35);
+    let h = s.pre ? `<div class="title" style="top:15px;font-size:30px;opacity:${ease((t - cue(s.at)) / 0.3)};color:#c4b5fd">${s.pre}</div>` : "";
+    h += `<div class="title" style="top:65px;font-size:92px;transform:scale(${0.4 + 0.6 * k});opacity:${clamp(k)};${GRAD};filter:drop-shadow(0 0 24px rgba(217,70,239,.5))">${s.big || "7 agents"}</div>`;
+    TEAM.forEach(([c, ic], i) => {
+      const d = back((t - cue(s.cue) - 0.05 - i * 0.07) / 0.3);
+      const row = i < 4 ? 0 : 1;
+      const x = row === 0 ? 90 + i * 120 : 150 + (i - 4) * 120;
+      h += `<div class="abs" style="left:0;top:${(1 - clamp(d)) * -120}px;opacity:${clamp(d * 1.5)}">${robot({ x, y: 300 + row * 150, s: 0.8, color: c, t, icon: ic })}</div>`;
+    });
+    return h;
+  },
+  // Un gros robot par mot, avec son métier
+  jobs(t, s) {
+    const items = s.items.map(([ci, label, emoji, at]) => [TEAM[ci][0], TEAM[ci][1], label, emoji, cue(at)]);
+    let idx = items.findLastIndex((j) => t >= j[4] - 0.05);
+    if (idx < 0) idx = 0;
+    const [c, ic, label, emoji, t0] = items[idx];
+    const k = back((t - t0 + 0.05) / 0.28);
+    let h = `<div class="pill" style="top:45px;transform:translateX(-50%) scale(${0.6 + 0.4 * k});background:${c};color:#0b0820;box-shadow:0 0 30px ${c}">${label}</div>`;
+    h += `<div class="abs" style="left:0;top:0;transform:scale(${0.85 + 0.15 * k});transform-origin:270px 300px">${robot({ x: 270, y: 280, s: 1.9, color: c, t, icon: ic, glow: 0.8 })}</div>`;
+    const a = (t - t0) * 4;
+    h += `<div class="abs" style="left:${400 + Math.cos(a) * 12}px;top:${110 + Math.sin(a) * 10}px;font-size:60px;transform:scale(${k}) rotate(${Math.sin(a) * 12}deg);filter:drop-shadow(0 0 14px ${c})">${emoji}</div>`;
+    items.forEach(([cc, ii], j) => { h += robot({ x: 270 + (j - (items.length - 1) / 2) * 110, y: 490, s: 0.38, color: cc, t, icon: ii, glow: j === idx ? 0.9 : 0.15 }); });
+    return h;
+  },
+  // Gros chiffre
+  stat(t, s, tone) {
+    const k = pop(t, s.cue, 0.35);
+    let h = s.emoji ? `<div class="abs" style="left:380px;top:20px;font-size:80px;filter:drop-shadow(0 0 30px ${tone[1]})">${s.emoji}</div>` : "";
+    if (s.robots) TEAM.slice(0, 5).forEach(([c, ic], i) => { h += robot({ x: 70 + i * 100, y: 200, s: 0.6, color: c, t: t * 2, icon: ic }); });
+    h += `<div class="title" style="top:310px;font-size:28px;opacity:${ease((t - s.t0) / 0.3)};color:${tone[1]}">${s.pre || ""}</div>`;
+    h += `<div class="title" style="top:345px;font-size:${s.size || 110}px;transform:scale(${0.4 + 0.6 * k});opacity:${clamp(k)};color:${tone[2]};text-shadow:0 0 40px ${tone[2]}">${s.big}</div>`;
+    if (s.post) h += `<div class="title" style="top:${360 + (s.size || 110)}px;font-size:24px;opacity:${ease((t - cue(s.post[1])) / 0.3)};text-transform:none;font-weight:700">${s.post[0]}</div>`;
+    return h;
+  },
+  // Chronomètre qui défile jusqu'à une valeur
+  timer(t, s, tone) {
+    const t0 = cue(s.at), dur = s.dur || 1.2;
+    const v = Math.round(clamp((t - t0) / dur) * (s.to || 30));
+    const k = pop(t, s.at);
+    let h = `<div class="pill" style="top:60px;transform:translateX(-50%) scale(${k});background:${tone[2]};box-shadow:0 0 30px ${tone[2]}">${s.pill || "Chrono"}</div>`;
+    h += `<svg class="abs" style="left:120px;top:150px" width="300" height="300" viewBox="0 0 300 300"><circle cx="150" cy="150" r="130" fill="#120c2c" stroke="rgba(255,255,255,.1)" stroke-width="14"/>
+      <circle cx="150" cy="150" r="130" fill="none" stroke="${tone[1]}" stroke-width="14" stroke-linecap="round" stroke-dasharray="${817 * clamp((t - t0) / dur)} 817" transform="rotate(-90 150 150)" style="filter:drop-shadow(0 0 10px ${tone[1]})"/>
+      <text x="150" y="172" text-anchor="middle" font-size="84" font-weight="900" fill="#fff" font-family="Inter,system-ui">${v}s</text></svg>`;
+    return h;
+  },
+  // Question à l'assistant + réponse
+  chat(t, s) {
+    const bars = Array.from({ length: 13 }, (_, i) => {
+      const hh = 10 + Math.abs(Math.sin(t * 9 + i * 0.9)) * 30;
+      return `<rect x="${i * 16}" y="${40 - hh / 2}" width="9" height="${hh}" rx="4.5" fill="#f0abfc"/>`;
+    }).join("");
+    let h = `<div class="abs" style="left:166px;top:10px"><svg width="208" height="80">${bars}</svg></div>`;
+    h += robot({ x: 270, y: 190, s: 1.1, color: "#a78bfa", t, glow: 0.7 });
+    const q = pop(t, s.q[1]);
+    h += `<div class="card" style="right:40px;top:300px;max-width:380px;padding:12px 16px;font-weight:800;font-size:19px;background:#fff;color:#111;opacity:${clamp(q)};transform:scale(${0.6 + 0.4 * q});transform-origin:right">${s.q[0]}</div>`;
+    const a0 = pop(t, s.a[0][1]);
+    h += `<div class="card" style="left:40px;top:370px;width:340px;padding:14px 18px;opacity:${clamp(a0)};transform:scale(${0.6 + 0.4 * a0});transform-origin:left">${s.a
+      .map(([txt, at, big], i) => `<div style="opacity:${clamp(pop(t, at))};${big ? `font-size:42px;font-weight:900;${GRAD}` : "font-weight:700;font-size:17px;margin-top:5px"}">${txt}</div>`)
+      .join("")}</div>`;
+    return h;
+  },
+  // Téléphone qui scanne une photo, puis résultats
+  scan(t, s, tone) {
+    const k = pop(t, s.at);
+    const sc = ((t - cue(s.at)) * 1.4) % 1;
+    let h = `<div class="abs" style="left:150px;top:30px;width:240px;height:300px;border-radius:34px;background:#120c2c;box-shadow:0 0 0 4px ${tone[1]},0 0 40px ${tone[2]};transform:scale(${k});overflow:hidden">
+      <div class="abs" style="inset:0;display:grid;place-items:center;font-size:120px">${s.emoji}</div>
+      <div class="abs" style="left:0;right:0;top:${20 + sc * 260}px;height:4px;background:${tone[1]};box-shadow:0 0 16px ${tone[1]}"></div>
+      <div class="abs" style="left:0;right:0;bottom:12px;text-align:center;font-weight:800;font-size:15px;opacity:.8">${s.label || "📸 Photo du produit"}</div></div>`;
+    (s.results || []).forEach(([txt, price, at], i) => {
+      const r = pop(t, at);
+      h += `<div class="card" style="left:${i % 2 ? 280 : 40}px;top:${360 + Math.floor(i / 2) * 80}px;width:220px;height:64px;display:flex;align-items:center;justify-content:space-between;padding:0 14px;box-sizing:border-box;opacity:${clamp(r)};transform:scale(${0.6 + 0.4 * r})"><span style="font-weight:700;font-size:16px">${txt}</span><span style="font-weight:900;font-size:18px;color:${tone[1]}">${price}</span></div>`;
+    });
+    return h;
+  },
+  cta(t, s) {
+    const t0 = cue(s.at);
+    const k = back((t - t0) / 0.4);
+    let h = `<div class="abs" style="left:205px;top:90px;width:130px;height:130px;border-radius:36px;display:grid;place-items:center;font-size:68px;background:linear-gradient(135deg,#8b5cf6,#ec4899,#fbbf24);transform:scale(${k}) rotate(${(1 - clamp(k)) * -20}deg);box-shadow:0 20px 60px rgba(236,72,153,.55)">✦</div>`;
+    h += `<div class="title" style="top:250px;font-size:62px;opacity:${clamp(k)};text-transform:none">Équipia</div>`;
+    h += `<div class="title" style="top:330px;font-size:22px;opacity:${ease((t - t0 - 0.3) / 0.3)};text-transform:none;font-weight:700;color:#c4b5fd">${s.tagline || "7 agents IA pour ta boîte"}</div>`;
+    const b = back((t - cue(s.link || "lien") + 0.05) / 0.35);
+    h += `<div class="pill" style="top:410px;transform:translateX(-50%) scale(${b});background:#fff;color:#111;font-size:24px;box-shadow:0 0 30px rgba(255,255,255,.4)">👉 Lien dans la bio</div>`;
+    TEAM.forEach(([c, ic], i) => { h += robot({ x: 60 + i * 70, y: 540, s: 0.42, color: c, t, icon: ic }); });
+    return h;
+  },
+};
+
+function render(t) {
+  const scenes = STORY.scenes.map((s, i) => ({ ...s, t0: i === 0 ? 0 : cue(s.at) }));
+  CTA_T = (scenes.find((s) => s.type === "cta") || { t0: 999 }).t0;
+  let i = scenes.findLastIndex((s) => t >= s.t0 - 0.05);
+  if (i < 0) i = 0;
+  const sc = scenes[i], prev = scenes[Math.max(0, i - 1)];
+  const tone = TONES[sc.tone || "violet"], ptone = TONES[prev.tone || "violet"];
+  let h = background(t, mix(ptone[0], tone[0], (t - sc.t0) / 0.5));
+  h += `<div class="abs" style="inset:0;transform:translateY(105px) scale(1.04);transform-origin:270px 300px">`;
+  h += `<div class="abs" style="inset:0;top:100px">${S[sc.type](t, sc, tone)}</div>`;
+  h += `</div>`;
+  h += captions(t);
+  const fl = scenes.slice(1).reduce((m, s) => Math.max(m, 1 - Math.abs(t - s.t0) / 0.06), 0);
+  if (fl > 0) h += `<div class="abs" style="inset:0;background:#fff;opacity:${fl * 0.35}"></div>`;
+  stage.innerHTML = h;
+}
+// Moments des bruitages, déduits du storyboard (pour le mixage audio)
+function sfx() {
+  const out = { whoosh: [], pop: [], hit: [0.02] };
+  STORY.scenes.forEach((s, i) => {
+    const t0 = i === 0 ? 0 : cue(s.at);
+    if (i) out.whoosh.push(Math.max(0, t0 - 0.1));
+    for (const it of s.items || []) out.pop.push(cue(it[it.length - 1]));
+    for (const it of s.results || []) out.pop.push(cue(it[2]));
+    if (s.q) out.pop.push(cue(s.q[1]));
+    for (const a of s.a || []) out.pop.push(cue(a[1]));
+    if (s.cue) out.hit.push(cue(s.cue));
+    if (s.type === "cta") { out.hit.push(t0); out.pop.push(cue(s.link || "lien")); }
+  });
+  return out;
+}
+window.render = render;
+window.sfx = sfx;
+</script></body></html>

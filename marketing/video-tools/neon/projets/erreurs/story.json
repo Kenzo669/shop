@@ -1,0 +1,6 @@
+{"keywords":"équipia|bio|erreurs|marge","scenes":[
+{"type":"hook","tone":"red","lines":["3 erreurs","qui tuent","ton drop"],"size":58,"emoji":"☠️"},
+{"type":"list","at":"un","tone":"red","title":"Les 3 erreurs","check":false,"items":[["1️⃣","Marge pas calculée","un"],["2️⃣","Le premier fournisseur venu","deux"],["3️⃣","Des pubs sans plan","trois#2"]]},
+{"type":"list","at":"équipia","tone":"green","title":"Équipia corrige les 3","items":[["💸","Ta vraie marge","marge#2"],["🚚","Les bons fournisseurs","fournisseurs"],["📣","Un plan de pubs","pubs#2"]]},
+{"type":"stat","at":"avant","tone":"gold","emoji":"🛡️","pre":"Avant de perdre","big":"1 FRANC","size":100,"cue":"franc"},
+{"type":"cta","at":"lien","tagline":"Ton équipe IA pour lancer ton drop"}]}

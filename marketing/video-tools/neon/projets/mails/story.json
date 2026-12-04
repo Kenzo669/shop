@@ -1,0 +1,7 @@
+{"keywords":"équipia|bio|léa|urgent","scenes":[
+{"type":"hook","tone":"blue","lines":["38 mails","non lus"],"size":68,"emoji":"📨"},
+{"type":"jobs","at":"léa","items":[[1,"Léa · tes mails","✉️","léa"]]},
+{"type":"list","at":"elle","tone":"blue","title":"Elle trie","check":false,"items":[["🔥","L'urgent","l'urgent"],["📁","Le reste","reste"],["🗑️","La pub","pub"]]},
+{"type":"list","at":"elle#2","tone":"green","title":"Réponses prêtes","items":[["✍️","Réponses préparées","réponses"],["👀","Tu relis","relis"],["🚀","Tu envoies","envoies"]]},
+{"type":"stat","at":"c'est","tone":"gold","emoji":"😎","pre":"Et c'est","big":"TOUT.","size":120,"cue":"tout"},
+{"type":"cta","at":"équipia"}]}
