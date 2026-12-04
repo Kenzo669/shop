@@ -1,0 +1,6 @@
+{"keywords":"équipia|bio|vtc|commission","scenes":[
+{"type":"metier","tone":"night","who":"Chauffeur VTC","size":58,"emoji":"🚕","promise":"Plus dépendant des applis","cue":"dépendrais"},
+{"type":"reveal","at":"voilà"},
+{"type":"list","at":"je#3","tone":"blue","title":"Avec Équipia","items":[["🏨","Les hôtels de ta ville","hôtels"],["🏢","Les entreprises","entreprises"],["✉️","Les messages prêts","messages"]]},
+{"type":"stat","at":"des#2","tone":"green","emoji":"🤝","pre":"Des clients réguliers…","big":"SANS COMMISSION","size":62,"cue":"commission"},
+{"type":"cta","at":"équipia#2"}]}

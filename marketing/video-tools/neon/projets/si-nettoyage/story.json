@@ -1,0 +1,6 @@
+{"keywords":"équipia|bio|nettoyage|revenus","scenes":[
+{"type":"metier","tone":"green","pre":"Si j'avais une","who":"Entreprise de nettoyage","size":44,"emoji":"🧽","promise":"Plus jamais à chercher des clients","cue":"chercherais"},
+{"type":"reveal","at":"voilà"},
+{"type":"list","at":"je#3","tone":"blue","title":"Avec Équipia","items":[["🏢","10 entreprises de ta région","région"],["✉️","Un message pour chacune","chacune"]]},
+{"type":"stat","at":"un#2","tone":"green","emoji":"💶","pre":"Un contrat régulier =","big":"DES REVENUS<br>CHAQUE MOIS","size":54,"cue":"revenus"},
+{"type":"cta","at":"équipia#2"}]}

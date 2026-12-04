@@ -103,6 +103,25 @@ const S = {
     }
     return h;
   },
+  // Série « Si j'étais… » : métier en gros + promesse qui tombe
+  metier(t, s, tone) {
+    let h = `<div class="title" style="top:10px;font-size:30px;color:${tone[1]};opacity:${ease(t / 0.2)}">${s.pre || "Si j'étais"}</div>`;
+    const k = back((t - 0.15) / 0.35);
+    const shake = t < 0.7 ? Math.sin(t * 60) * (0.7 - t) * 6 : 0;
+    h += `<div class="title" style="top:52px;font-size:${s.size || 70}px;transform:translateX(${shake}px) scale(${0.6 + 0.4 * k});opacity:${clamp(k)};color:#fff;text-shadow:0 0 30px ${tone[2]}">${s.who}</div>`;
+    const e = back((t - 0.35) / 0.4);
+    h += `<div class="abs" style="left:0;right:0;top:150px;text-align:center;font-size:130px;transform:scale(${e}) rotate(${Math.sin(t * 3) * 5}deg);filter:drop-shadow(0 0 30px ${tone[2]})">${s.emoji}</div>`;
+    const p = pop(t, s.cue, 0.35);
+    h += `<div class="abs" style="left:40px;right:40px;top:350px;text-align:center;font-weight:900;font-size:${s.psize || 34}px;line-height:1.1;text-transform:uppercase;opacity:${clamp(p)};transform:scale(${0.6 + 0.4 * p});background:${tone[2]};border-radius:18px;padding:14px 10px;box-shadow:0 0 40px ${tone[2]}">${s.promise}</div>`;
+    return h;
+  },
+  // « Voilà ce que je ferais 👇 »
+  reveal(t, s, tone) {
+    const k = pop(t, s.at, 0.3);
+    const b = Math.abs(Math.sin((t - cue(s.at)) * 7)) * 18;
+    return `<div class="title" style="top:120px;font-size:${s.size || 58}px;transform:scale(${0.5 + 0.5 * k});opacity:${clamp(k)};${GRAD};filter:drop-shadow(0 0 24px rgba(217,70,239,.5))">${s.text || "Voilà ce que<br>je ferais"}</div>
+      <div class="abs" style="left:0;right:0;top:${300 + b}px;text-align:center;font-size:110px;opacity:${clamp(k)}">👇</div>`;
+  },
   // Étiquette + gros emoji qui se transforme (☀️ → 🌙)
   swap(t, s, tone) {
     const k2 = s.cue2 ? ease((t - cue(s.cue2)) / 0.45) : 0;

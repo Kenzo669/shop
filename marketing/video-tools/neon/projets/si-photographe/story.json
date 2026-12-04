@@ -1,0 +1,6 @@
+{"keywords":"équipia|bio|photographe|mariages|partenaire","scenes":[
+{"type":"metier","tone":"violet","who":"Photographe","size":56,"emoji":"📸","promise":"Des mariages toute l'année","cue":"mariages"},
+{"type":"reveal","at":"voilà"},
+{"type":"list","at":"je#2","tone":"violet","title":"Avec Équipia","items":[["💒","Les salles de mariage","salles"],["💐","Les fleuristes de ta région","fleuristes"],["🤝","Un partenariat proposé","partenariat"]]},
+{"type":"stat","at":"un#2","tone":"green","emoji":"✨","pre":"Un partenaire =","big":"DES CLIENTS<br>TOUT SEULS","size":56,"cue":"clients"},
+{"type":"cta","at":"équipia#2"}]}

@@ -92,3 +92,70 @@ TVA, déclarations, délais : chaque pays a ses règles ⏰ Marc te dit quoi fai
 **16. Temps perdu**
 Combien d'heures tu perds en admin chaque semaine ? ⏳ Équipia compte le temps que tu récupères, pour tes clients… ou ta famille. Lien en bio 👆
 #productivite #gestiondutemps #entrepreneur #independant #ia
+
+---
+
+## Série « Si j'étais… » (un métier par vidéo)
+
+Astuce : poste-les comme une série (« Partie 1, 2, 3… ») et termine la légende par « Quel métier je fais ensuite ? 👇 » pour pousser les commentaires.
+
+| Fichier | Métier |
+|---------|--------|
+| equipia-si-coiffeur.mp4 | Coiffeur |
+| equipia-si-restaurant.mp4 | Restaurant |
+| equipia-si-garagiste.mp4 | Garagiste |
+| equipia-si-plombier.mp4 | Plombier |
+| equipia-si-coach.mp4 | Coach sportif |
+| equipia-si-beaute.mp4 | Institut de beauté |
+| equipia-si-nettoyage.mp4 | Nettoyage |
+| equipia-si-vtc.mp4 | Chauffeur VTC |
+| equipia-si-photographe.mp4 | Photographe |
+
+**Coiffeur**
+Si j'étais coiffeur, j'aurais jamais un fauteuil vide 💇 Voilà ce que je ferais. Quel métier je fais ensuite ? 👇
+#coiffeur #barbier #salondecoiffure #entrepreneur #ia
+
+**Restaurant**
+Si j'avais un restaurant, je perdrais plus un centime sur un plat 🍽️ Quel métier ensuite ? 👇
+#restaurant #restaurateur #cuisine #gestion #ia
+
+**Garagiste**
+Si j'étais garagiste, mon atelier serait plein chaque automne 🔧 Quel métier ensuite ? 👇
+#garage #mecanique #garagiste #pneus #ia
+
+**Plombier**
+Si j'étais plombier, j'aurais jamais un trou dans mon planning 🚿 Quel métier ensuite ? 👇
+#plombier #artisan #batiment #chauffagiste #ia
+
+**Coach sportif**
+Si j'étais coach sportif, mes clients partiraient jamais 🏋️ Quel métier ensuite ? 👇
+#coachsportif #fitness #personaltrainer #salledesport #ia
+
+**Institut de beauté**
+Si j'avais un institut, chaque cliente reviendrait 💅 Quel métier ensuite ? 👇
+#estheticienne #institutdebeaute #onglerie #beaute #ia
+
+**Nettoyage**
+Si j'avais une entreprise de nettoyage, je chercherais plus jamais de clients 🧽 Quel métier ensuite ? 👇
+#nettoyage #entreprisedenettoyage #proprete #entrepreneur #ia
+
+**VTC**
+Si j'étais chauffeur VTC, je dépendrais plus des applis 🚕 Quel métier ensuite ? 👇
+#vtc #chauffeurvtc #taxi #independant #ia
+
+**Photographe**
+Si j'étais photographe, j'aurais des mariages toute l'année 📸 Quel métier ensuite ? 👇
+#photographe #photographemariage #mariage #freelance #ia
+
+---
+
+## Pub virale : equipia-viral.mp4
+
+À mettre en avant (épinglée en haut du profil) et à utiliser en pub payante si tu en lances une.
+
+**Légende**
+J'ai embauché 7 employés qui bossent jour et nuit… pour moins qu'un café par jour ☕ Le piège ? Y en a pas 👀 Lien en bio 👆
+#entrepreneur #ia #independant #business #productivite
+
+Pourquoi elle peut marcher : accroche « j'ai embauché 7 employés » (curiosité), comparaison concrète (un café), retournement à la fin (« c'est des IA ») qui pousse à regarder jusqu'au bout et à commenter.
+Prix affiché : 39 € HT par mois (le prix du site).

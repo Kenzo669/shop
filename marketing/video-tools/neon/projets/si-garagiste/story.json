@@ -1,0 +1,6 @@
+{"keywords":"équipia|bio|garagiste|plein|hiver","scenes":[
+{"type":"metier","tone":"blue","who":"Garagiste","emoji":"🔧","promise":"Atelier plein chaque automne","cue":"plein"},
+{"type":"reveal","at":"voilà"},
+{"type":"swap","at":"début","tone":"blue","pill":"Début octobre","from":"🍂","to":"❄️","cue2":"pneus","pill2":"Pneus d'hiver ?"},
+{"type":"list","at":"un","tone":"violet","title":"Pour chaque client","items":[["✉️","Un message personnalisé","message"],["📅","On prend rendez-vous ?","chacun"],["🚀","Prêt à envoyer","envoyer"]]},
+{"type":"cta","at":"équipia#2"}]}

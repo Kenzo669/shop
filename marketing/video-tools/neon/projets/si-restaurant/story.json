@@ -1,0 +1,5 @@
+{"keywords":"équipia|bio|restaurant|centime|prix","scenes":[
+{"type":"metier","tone":"gold","pre":"Si j'avais un","who":"Restaurant","size":62,"emoji":"🍽️","promise":"Plus un centime perdu sur un plat","cue":"centime"},
+{"type":"reveal","at":"voilà"},
+{"type":"list","at":"je#3","tone":"gold","title":"Avec Équipia","items":[["📒","Je donne mes recettes","recettes"],["🧮","Le vrai coût de chaque plat","coût"],["🚨","Les plats qui font perdre","perdre"],["💰","Le bon prix de vente","vendre"]]},
+{"type":"cta","at":"équipia#2"}]}

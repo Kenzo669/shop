@@ -1,0 +1,8 @@
+{"keywords":"équipia|bio|café|ia|piège","scenes":[
+{"type":"hook","tone":"violet","lines":["J'ai embauché","7 employés"],"size":60,"emoji":"👔"},
+{"type":"swap","at":"ils","tone":"night","pill":"Jour et nuit","from":"☀️","to":"🌙","cue2":"vacances","pill2":"0 jour de vacances"},
+{"type":"stat","at":"et#2","tone":"gold","emoji":"☕","pre":"Et ils me coûtent moins qu'un","big":"CAFÉ / JOUR","size":84,"cue":"café"},
+{"type":"cards","at":"une","tone":"violet","title":"Mon équipe","items":[["📞","Secrétaire","","secrétaire"],["📊","Comptable","","comptable"],["🤝","Commercial","","commercial"]]},
+{"type":"stat","at":"le","tone":"red","emoji":"🤨","pre":"Le piège ?","big":"Y EN A PAS","size":84,"cue":"pas"},
+{"type":"team","at":"c'est","pre":"Parce que c'est des","big":"Agents IA","cue":"agents"},
+{"type":"cta","at":"ça","link":"lien","tagline":"7 agents IA · 39 € HT par mois"}]}
