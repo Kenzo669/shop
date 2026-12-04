@@ -5,24 +5,25 @@ TikTok + Instagram : deux vidéos par jour, publiées à la main.
 - Soir : publier entre 18 h 30 et 20 h (rappel à 18 h 12).
 YouTube : une par jour. Jusqu'au 12/12, tout est déjà programmé ; à partir du 13/12, publier ou programmer la vidéo indiquée (rappel de midi).
 Légendes : `legendes.md`. Titres YouTube et hashtags : `reseaux.md`.
-equipia-viral : publiée sur TikTok le 4/12 (à publier aussi sur Instagram si ce n'est pas fait).
+
+Déjà publiées sur TikTok + Instagram : equipia-viral (4/12), equipia-leo-partie1 (4/12 au soir).
 
 | Date | Midi (TikTok + Insta) | Soir (TikTok + Insta) | YouTube |
 |---|---|---|---|
-| samedi 05/12/2026 | equipia-leo-partie1 | equipia-factures-le-soir-v2 | déjà programmé |
-| dimanche 06/12/2026 | equipia-secretaire-v1 | equipia-relances | déjà programmé |
-| lundi 07/12/2026 | equipia-devis | equipia-idee | déjà programmé |
-| mardi 08/12/2026 | equipia-nuit | equipia-drop | déjà programmé |
-| mercredi 09/12/2026 | equipia-erreurs | equipia-paperasse | déjà programmé |
-| jeudi 10/12/2026 | equipia-mails | equipia-clients | déjà programmé |
-| vendredi 11/12/2026 | equipia-site | equipia-seul | déjà programmé |
-| samedi 12/12/2026 | equipia-artisan | equipia-vocal | déjà programmé |
-| dimanche 13/12/2026 | equipia-tva | equipia-temps | equipia-mails |
-| lundi 14/12/2026 | equipia-si-coiffeur | equipia-si-restaurant | equipia-clients |
-| mardi 15/12/2026 | equipia-si-garagiste | equipia-si-plombier | equipia-site |
-| mercredi 16/12/2026 | equipia-si-coach | equipia-si-beaute | equipia-seul |
-| jeudi 17/12/2026 | equipia-si-nettoyage | equipia-si-vtc | equipia-artisan |
-| vendredi 18/12/2026 | equipia-si-photographe | — | equipia-vocal |
+| samedi 05/12/2026 | equipia-factures-le-soir-v2 | equipia-secretaire-v1 | déjà programmé |
+| dimanche 06/12/2026 | equipia-relances | equipia-devis | déjà programmé |
+| lundi 07/12/2026 | equipia-idee | equipia-nuit | déjà programmé |
+| mardi 08/12/2026 | equipia-drop | equipia-erreurs | déjà programmé |
+| mercredi 09/12/2026 | equipia-paperasse | equipia-mails | déjà programmé |
+| jeudi 10/12/2026 | equipia-clients | equipia-site | déjà programmé |
+| vendredi 11/12/2026 | equipia-seul | equipia-artisan | déjà programmé |
+| samedi 12/12/2026 | equipia-vocal | equipia-tva | déjà programmé |
+| dimanche 13/12/2026 | equipia-temps | equipia-si-coiffeur | equipia-mails |
+| lundi 14/12/2026 | equipia-si-restaurant | equipia-si-garagiste | equipia-clients |
+| mardi 15/12/2026 | equipia-si-plombier | equipia-si-coach | equipia-site |
+| mercredi 16/12/2026 | equipia-si-beaute | equipia-si-nettoyage | equipia-seul |
+| jeudi 17/12/2026 | equipia-si-vtc | equipia-si-photographe | equipia-artisan |
+| vendredi 18/12/2026 | — | — | equipia-vocal |
 | samedi 19/12/2026 | — | — | equipia-tva |
 | dimanche 20/12/2026 | — | — | equipia-temps |
 | lundi 21/12/2026 | — | — | equipia-si-coiffeur |
@@ -35,4 +36,4 @@ equipia-viral : publiée sur TikTok le 4/12 (à publier aussi sur Instagram si c
 | lundi 28/12/2026 | — | — | equipia-si-vtc |
 | mardi 29/12/2026 | — | — | equipia-si-photographe |
 
-Quand TikTok/Insta est fini (19/12) : republier les 3 vidéos qui ont le mieux marché, avec une nouvelle accroche dans la légende, en attendant les nouvelles vidéos (partie 2 de Léo, nouveaux métiers).
+Quand TikTok/Insta est fini : republier les 3 vidéos qui ont le mieux marché, avec une nouvelle accroche dans la légende, en attendant les nouvelles vidéos (partie 2 de Léo, nouveaux métiers).
