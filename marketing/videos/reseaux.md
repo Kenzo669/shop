@@ -75,3 +75,31 @@ Format : **titre YouTube Shorts** · hashtags YouTube · hashtags Instagram · h
 - **Instagram :** mets les hashtags à la fin de la légende, pas en commentaire. Partage chaque Reel en story avec un sticker « lien » vers equipia.eu.
 - **TikTok :** évite #fyp partout, garde-le pour 1 ou 2 vidéos test. Ajoute un son tendance à 5–10 % de volume depuis l'appli.
 - **Série « Si j'étais… » :** ajoute « Partie 1, 2, 3… » dans le titre YouTube et crée une playlist (YouTube) et une série/guide (Instagram/TikTok).
+
+---
+
+## Suivi YouTube
+
+Déjà programmées (jusqu'au 12 décembre) : leo-partie1, viral, factures-le-soir-v2, secretaire-v1, relances, devis, idee, nuit, drop, erreurs, paperasse.
+
+À programmer ensuite (une par jour) :
+
+| Date | Vidéo |
+|---|---|
+| dim 13/12 | equipia-mails |
+| lun 14/12 | equipia-clients |
+| mar 15/12 | equipia-site |
+| mer 16/12 | equipia-seul |
+| jeu 17/12 | equipia-artisan |
+| ven 18/12 | equipia-vocal |
+| sam 19/12 | equipia-tva |
+| dim 20/12 | equipia-temps |
+| lun 21/12 | equipia-si-coiffeur |
+| mar 22/12 | equipia-si-restaurant |
+| mer 23/12 | equipia-si-garagiste |
+| jeu 24/12 | equipia-si-plombier |
+| ven 25/12 | equipia-si-coach |
+| sam 26/12 | equipia-si-beaute |
+| dim 27/12 | equipia-si-nettoyage |
+| lun 28/12 | equipia-si-vtc |
+| mar 29/12 | equipia-si-photographe |
