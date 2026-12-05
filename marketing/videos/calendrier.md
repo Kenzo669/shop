@@ -11,7 +11,7 @@ En réserve (ne pas proposer sans que l'utilisateur le demande) : equipia-leo-pa
 
 | Date | Midi (TikTok + Insta) | Soir (TikTok + Insta) | YouTube |
 |---|---|---|---|
-| samedi 05/12/2026 | equipia-relances | equipia-devis | déjà programmé |
+| samedi 05/12/2026 | déjà publiée (relances, le matin) | déjà publiée (devis, le matin) | déjà programmé |
 | dimanche 06/12/2026 | equipia-idee | equipia-nuit | déjà programmé |
 | lundi 07/12/2026 | equipia-drop | equipia-erreurs | déjà programmé |
 | mardi 08/12/2026 | equipia-paperasse | equipia-mails | déjà programmé |
