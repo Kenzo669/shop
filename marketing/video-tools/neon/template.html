@@ -87,29 +87,29 @@ const S = {
   // Grosse accroche qui tremble + décor
   hook(t, s, tone) {
     let h = "";
-    const k = back((t - 0.05) / 0.35);
-    const shake = t < 0.6 ? Math.sin(t * 70) * (0.6 - t) * 8 : 0;
+    const k = back((t + 0.6) / 0.35); // déjà visible à la 1re image
+    const shake = t < 0.4 ? Math.sin(t * 70) * (0.4 - t) * 10 : 0;
     const lines = s.lines.map((l, i) => (i === s.lines.length - 1 ? `<span style="color:${tone[1]}">${l}</span>` : l)).join("<br>");
     h += `<div class="title" style="top:${s.top ?? 40}px;font-size:${s.size || 56}px;transform:translateX(${shake}px) scale(${0.7 + 0.3 * k});opacity:${clamp(k)};text-shadow:0 0 28px ${tone[2]}">${lines}</div>`;
     if (s.decor === "invoices") {
       for (let i = 0; i < 7; i++) {
-        const d = ease((t - 0.25 - i * 0.12) / 0.25);
+        const d = ease((t + 0.6 - i * 0.12) / 0.25);
         h += `<div class="card" style="left:${90 + (i % 2) * 22}px;top:${460 - i * 30 - (1 - d) * 90}px;width:250px;height:54px;opacity:${d};transform:rotate(${(i % 3 - 1) * 4}deg);display:flex;align-items:center;padding:0 14px;font-weight:800;font-size:19px;box-shadow:0 0 0 1.5px ${tone[1]}99,0 0 18px ${tone[2]}66">${s.item || "🧾 Facture"} n° ${1040 + i}</div>`;
       }
       h += robot({ x: 430, y: 380, s: 1.1, color: "#94a3b8", eyes: tone[1], mood: "tired", t, glow: 0.25 });
     } else {
-      const d = back((t - 0.3) / 0.4);
+      const d = back((t + 0.6) / 0.4);
       h += `<div class="abs" style="left:0;right:0;top:300px;text-align:center;font-size:150px;transform:scale(${d}) rotate(${Math.sin(t * 4) * 6}deg);filter:drop-shadow(0 0 30px ${tone[2]})">${s.emoji || "😩"}</div>`;
     }
     return h;
   },
   // Série « Si j'étais… » : métier en gros + promesse qui tombe
   metier(t, s, tone) {
-    let h = `<div class="title" style="top:10px;font-size:30px;color:${tone[1]};opacity:${ease(t / 0.2)}">${s.pre || "Si j'étais"}</div>`;
-    const k = back((t - 0.15) / 0.35);
-    const shake = t < 0.7 ? Math.sin(t * 60) * (0.7 - t) * 6 : 0;
+    let h = `<div class="title" style="top:10px;font-size:30px;color:${tone[1]};opacity:1">${s.pre || "Si j'étais"}</div>`;
+    const k = back((t + 0.6) / 0.35);
+    const shake = t < 0.4 ? Math.sin(t * 60) * (0.4 - t) * 8 : 0;
     h += `<div class="title" style="top:52px;font-size:${s.size || 70}px;transform:translateX(${shake}px) scale(${0.6 + 0.4 * k});opacity:${clamp(k)};color:#fff;text-shadow:0 0 30px ${tone[2]}">${s.who}</div>`;
-    const e = back((t - 0.35) / 0.4);
+    const e = back((t + 0.6) / 0.4);
     h += `<div class="abs" style="left:0;right:0;top:150px;text-align:center;font-size:130px;transform:scale(${e}) rotate(${Math.sin(t * 3) * 5}deg);filter:drop-shadow(0 0 30px ${tone[2]})">${s.emoji}</div>`;
     const p = pop(t, s.cue, 0.35);
     h += `<div class="abs" style="left:40px;right:40px;top:350px;text-align:center;font-weight:900;font-size:${s.psize || 34}px;line-height:1.1;text-transform:uppercase;opacity:${clamp(p)};transform:scale(${0.6 + 0.4 * p});background:${tone[2]};border-radius:18px;padding:14px 10px;box-shadow:0 0 40px ${tone[2]}">${s.promise}</div>`;
@@ -263,6 +263,11 @@ function render(t) {
   h += `<div class="abs" style="inset:0;top:100px">${S[sc.type](t, sc, tone)}</div>`;
   h += `</div>`;
   h += captions(t);
+  // Bannière « à qui s'adresse la vidéo », visible dès la 1re image, pendant la 1re scène
+  if (STORY.callout && i === 0) {
+    const pu = 1 + Math.abs(Math.sin(t * 5)) * 0.04;
+    h += `<div class="pill" style="top:120px;transform:translateX(-50%) scale(${pu});background:#facc15;color:#111;font-size:32px;font-weight:900;white-space:nowrap;box-shadow:0 0 34px rgba(250,204,21,.7)">${STORY.callout}</div>`;
+  }
   const fl = scenes.slice(1).reduce((m, s) => Math.max(m, 1 - Math.abs(t - s.t0) / 0.06), 0);
   if (fl > 0) h += `<div class="abs" style="inset:0;background:#fff;opacity:${fl * 0.35}"></div>`;
   stage.innerHTML = h;

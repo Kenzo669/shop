@@ -1,6 +1,1 @@
-{"keywords":"équipia|bio|coiffeur|plein|vide","scenes":[
-{"type":"metier","tone":"violet","who":"Coiffeur","emoji":"💇","promise":"Jamais un seul fauteuil vide","cue":"fauteuil"},
-{"type":"reveal","at":"voilà"},
-{"type":"list","at":"je#2","tone":"violet","title":"Avec Équipia","items":[["🔎","Clients absents depuis 2 mois","mois"],["✉️","Un petit message à chacun","message"],["📅","Un créneau libre cette semaine","semaine"]]},
-{"type":"swap","at":"le","tone":"green","pill":"Le mardi","from":"🪑","to":"💇","cue2":"plein","pill2":"Complet ✓"},
-{"type":"cta","at":"équipia#2"}]}
+{"keywords": "équipia|bio|coiffeur|plein|vide", "scenes": [{"type": "metier", "tone": "violet", "who": "Coiffeur", "emoji": "💇", "promise": "Jamais un seul fauteuil vide", "cue": "fauteuil"}, {"type": "reveal", "at": "voilà"}, {"type": "list", "at": "je#2", "tone": "violet", "title": "Avec Équipia", "items": [["🔎", "Clients absents depuis 2 mois", "mois"], ["✉️", "Un petit message à chacun", "message"], ["📅", "Un créneau libre cette semaine", "semaine"]]}, {"type": "swap", "at": "le", "tone": "green", "pill": "Le mardi", "from": "🪑", "to": "💇", "cue2": "plein", "pill2": "Complet ✓"}, {"type": "cta", "at": "équipia#2"}], "callout": "⚠️ COIFFEURS"}

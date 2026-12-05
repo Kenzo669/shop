@@ -1,6 +1,1 @@
-{"keywords":"équipia|bio|plombier|année|planning","scenes":[
-{"type":"metier","tone":"blue","who":"Plombier","emoji":"🚿","promise":"Jamais un trou dans le planning","cue":"trou"},
-{"type":"reveal","at":"voilà"},
-{"type":"list","at":"je#2","tone":"blue","title":"Avec Équipia","items":[["🏢","Les régies de ta ville","régies"],["🏘️","Les syndics","syndics"],["✉️","Un message pour chacun","chacun"]]},
-{"type":"stat","at":"un#3","tone":"green","emoji":"🔁","pre":"Un contrat d'entretien =","big":"TOUTE L'ANNÉE","size":64,"cue":"travail"},
-{"type":"cta","at":"équipia#2"}]}
+{"keywords": "équipia|bio|plombier|année|planning", "scenes": [{"type": "metier", "tone": "blue", "who": "Plombier", "emoji": "🚿", "promise": "Jamais un trou dans le planning", "cue": "trou"}, {"type": "reveal", "at": "voilà"}, {"type": "list", "at": "je#2", "tone": "blue", "title": "Avec Équipia", "items": [["🏢", "Les régies de ta ville", "régies"], ["🏘️", "Les syndics", "syndics"], ["✉️", "Un message pour chacun", "chacun"]]}, {"type": "stat", "at": "un#3", "tone": "green", "emoji": "🔁", "pre": "Un contrat d'entretien =", "big": "TOUTE L'ANNÉE", "size": 64, "cue": "travail"}, {"type": "cta", "at": "équipia#2"}], "callout": "⚠️ PLOMBIERS"}

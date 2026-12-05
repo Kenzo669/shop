@@ -1,6 +1,1 @@
-{"keywords":"équipia|bio|sami|clients","scenes":[
-{"type":"hook","tone":"red","lines":["Tu manques","de clients ?"],"size":60,"emoji":"🦗"},
-{"type":"stat","at":"le","tone":"red","emoji":"🔍","pre":"Le problème, c'est que","big":"PERSONNE TE TROUVE","size":52,"cue":"personne"},
-{"type":"jobs","at":"sami","items":[[3,"Sami · trouve des clients","🎯","sami"]]},
-{"type":"list","at":"il","tone":"gold","title":"Sami s'occupe de","items":[["✉️","Messages prêts","messages"],["🔔","Rappels de relance","relancer"],["👆","Toi, tu choisis","choisis"]]},
-{"type":"cta","at":"équipia"}]}
+{"keywords": "équipia|bio|sami|clients", "scenes": [{"type": "hook", "tone": "red", "lines": ["Tu manques", "de clients ?"], "size": 60, "emoji": "🦗"}, {"type": "stat", "at": "le", "tone": "red", "emoji": "🔍", "pre": "Le problème, c'est que", "big": "PERSONNE TE TROUVE", "size": 52, "cue": "personne"}, {"type": "jobs", "at": "sami", "items": [[3, "Sami · trouve des clients", "🎯", "sami"]]}, {"type": "list", "at": "il", "tone": "gold", "title": "Sami s'occupe de", "items": [["✉️", "Messages prêts", "messages"], ["🔔", "Rappels de relance", "relancer"], ["👆", "Toi, tu choisis", "choisis"]]}, {"type": "cta", "at": "équipia"}], "callout": "⚠️ SI T'ES INDÉPENDANT"}

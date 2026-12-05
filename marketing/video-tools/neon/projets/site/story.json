@@ -1,6 +1,1 @@
-{"keywords":"équipia|bio|site|google","scenes":[
-{"type":"hook","tone":"blue","lines":["Toujours pas","de site ?"],"size":64,"emoji":"🌐"},
-{"type":"stat","at":"tes","tone":"red","emoji":"😤","pre":"Sur Google, ils trouvent","big":"TON CONCURRENT","size":56,"cue":"concurrent"},
-{"type":"swap","at":"avec","tone":"violet","pill":"Tu dis ce que tu fais","from":"💬","to":"🌐","cue2":"crée","pill2":"Site créé ✓"},
-{"type":"list","at":"tes#2","tone":"blue","title":"En quelques minutes","items":[["🛠️","Tes services","services"],["💰","Tes prix","prix"],["📞","Ton contact","contact"]]},
-{"type":"cta","at":"équipia#2","tagline":"Ton site + 7 agents IA pour ta boîte"}]}
+{"keywords": "équipia|bio|site|google", "scenes": [{"type": "hook", "tone": "blue", "lines": ["Toujours pas", "de site ?"], "size": 64, "emoji": "🌐"}, {"type": "stat", "at": "tes", "tone": "red", "emoji": "😤", "pre": "Sur Google, ils trouvent", "big": "TON CONCURRENT", "size": 56, "cue": "concurrent"}, {"type": "swap", "at": "avec", "tone": "violet", "pill": "Tu dis ce que tu fais", "from": "💬", "to": "🌐", "cue2": "crée", "pill2": "Site créé ✓"}, {"type": "list", "at": "tes#2", "tone": "blue", "title": "En quelques minutes", "items": [["🛠️", "Tes services", "services"], ["💰", "Tes prix", "prix"], ["📞", "Ton contact", "contact"]]}, {"type": "cta", "at": "équipia#2", "tagline": "Ton site + 7 agents IA pour ta boîte"}], "callout": "⚠️ SI T'AS UN COMMERCE"}

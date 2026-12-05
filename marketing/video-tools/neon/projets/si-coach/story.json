@@ -1,7 +1,1 @@
-{"keywords":"équipia|bio|coach|défi|parlent","scenes":[
-{"type":"metier","tone":"red","who":"Coach sportif","size":58,"emoji":"🏋️","promise":"Mes clients partiraient jamais","cue":"partiraient"},
-{"type":"reveal","at":"voilà"},
-{"type":"stat","at":"chaque","tone":"gold","emoji":"🔥","pre":"Chaque mois","big":"DÉFI 30 JOURS","size":66,"cue":"défi"},
-{"type":"list","at":"les","tone":"violet","title":"Prêt à publier","items":[["📱","Les posts","posts"],["✉️","Les messages","messages"],["✅","Tout est prêt","prêt"]]},
-{"type":"stat","at":"mes#2","tone":"green","emoji":"🗣️","pre":"Clients motivés…","big":"ET ILS EN PARLENT","size":54,"cue":"parlent"},
-{"type":"cta","at":"équipia#2"}]}
+{"keywords": "équipia|bio|coach|défi|parlent", "scenes": [{"type": "metier", "tone": "red", "who": "Coach sportif", "size": 58, "emoji": "🏋️", "promise": "Mes clients partiraient jamais", "cue": "partiraient"}, {"type": "reveal", "at": "voilà"}, {"type": "stat", "at": "chaque", "tone": "gold", "emoji": "🔥", "pre": "Chaque mois", "big": "DÉFI 30 JOURS", "size": 66, "cue": "défi"}, {"type": "list", "at": "les", "tone": "violet", "title": "Prêt à publier", "items": [["📱", "Les posts", "posts"], ["✉️", "Les messages", "messages"], ["✅", "Tout est prêt", "prêt"]]}, {"type": "stat", "at": "mes#2", "tone": "green", "emoji": "🗣️", "pre": "Clients motivés…", "big": "ET ILS EN PARLENT", "size": 54, "cue": "parlent"}, {"type": "cta", "at": "équipia#2"}], "callout": "⚠️ COACHS SPORTIFS"}

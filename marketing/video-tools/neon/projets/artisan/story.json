@@ -1,7 +1,1 @@
-{"keywords":"équipia|bio|artisan|devis|soirée","scenes":[
-{"type":"hook","tone":"gold","lines":["T'es","artisan ?"],"size":72,"emoji":"🔨"},
-{"type":"swap","at":"ta","tone":"night","pill":"Outils posés","from":"🧰","to":"🌙","cue2":"soir","pill2":"Mais le soir…"},
-{"type":"cards","at":"il","tone":"red","title":"Il reste…","items":[["📄","Devis","!","devis"],["🧾","Factures","!","factures"],["✉️","Mails","!","mails"]]},
-{"type":"list","at":"avec","tone":"violet","title":"Avec Équipia","items":[["🎙️","Tu dictes ton chantier","dictes"],["📄","Le devis est prêt","prêt"],["🧾","La facture suit","suit"]]},
-{"type":"stat","at":"et","tone":"green","emoji":"🛋️","pre":"Et ta soirée","big":"À TOI.","size":120,"cue":"toi"},
-{"type":"cta","at":"lien"}]}
+{"keywords": "équipia|bio|artisan|devis|soirée", "scenes": [{"type": "hook", "tone": "gold", "lines": ["T'es", "artisan ?"], "size": 72, "emoji": "🔨"}, {"type": "swap", "at": "ta", "tone": "night", "pill": "Outils posés", "from": "🧰", "to": "🌙", "cue2": "soir", "pill2": "Mais le soir…"}, {"type": "cards", "at": "il", "tone": "red", "title": "Il reste…", "items": [["📄", "Devis", "!", "devis"], ["🧾", "Factures", "!", "factures"], ["✉️", "Mails", "!", "mails"]]}, {"type": "list", "at": "avec", "tone": "violet", "title": "Avec Équipia", "items": [["🎙️", "Tu dictes ton chantier", "dictes"], ["📄", "Le devis est prêt", "prêt"], ["🧾", "La facture suit", "suit"]]}, {"type": "stat", "at": "et", "tone": "green", "emoji": "🛋️", "pre": "Et ta soirée", "big": "À TOI.", "size": 120, "cue": "toi"}, {"type": "cta", "at": "lien"}], "callout": "⚠️ SI T'ES ARTISAN"}

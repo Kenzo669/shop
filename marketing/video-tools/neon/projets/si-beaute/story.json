@@ -1,6 +1,1 @@
-{"keywords":"équipia|bio|beauté|reviendrait|cadeaux","scenes":[
-{"type":"metier","tone":"violet","pre":"Si j'avais un","who":"Institut de beauté","size":48,"emoji":"💅","promise":"Chaque cliente reviendrait","cue":"reviendrait"},
-{"type":"reveal","at":"voilà"},
-{"type":"list","at":"équipia","tone":"violet","title":"Les posts du mois","items":[["💡","Conseils","conseils"],["✨","Résultats","résultats"],["🌸","Offres de saison","saison"]]},
-{"type":"cards","at":"il","tone":"gold","title":"Et en plus","items":[["⭐","Avis Google","✓","google"],["🎁","Cartes cadeaux","✓","cadeaux"]]},
-{"type":"cta","at":"équipia#2"}]}
+{"keywords": "équipia|bio|beauté|reviendrait|cadeaux", "scenes": [{"type": "metier", "tone": "violet", "pre": "Si j'avais un", "who": "Institut de beauté", "size": 48, "emoji": "💅", "promise": "Chaque cliente reviendrait", "cue": "reviendrait"}, {"type": "reveal", "at": "voilà"}, {"type": "list", "at": "équipia", "tone": "violet", "title": "Les posts du mois", "items": [["💡", "Conseils", "conseils"], ["✨", "Résultats", "résultats"], ["🌸", "Offres de saison", "saison"]]}, {"type": "cards", "at": "il", "tone": "gold", "title": "Et en plus", "items": [["⭐", "Avis Google", "✓", "google"], ["🎁", "Cartes cadeaux", "✓", "cadeaux"]]}, {"type": "cta", "at": "équipia#2"}], "callout": "⚠️ ESTHÉTICIENNES"}

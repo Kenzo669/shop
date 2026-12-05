@@ -1,6 +1,1 @@
-{"keywords":"équipia|bio|léa|marc|sami|agents","scenes":[
-{"type":"hook","tone":"night","lines":["Pendant que","je dors…"],"size":60,"emoji":"😴"},
-{"type":"jobs","at":"léa","items":[[1,"Léa · les mails","✉️","léa"],[2,"Marc · factures + TVA","🧾","marc"],[3,"Sami · nouveaux clients","🎯","sami"]]},
-{"type":"swap","at":"le","tone":"gold","pill":"Le matin","from":"🌙","to":"☀️","cue2":"valide","pill2":"Validé en 2 min ✓"},
-{"type":"team","at":"mon#2","pre":"Mon équipe IA","big":"7 agents","cue":"sept"},
-{"type":"cta","at":"équipia"}]}
+{"keywords": "équipia|bio|léa|marc|sami|agents", "scenes": [{"type": "hook", "tone": "night", "lines": ["Pendant que", "je dors…"], "size": 60, "emoji": "😴"}, {"type": "jobs", "at": "léa", "items": [[1, "Léa · les mails", "✉️", "léa"], [2, "Marc · factures + TVA", "🧾", "marc"], [3, "Sami · nouveaux clients", "🎯", "sami"]]}, {"type": "swap", "at": "le", "tone": "gold", "pill": "Le matin", "from": "🌙", "to": "☀️", "cue2": "valide", "pill2": "Validé en 2 min ✓"}, {"type": "team", "at": "mon#2", "pre": "Mon équipe IA", "big": "7 agents", "cue": "sept"}, {"type": "cta", "at": "équipia"}], "callout": "⚠️ SI T'AS TA BOÎTE"}
