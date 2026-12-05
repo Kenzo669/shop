@@ -4,7 +4,7 @@ TikTok + Instagram : deux vidéos par jour, publiées à la main.
 - Midi : publier entre 12 h et 13 h (rappel à 11 h 43).
 - Soir : publier entre 18 h 30 et 20 h (rappel à 18 h 12).
 YouTube : une par jour. Jusqu'au 12/12, tout est déjà programmé ; à partir du 13/12, publier ou programmer la vidéo indiquée (rappel de midi).
-Légendes : `legendes.md`. Titres YouTube et hashtags : `reseaux.md`.
+Légendes : `legendes.md`, section « Légendes v2 » en priorité (finir par la question, pas par « Lien en bio »). Titres YouTube et hashtags : `reseaux.md`.
 
 Déjà publiées sur TikTok + Instagram : equipia-viral (4/12), equipia-factures-le-soir-v2 (4/12 au soir).
 En réserve (ne pas proposer sans que l'utilisateur le demande) : equipia-leo-partie1.
