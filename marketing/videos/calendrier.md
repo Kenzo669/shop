@@ -11,19 +11,19 @@ En réserve (ne pas proposer sans que l'utilisateur le demande) : equipia-leo-pa
 
 | Date | Midi (TikTok + Insta) | Soir (TikTok + Insta) | YouTube |
 |---|---|---|---|
-| samedi 05/12/2026 | déjà publiée (relances, le matin) | déjà publiée (devis, le matin) | déjà programmé |
-| dimanche 06/12/2026 | equipia-idee | equipia-nuit | déjà programmé |
-| lundi 07/12/2026 | equipia-drop | equipia-erreurs | déjà programmé |
-| mardi 08/12/2026 | equipia-paperasse | equipia-mails | déjà programmé |
-| mercredi 09/12/2026 | equipia-clients | equipia-site | déjà programmé |
-| jeudi 10/12/2026 | equipia-seul | equipia-artisan | déjà programmé |
-| vendredi 11/12/2026 | equipia-vocal | equipia-tva | déjà programmé |
-| samedi 12/12/2026 | equipia-temps | equipia-si-coiffeur | déjà programmé |
-| dimanche 13/12/2026 | equipia-si-restaurant | equipia-si-garagiste | equipia-mails |
-| lundi 14/12/2026 | equipia-si-plombier | equipia-si-coach | equipia-clients |
-| mardi 15/12/2026 | equipia-si-beaute | equipia-si-nettoyage | equipia-site |
-| mercredi 16/12/2026 | equipia-si-vtc | equipia-si-photographe | equipia-seul |
-| jeudi 17/12/2026 | equipia-secretaire-v1 | — | equipia-artisan |
+| samedi 05/12/2026 | déjà publiée (relances, le matin) | déjà publiée (devis, le matin) + idee (soir, en plus) | déjà programmé |
+| dimanche 06/12/2026 | equipia-nuit | equipia-drop | déjà programmé |
+| lundi 07/12/2026 | equipia-erreurs | equipia-paperasse | déjà programmé |
+| mardi 08/12/2026 | equipia-mails | equipia-clients | déjà programmé |
+| mercredi 09/12/2026 | equipia-site | equipia-seul | déjà programmé |
+| jeudi 10/12/2026 | equipia-artisan | equipia-vocal | déjà programmé |
+| vendredi 11/12/2026 | equipia-tva | equipia-temps | déjà programmé |
+| samedi 12/12/2026 | equipia-si-coiffeur | equipia-si-restaurant | déjà programmé |
+| dimanche 13/12/2026 | equipia-si-garagiste | equipia-si-plombier | equipia-mails |
+| lundi 14/12/2026 | equipia-si-coach | equipia-si-beaute | equipia-clients |
+| mardi 15/12/2026 | equipia-si-nettoyage | equipia-si-vtc | equipia-site |
+| mercredi 16/12/2026 | equipia-si-photographe | equipia-secretaire-v1 | equipia-seul |
+| jeudi 17/12/2026 | — | — | equipia-artisan |
 | vendredi 18/12/2026 | — | — | equipia-vocal |
 | samedi 19/12/2026 | — | — | equipia-tva |
 | dimanche 20/12/2026 | — | — | equipia-temps |
