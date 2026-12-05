@@ -177,32 +177,32 @@ Astuce : épingle un commentaire « Tu veux la partie 2 ? Écris LÉO 👇 » po
 ## Légendes v2 : « Commente GO » (à utiliser en priorité)
 
 Constat du 5/12 : 10 000 vues sur les 2 premières vidéos, 0 commentaire. Les légendes finissaient par « Lien en bio », rien ne poussait à répondre.
-Règle : chaque légende finit par « Commente GO et je t'envoie le lien en privé 📩 ». Puis envoyer le lien equipia.eu en message privé à chaque personne qui commente GO.
+Règle : chaque légende finit par « Commente GO si tu veux en savoir plus 👇 ». Ensuite, écrire en message privé à chaque personne qui commente GO pour discuter : son métier, son besoin, pourquoi Équipia plutôt qu'autre chose.
 
 À faire après chaque publication :
-- Épingler un commentaire depuis ton compte : « Commente GO 👇 je t'envoie le lien en privé ».
-- Répondre à chaque « GO » dans l'heure : un petit mot en réponse publique (« envoyé 📩 ») et le lien en message privé.
-- Instagram : ManyChat (gratuit jusqu'à 1 000 contacts) peut envoyer le lien en privé automatiquement à chaque « GO ».
-- TikTok : pas d'envoi automatique, à faire à la main (les messages privés doivent être activés : Paramètres > Confidentialité > Messages privés > Tout le monde).
+- Épingler un commentaire depuis ton compte : « Commente GO si tu veux en savoir plus 👇 ».
+- Répondre à chaque « GO » dans l'heure : « Je t'écris en privé 📩 » en réponse publique, puis le message privé.
+- TikTok : messages privés ouverts à tout le monde (Paramètres > Confidentialité > Messages privés).
+- Premier message privé type : « Salut ! Merci pour ton GO 🙌 Tu fais quoi comme métier ? Je te montre ce qu'Équipia peut faire pour toi. »
 
 | Vidéo | Légende v2 |
 |---|---|
-| secretaire-v1 | Une secrétaire qui coûte moins qu'un café par jour ☕ Commente GO et je t'envoie le lien en privé 📩 |
-| relances | Relancer un client qui paie pas, personne aime ça 😬 Équipia le fait pour toi. Commente GO et je t'envoie le lien en privé 📩 |
-| devis | Un devis en 30 secondes ⏱️ Tu dictes, tout est calculé, TVA comprise. Commente GO et je t'envoie le lien en privé 📩 |
-| idee | Avant de mettre un seul euro dans ton idée, fais-la passer devant 11 experts IA 🧠 Commente GO et je t'envoie le lien en privé 📩 |
-| nuit | Ce que fait mon équipe pendant que je dors 😴 Commente GO et je t'envoie le lien en privé 📩 |
-| drop | Tu veux te lancer en drop ? 📦 Fournisseurs, vraie marge, boutique, pubs, étape par étape. Commente GO et je t'envoie le lien en privé 📩 |
-| erreurs | 3 erreurs qui tuent ton drop ☠️ Équipia corrige les 3. Commente GO et je t'envoie le lien en privé 📩 |
-| paperasse | Tu t'es lancé pour ton métier, pas pour la paperasse 📄 Commente GO et je t'envoie le lien en privé 📩 |
-| mails | 38 mails non lus 😵 Léa les trie et prépare les réponses. Commente GO et je t'envoie le lien en privé 📩 |
-| clients | Le problème c'est pas ton travail, c'est que personne te trouve 🔍 Commente GO et je t'envoie le lien en privé 📩 |
-| site | Tes clients te cherchent sur Google… et tombent sur ton concurrent 😤 Commente GO et je t'envoie le lien en privé 📩 |
-| seul | Secrétaire, comptable, commercial… sans le budget 💸 Commente GO et je t'envoie le lien en privé 📩 |
-| artisan | Ta journée finit pas quand tu poses les outils 🔨 Commente GO et je t'envoie le lien en privé 📩 |
-| vocal | « Combien j'ai facturé ce mois ? » 🎙️ Il te répond à voix haute. Commente GO et je t'envoie le lien en privé 📩 |
-| tva | TVA, déclarations, délais ⏰ Marc te dit quoi faire et quand. Commente GO et je t'envoie le lien en privé 📩 |
-| temps | Combien d'heures tu perds en admin chaque semaine ? ⏳ Commente GO et je t'envoie le lien en privé 📩 |
-| si-* | Légende « Si j'étais… » puis : « Commente GO et je t'envoie le lien en privé 📩 Et quel métier je fais ensuite ? 👇 » |
+| secretaire-v1 | Une secrétaire qui coûte moins qu'un café par jour ☕ Commente GO si tu veux en savoir plus 👇 |
+| relances | Relancer un client qui paie pas, personne aime ça 😬 Équipia le fait pour toi. Commente GO si tu veux en savoir plus 👇 |
+| devis | Un devis en 30 secondes ⏱️ Tu dictes, tout est calculé, TVA comprise. Commente GO si tu veux en savoir plus 👇 |
+| idee | Avant de mettre un seul euro dans ton idée, fais-la passer devant 11 experts IA 🧠 Commente GO si tu veux en savoir plus 👇 |
+| nuit | Ce que fait mon équipe pendant que je dors 😴 Commente GO si tu veux en savoir plus 👇 |
+| drop | Tu veux te lancer en drop ? 📦 Fournisseurs, vraie marge, boutique, pubs, étape par étape. Commente GO si tu veux en savoir plus 👇 |
+| erreurs | 3 erreurs qui tuent ton drop ☠️ Équipia corrige les 3. Commente GO si tu veux en savoir plus 👇 |
+| paperasse | Tu t'es lancé pour ton métier, pas pour la paperasse 📄 Commente GO si tu veux en savoir plus 👇 |
+| mails | 38 mails non lus 😵 Léa les trie et prépare les réponses. Commente GO si tu veux en savoir plus 👇 |
+| clients | Le problème c'est pas ton travail, c'est que personne te trouve 🔍 Commente GO si tu veux en savoir plus 👇 |
+| site | Tes clients te cherchent sur Google… et tombent sur ton concurrent 😤 Commente GO si tu veux en savoir plus 👇 |
+| seul | Secrétaire, comptable, commercial… sans le budget 💸 Commente GO si tu veux en savoir plus 👇 |
+| artisan | Ta journée finit pas quand tu poses les outils 🔨 Commente GO si tu veux en savoir plus 👇 |
+| vocal | « Combien j'ai facturé ce mois ? » 🎙️ Il te répond à voix haute. Commente GO si tu veux en savoir plus 👇 |
+| tva | TVA, déclarations, délais ⏰ Marc te dit quoi faire et quand. Commente GO si tu veux en savoir plus 👇 |
+| temps | Combien d'heures tu perds en admin chaque semaine ? ⏳ Commente GO si tu veux en savoir plus 👇 |
+| si-* | Légende « Si j'étais… » puis : « Commente GO si tu veux en savoir plus 👇 Et quel métier je fais ensuite ? 👇 » |
 
-Commentaire à épingler (toutes les vidéos) : « Commente GO 👇 je t'envoie le lien en privé »
+Commentaire à épingler (toutes les vidéos) : « Commente GO si tu veux en savoir plus 👇 »
