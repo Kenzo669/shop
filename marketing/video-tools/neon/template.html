@@ -66,6 +66,7 @@ function background(t, top) {
 let CTA_T = 999;
 function captions(t) {
   if (t > CTA_T - 0.1) return "";
+  if (STORY.scenes[0].type === "notifs" && t < cue(STORY.scenes[1].at) - 0.05) return ""; // le téléphone occupe le bas
   const chunks = [];
   let cur = [];
   WORDS.forEach((w, i) => {
@@ -76,7 +77,8 @@ function captions(t) {
   if (!c) return "";
   const k = ease((t - c[0][1] + 0.08) / 0.18);
   const keys = new RegExp(STORY.keywords || "équipia|bio", "i");
-  return `<div class="cap" style="opacity:${k};transform:translateY(${(1 - k) * 10}px) scale(${0.96 + 0.04 * k})">${c
+  const dark = STORY.scenes[0].type === "bold" && t < cue(STORY.scenes[1].at) - 0.05;
+  return `<div class="cap" style="${dark ? "background:rgba(0,0,0,.85);border-radius:16px;padding:8px 6px;" : ""}opacity:${k};transform:translateY(${(1 - k) * 10}px) scale(${0.96 + 0.04 * k})">${c
     .map((w) => `<span style="color:${t >= w[1] ? (keys.test(w[0]) ? "#fbbf24" : "#fff") : "rgba(255,255,255,.35)"};text-shadow:0 2px 10px rgba(0,0,0,.6)">${w[0]}</span>`)
     .join(" ")}</div>`;
 }
@@ -102,6 +104,26 @@ const S = {
       h += `<div class="abs" style="left:0;right:0;top:300px;text-align:center;font-size:150px;transform:scale(${d}) rotate(${Math.sin(t * 4) * 6}deg);filter:drop-shadow(0 0 30px ${tone[2]})">${s.emoji || "😩"}</div>`;
     }
     return h;
+  },
+  // Accroche « notifications » : écran de téléphone, les notifs tombent dès la 1re image
+  notifs(t, s, tone) {
+    let h = `<div class="title" style="top:-40px;font-size:${s.size || 44}px;text-shadow:0 0 24px ${tone[2]}">${s.title}</div>`;
+    h += `<div class="abs" style="left:60px;top:${s.title ? 70 : 0}px;width:420px;height:560px;border-radius:44px;background:linear-gradient(160deg,#1e1b4b,#0b0820);box-shadow:0 0 0 6px #2a2550,0 30px 80px rgba(0,0,0,.6)">
+      <div style="text-align:center;margin-top:34px;font-size:84px;font-weight:300;letter-spacing:-2px">${s.clock || "03:12"}</div></div>`;
+    s.notes.forEach(([ic, app, txt], i) => {
+      const k = i === 0 ? 1 : back((t - i * 0.45) / 0.3);
+      if (k <= 0) return;
+      h += `<div class="abs" style="left:78px;width:384px;top:${(s.title ? 70 : 0) + 170 + i * 92}px;opacity:${clamp(k)};transform:translateY(${(1 - k) * -40}px) scale(${0.9 + 0.1 * k});background:rgba(255,255,255,.93);color:#111;border-radius:22px;padding:12px 14px;display:flex;gap:12px;align-items:center;box-shadow:0 10px 30px rgba(0,0,0,.4)">
+        <div style="width:46px;height:46px;border-radius:12px;display:grid;place-items:center;font-size:26px;background:linear-gradient(135deg,#8b5cf6,#ec4899)">${ic}</div>
+        <div style="flex:1;min-width:0"><div style="font-size:15px;font-weight:700;color:#555">${app}</div><div style="font-size:19px;font-weight:800;line-height:1.15">${txt}</div></div></div>`;
+    });
+    if (s.note) h += `<div class="abs" style="left:0;right:0;top:${(s.title ? 70 : 0) + 575}px;text-align:center;font-size:15px;color:rgba(255,255,255,.55)">${s.note}</div>`;
+    return h;
+  },
+  // Accroche « question » : gros texte noir sur fond jaune plein, rien d'autre
+  bold(t, s) {
+    const shake = t < 0.35 ? Math.sin(t * 70) * (0.35 - t) * 10 : 0;
+    return `<div class="title" style="top:${s.top ?? 60}px;left:30px;right:30px;font-size:${s.size || 64}px;color:#111;transform:translateX(${shake}px)">${s.lines.join("<br>")}</div>`;
   },
   // Série « Si j'étais… » : métier en gros + promesse qui tombe
   metier(t, s, tone) {
@@ -245,7 +267,7 @@ const S = {
     h += `<div class="title" style="top:250px;font-size:62px;opacity:${clamp(k)};text-transform:none">Équipia</div>`;
     h += `<div class="title" style="top:330px;font-size:22px;opacity:${ease((t - t0 - 0.3) / 0.3)};text-transform:none;font-weight:700;color:#c4b5fd">${s.tagline || "7 agents IA pour ta boîte"}</div>`;
     const b = back((t - cue(s.link || "lien") + 0.05) / 0.35);
-    h += `<div class="pill" style="top:410px;transform:translateX(-50%) scale(${b});background:#fff;color:#111;font-size:24px;box-shadow:0 0 30px rgba(255,255,255,.4)">👉 Lien dans la bio</div>`;
+    h += `<div class="pill" style="top:410px;transform:translateX(-50%) scale(${b});background:#fff;color:#111;font-size:24px;box-shadow:0 0 30px rgba(255,255,255,.4)">${STORY.ctaText || "👉 Lien dans la bio"}</div>`;
     TEAM.forEach(([c, ic], i) => { h += robot({ x: 60 + i * 70, y: 540, s: 0.42, color: c, t, icon: ic }); });
     return h;
   },
@@ -258,7 +280,7 @@ function render(t) {
   if (i < 0) i = 0;
   const sc = scenes[i], prev = scenes[Math.max(0, i - 1)];
   const tone = TONES[sc.tone || "violet"], ptone = TONES[prev.tone || "violet"];
-  let h = background(t, mix(ptone[0], tone[0], (t - sc.t0) / 0.5));
+  let h = sc.type === "bold" ? `<div class="abs" style="inset:0;background:#facc15"></div>` : background(t, mix(ptone[0], tone[0], (t - sc.t0) / 0.5));
   h += `<div class="abs" style="inset:0;transform:translateY(105px) scale(1.04);transform-origin:270px 300px">`;
   h += `<div class="abs" style="inset:0;top:100px">${S[sc.type](t, sc, tone)}</div>`;
   h += `</div>`;
@@ -267,6 +289,11 @@ function render(t) {
   if (STORY.callout && i === 0) {
     const pu = 1 + Math.abs(Math.sin(t * 5)) * 0.04;
     h += `<div class="pill" style="top:120px;transform:translateX(-50%) scale(${pu});background:#facc15;color:#111;font-size:32px;font-weight:900;white-space:nowrap;box-shadow:0 0 34px rgba(250,204,21,.7)">${STORY.callout}</div>`;
+  }
+  // Bulle façon commentaire TikTok : pousse à commenter en plein milieu de la vidéo
+  if (STORY.ask && t >= cue(STORY.ask.at) && t < cue(STORY.ask.at) + 3) {
+    const k = back((t - cue(STORY.ask.at)) / 0.3);
+    h += `<div class="abs" style="left:40px;right:40px;top:40px;transform:scale(${k});transform-origin:30px 0;background:#fff;color:#111;border-radius:22px;padding:14px 18px;font-weight:800;font-size:24px;line-height:1.2;box-shadow:0 10px 40px rgba(0,0,0,.5)">💬 ${STORY.ask.text}</div>`;
   }
   const fl = scenes.slice(1).reduce((m, s) => Math.max(m, 1 - Math.abs(t - s.t0) / 0.06), 0);
   if (fl > 0) h += `<div class="abs" style="inset:0;background:#fff;opacity:${fl * 0.35}"></div>`;
@@ -279,6 +306,7 @@ function sfx() {
     const t0 = i === 0 ? 0 : cue(s.at);
     if (i) out.whoosh.push(Math.max(0, t0 - 0.1));
     for (const it of s.items || []) out.pop.push(cue(it[it.length - 1]));
+    (s.notes || []).forEach((_, k) => out.pop.push(k * 0.45));
     for (const it of s.results || []) out.pop.push(cue(it[2]));
     if (s.q) out.pop.push(cue(s.q[1]));
     for (const a of s.a || []) out.pop.push(cue(a[1]));

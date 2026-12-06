@@ -10,6 +10,7 @@ const PREVIEW = process.argv[4] === "preview";
 const FPS = 30, WORKERS = 4;
 const words = JSON.parse(fs.readFileSync(path.join(DIR, "words.json"), "utf8"));
 const story = fs.readFileSync(path.join(DIR, "story.json"), "utf8");
+const CUT = JSON.parse(story).cut; // coupe la voix à cet instant (ex. retirer « lien dans la bio »)
 const DURATION = Math.ceil((words[words.length - 1][2] + 1.6) * 10) / 10;
 
 async function page(b) {
@@ -65,7 +66,7 @@ async function page(b) {
     }
   const mix = path.join(DIR, "mix.wav");
   execFileSync("ffmpeg", ["-v", "error", "-y", ...inputs, "-filter_complex",
-    `${parts.join(";")};[0:a]apad[v];[v]${labels.join("")}amix=inputs=${n}:normalize=0:duration=first[a]`,
+    `${parts.join(";")};[0:a]${CUT ? `atrim=0:${CUT},afade=t=out:st=${CUT - 0.08}:d=0.08,` : ""}apad[v];[v]${labels.join("")}amix=inputs=${n}:normalize=0:duration=first[a]`,
     "-map", "[a]", "-t", String(DURATION), mix]);
   execFileSync("ffmpeg", ["-v", "error", "-y", "-framerate", String(FPS), "-i", path.join(out, "f%05d.jpg"), "-i", mix,
     "-af", "loudnorm=I=-14:TP=-1.5:LRA=11", "-c:v", "libx264", "-crf", "18", "-pix_fmt", "yuv420p",
