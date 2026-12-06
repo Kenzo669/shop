@@ -204,11 +204,11 @@ Règle : chaque légende finit par « Commente GO si tu veux en savoir plus 👇
 | tva | TVA, déclarations, délais ⏰ Marc te dit quoi faire et quand. Commente GO si tu veux en savoir plus 👇 |
 | temps | Combien d'heures tu perds en admin chaque semaine ? ⏳ Commente GO si tu veux en savoir plus 👇 |
 | si-* | Légende « Si j'étais… » puis : « Commente GO si tu veux en savoir plus 👇 Et quel métier je fais ensuite ? 👇 » |
-| jaune-marge | Tu vends à 30 €… il te reste combien ? 🤔 Écris ton chiffre 👇 Commente GO, je t'envoie le calcul exact en DM 📩 |
-| jaune-impaye | Un client te doit de l'argent ? Il te doit combien ? 👇 Commente GO, je t'envoie les 3 messages qui font payer en DM 📩 |
-| jaune-tarif | Indépendant : ton tarif est sûrement trop bas. Tu factures combien de l'heure ? 👇 Commente GO, je te calcule ton vrai tarif en DM 📩 |
-| jaune-heures | Combien d'heures de paperasse par semaine ? Sois honnête 👀 👇 Commente GO, je t'explique comment en récupérer la moitié en DM 📩 |
-| jaune-restaurant | Restaurateurs : combien de soirs par semaine tu fais la compta après le service ? 👇 Commente GO, je te dis les 3 trucs à arrêter de faire toi-même en DM 📩 |
-| jaune-lancer-drop | Tu veux te lancer en drop ? T'en es où : idée, produit trouvé ou boutique en ligne ? 👇 Commente GO, je t'envoie le plan étape par étape en DM 📩 |
+| jaune-marge | Tu vends à 30 €… il te reste combien ? 🤔 Écris ton chiffre 👇 Commente GO, je t'envoie gratuitement le calcul exact en DM 📩 |
+| jaune-impaye | Un client te doit de l'argent ? Il te doit combien ? 👇 Commente GO, je t'envoie gratuitement les 3 messages qui font payer en DM 📩 |
+| jaune-tarif | Indépendant : ton tarif est sûrement trop bas. Tu factures combien de l'heure ? 👇 Commente GO, je te calcule gratuitement ton vrai tarif en DM 📩 |
+| jaune-heures | Combien d'heures de paperasse par semaine ? Sois honnête 👀 👇 Commente GO, je t'explique gratuitement comment en récupérer la moitié en DM 📩 |
+| jaune-restaurant | Restaurateurs : combien de soirs par semaine tu fais la compta après le service ? 👇 Commente GO, je te dis gratuitement les 3 trucs à arrêter de faire toi-même en DM 📩 |
+| jaune-lancer-drop | Tu veux te lancer en drop ? T'en es où : idée, produit trouvé ou boutique en ligne ? 👇 Commente GO, je t'envoie gratuitement le plan étape par étape en DM 📩 |
 
 Commentaire à épingler (toutes les vidéos) : « Commente GO si tu veux en savoir plus 👇 »
