@@ -1,5 +1,5 @@
 {
- "duration": 12.0,
+ "duration": 20.0,
  "beats": [
   {
    "at": 0,
@@ -11,36 +11,44 @@
    "size": 72
   },
   {
-   "at": 1.8,
+   "at": 1.92,
    "lines": [
     "Il te reste",
     "combien",
     "dans la poche ?"
    ],
    "size": 66,
-   "bubble": "Écris ton chiffre en commentaire 👇"
+   "bubble": "Écris ton chiffre en commentaire 👇",
+   "bubbleAt": 3.76
   },
   {
-   "at": 4.6,
+   "at": 5.6,
    "lines": [
     "Fournisseur.",
     "Pub.",
     "Frais de paiement.",
     "Retours."
    ],
-   "size": 58
+   "size": 58,
+   "lineAt": [
+    5.6,
+    6.72,
+    7.44,
+    8.48
+   ]
   },
   {
-   "at": 6.8,
+   "at": 9.44,
    "lines": [
     "Parfois",
     "moins de 3 €."
    ],
    "size": 72,
-   "sub": "Et parfois… moins que zéro."
+   "sub": "Et parfois… moins que zéro.",
+   "subAt": 12.08
   },
   {
-   "at": 9.0,
+   "at": 14.4,
    "lines": [
     "Commente",
     "GO"
@@ -50,5 +58,6 @@
    "bubble": "GO",
    "btop": 660
   }
- ]
+ ],
+ "voice": "/tmp/claude-0/-home-user-shop/043492fc-2754-5586-8b87-8b912f8c1231/scratchpad/jaune2/marge.mp3"
 }

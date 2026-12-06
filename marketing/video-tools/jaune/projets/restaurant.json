@@ -1,5 +1,5 @@
 {
- "duration": 12.0,
+ "duration": 17.6,
  "beats": [
   {
    "at": 0,
@@ -10,7 +10,7 @@
    "size": 72
   },
   {
-   "at": 1.6,
+   "at": 1.12,
    "lines": [
     "Tu finis",
     "le service…",
@@ -18,20 +18,22 @@
     "encore la compta ?"
    ],
    "size": 62,
-   "sub": "Commandes. Factures. Planning. Mails."
+   "sub": "Commandes. Factures. Planning. Mails.",
+   "subAt": 4.16
   },
   {
-   "at": 4.4,
+   "at": 7.68,
    "lines": [
     "Combien",
     "de soirs",
     "par semaine ?"
    ],
    "size": 70,
-   "bubble": "Écris ton chiffre 👇"
+   "bubble": "Écris ton chiffre 👇",
+   "bubbleAt": 9.12
   },
   {
-   "at": 6.8,
+   "at": 10.88,
    "lines": [
     "Il y a 3 trucs",
     "que tu peux",
@@ -41,7 +43,7 @@
    "size": 60
   },
   {
-   "at": 9.0,
+   "at": 13.68,
    "lines": [
     "Commente",
     "GO"
@@ -51,5 +53,6 @@
    "bubble": "GO",
    "btop": 660
   }
- ]
+ ],
+ "voice": "/tmp/claude-0/-home-user-shop/043492fc-2754-5586-8b87-8b912f8c1231/scratchpad/jaune2/restaurant.mp3"
 }

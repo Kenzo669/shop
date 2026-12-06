@@ -1,5 +1,5 @@
 {
- "duration": 11.8,
+ "duration": 17.2,
  "beats": [
   {
    "at": 0,
@@ -11,7 +11,7 @@
    "size": 72
   },
   {
-   "at": 1.8,
+   "at": 1.68,
    "lines": [
     "N'écris SURTOUT pas",
     "« petit rappel »"
@@ -19,25 +19,27 @@
    "size": 60
   },
   {
-   "at": 3.8,
+   "at": 4.16,
    "lines": [
     "Il y a 3 messages",
     "qui font payer."
    ],
    "size": 64,
-   "sub": "Gentil. Puis ferme. Puis très clair."
+   "sub": "Gentil. Puis ferme. Puis très clair.",
+   "subAt": 6.16
   },
   {
-   "at": 6.4,
+   "at": 9.6,
    "lines": [
     "Il te doit",
     "combien, toi ?"
    ],
    "size": 72,
-   "bubble": "Dis-le en commentaire 👇"
+   "bubble": "Dis-le en commentaire 👇",
+   "bubbleAt": 10.98
   },
   {
-   "at": 8.8,
+   "at": 12.08,
    "lines": [
     "Commente",
     "GO"
@@ -47,5 +49,6 @@
    "bubble": "GO",
    "btop": 660
   }
- ]
+ ],
+ "voice": "/tmp/claude-0/-home-user-shop/043492fc-2754-5586-8b87-8b912f8c1231/scratchpad/jaune2/impaye.mp3"
 }

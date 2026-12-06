@@ -17,11 +17,15 @@ function render(t) {
   const b = B.beats[Math.max(0, i)];
   const k = i <= 0 ? 1 : back((t - b.at) / 0.25); // 1re phrase déjà là à la 1re image
   const shake = t - b.at < 0.3 ? Math.sin(t * 70) * (0.3 - (t - b.at)) * 12 : 0;
-  const sk = i <= 0 ? 1 : clamp((t - b.at - 0.4) / 0.2);
+  const sa = b.subAt ?? b.at + 0.4, sk = i <= 0 && !b.subAt ? 1 : clamp((t - sa) / 0.2);
   let h = `<div style="position:absolute;left:34px;right:34px;top:${b.top ?? 240}px;transform:translateX(${shake}px) scale(${0.85 + 0.15 * k})">
-    <div class="t" style="position:static;font-size:${b.size || 62}px">${b.lines.join("<br>")}</div>
+    <div class="t" style="position:static;font-size:${b.size || 62}px">${b.lines.map((l, j) => { const la = b.lineAt ? b.lineAt[j] : b.at; const lk = j === 0 || !b.lineAt ? 1 : back((t - la) / 0.2); return `<span style="display:inline-block;opacity:${t >= la - 0.02 ? 1 : 0};transform:scale(${t >= la ? lk : 0.6})">${l}</span>`; }).join("<br>")}</div>
     ${b.sub ? `<div class="t" style="position:static;margin-top:22px;font-size:30px;text-transform:none;font-weight:800;opacity:${sk}">${b.sub}</div>` : ""}</div>`;
-  if (b.bubble) h += `<div class="b" style="top:${b.btop ?? 640}px;transform:scale(${back((t - b.at - 0.5) / 0.3)})">💬 ${b.bubble}</div>`;
+  if (b.bubble) h += `<div class="b" style="top:${b.btop ?? 640}px;transform:scale(${back((t - (b.bubbleAt ?? b.at + 0.5)) / 0.3)})">💬 ${b.bubble}</div>`;
+  // flash blanc à chaque nouvelle phrase + léger zoom continu
+  const fl = i > 0 ? clamp(1 - (t - b.at) / 0.12) : 0;
+  h = `<div style="position:absolute;inset:0;transform:scale(${1 + (t - b.at) * 0.012})">${h}</div>`;
+  if (fl > 0) h += `<div style="position:absolute;inset:0;background:#fff;opacity:${fl * 0.7}"></div>`;
   // barre de progression : donne envie de voir la fin
   h += `<div style="position:absolute;left:0;bottom:0;height:10px;width:${(t / B.duration) * 540}px;background:#111"></div>`;
   document.getElementById("s").innerHTML = h;

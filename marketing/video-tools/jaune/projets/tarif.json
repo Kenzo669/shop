@@ -1,5 +1,5 @@
 {
- "duration": 11.8,
+ "duration": 16.4,
  "beats": [
   {
    "at": 0,
@@ -10,7 +10,7 @@
    "size": 64
   },
   {
-   "at": 1.6,
+   "at": 1.04,
    "lines": [
     "Ton tarif",
     "est sûrement",
@@ -19,27 +19,33 @@
    "size": 72
   },
   {
-   "at": 3.6,
+   "at": 2.96,
    "lines": [
     "Charges.",
     "Vacances.",
     "Heures pas facturées."
    ],
    "size": 60,
-   "sub": "Tout ça, tu l'oublies dans ton prix."
+   "sub": "Tout ça, tu l'oublies dans ton prix.",
+   "lineAt": [
+    3.92,
+    4.52,
+    5.52
+   ]
   },
   {
-   "at": 6.4,
+   "at": 7.28,
    "lines": [
     "Tu factures",
     "combien",
     "de l'heure ?"
    ],
    "size": 72,
-   "bubble": "Ton métier + ton tarif en commentaire 👇"
+   "bubble": "Ton métier + ton tarif en commentaire 👇",
+   "bubbleAt": 9.2
   },
   {
-   "at": 8.8,
+   "at": 11.68,
    "lines": [
     "Commente",
     "GO"
@@ -49,5 +55,6 @@
    "bubble": "GO",
    "btop": 660
   }
- ]
+ ],
+ "voice": "/tmp/claude-0/-home-user-shop/043492fc-2754-5586-8b87-8b912f8c1231/scratchpad/jaune2/tarif.mp3"
 }

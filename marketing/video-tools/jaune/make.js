@@ -19,8 +19,10 @@ const OUT = path.resolve(process.argv[3]), FPS = 30;
   // musique originale + bruitages (libres de droits)
   const wav = path.join(dir, "music.wav");
   execFileSync("python3", [path.join(__dirname, "music.py"), process.argv[2], wav]);
-  execFileSync("ffmpeg", ["-v", "error", "-y", "-framerate", String(FPS), "-i", path.join(dir, "f%05d.jpg"), "-i", wav,
-    "-af", "loudnorm=I=-14:TP=-1.5:LRA=11", "-c:v", "libx264", "-crf", "18", "-pix_fmt", "yuv420p", "-c:a", "aac", "-b:a", "192k", "-ar", "44100", "-shortest", "-movflags", "+faststart", OUT]);
+  const voice = beats.voice ? ["-i", path.resolve(path.dirname(process.argv[2]), beats.voice)] : [];
+  const af = beats.voice ? ["-filter_complex", "[1:a]volume=0.35[s];[2:a][s]amix=inputs=2:normalize=0:duration=longest,loudnorm=I=-14:TP=-1.5:LRA=11[a]", "-map", "0:v", "-map", "[a]"] : ["-af", "loudnorm=I=-14:TP=-1.5:LRA=11"];
+  execFileSync("ffmpeg", ["-v", "error", "-y", "-framerate", String(FPS), "-i", path.join(dir, "f%05d.jpg"), "-i", wav, ...voice,
+    ...af, "-c:v", "libx264", "-crf", "18", "-pix_fmt", "yuv420p", "-c:a", "aac", "-b:a", "192k", "-ar", "44100", "-shortest", "-movflags", "+faststart", OUT]);
   fs.rmSync(dir, { recursive: true, force: true });
   console.log("vidéo :", OUT, beats.duration + "s");
 })();

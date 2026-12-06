@@ -53,7 +53,7 @@ CH = [(220.0, [220.0, 261.6, 329.6]), (174.6, [174.6, 220.0, 261.6]), (130.8, [2
 bar = 4 * beat
 k = 0
 t = 0.0
-while t < DUR:
+while t < DUR and not B.get("voice"):  # avec voix : pas de musique, juste les bruitages
     root, chord = CH[k % 4]
     add(pad(chord, bar), t, 0.10)
     add(bass(root / 4, beat * 1.5), t, 0.45)
@@ -78,7 +78,8 @@ add(hit, 0, 0.6)
 for b in B["beats"][1:]:
     add(whoosh, max(0, b["at"] - 0.12), 0.45)
 for b in B["beats"]:
-    if b.get("bubble"): add(pop, b["at"] + 0.5, 0.5)
+    if b.get("bubble"): add(pop, b.get("bubbleAt", b["at"] + 0.5), 0.5)
+    for la in (b.get("lineAt") or [])[1:]: add(pop, la, 0.4)
 add(hit, B["beats"][-1]["at"], 0.5)
 
 # fondu de sortie, normalisation

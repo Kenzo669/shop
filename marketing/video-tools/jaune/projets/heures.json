@@ -1,5 +1,5 @@
 {
- "duration": 11.8,
+ "duration": 15.8,
  "beats": [
   {
    "at": 0,
@@ -12,26 +12,33 @@
    "sub": "par semaine"
   },
   {
-   "at": 2.2,
+   "at": 2.8,
    "lines": [
     "Mails.",
     "Factures.",
     "Devis.",
     "Relances."
    ],
-   "size": 66
+   "size": 66,
+   "lineAt": [
+    3.04,
+    3.92,
+    5.04,
+    6.0
+   ]
   },
   {
-   "at": 4.4,
+   "at": 7.08,
    "lines": [
     "Écris",
     "ton chiffre"
    ],
    "size": 72,
-   "bubble": "Sois honnête 👀👇"
+   "bubble": "Sois honnête 👀👇",
+   "bubbleAt": 8.68
   },
   {
-   "at": 6.8,
+   "at": 9.6,
    "lines": [
     "Je te montre",
     "comment en",
@@ -40,7 +47,7 @@
    "size": 64
   },
   {
-   "at": 8.8,
+   "at": 12.0,
    "lines": [
     "Commente",
     "GO"
@@ -50,5 +57,6 @@
    "bubble": "GO",
    "btop": 660
   }
- ]
+ ],
+ "voice": "/tmp/claude-0/-home-user-shop/043492fc-2754-5586-8b87-8b912f8c1231/scratchpad/jaune2/heures.mp3"
 }

@@ -1,5 +1,5 @@
 {
- "duration": 12.0,
+ "duration": 20.0,
  "beats": [
   {
    "at": 0,
@@ -11,7 +11,7 @@
    "size": 72
   },
   {
-   "at": 1.6,
+   "at": 1.36,
    "lines": [
     "Ne commence",
     "SURTOUT pas",
@@ -20,26 +20,33 @@
    "size": 64
   },
   {
-   "at": 3.8,
+   "at": 3.68,
    "lines": [
     "1. Le produit",
     "2. La vraie marge",
     "3. La boutique"
    ],
    "size": 56,
-   "sub": "Dans cet ordre. Pas l'inverse."
+   "sub": "Dans cet ordre. Pas l'inverse.",
+   "lineAt": [
+    3.68,
+    5.28,
+    7.0
+   ],
+   "subAt": 8.24
   },
   {
-   "at": 6.6,
+   "at": 9.12,
    "lines": [
     "T'en es où,",
     "toi ?"
    ],
    "size": 72,
-   "bubble": "Idée · Produit trouvé · Boutique en ligne 👇"
+   "bubble": "Idée · Produit trouvé · Boutique en ligne 👇",
+   "bubbleAt": 13.7
   },
   {
-   "at": 9.0,
+   "at": 15.04,
    "lines": [
     "Commente",
     "GO"
@@ -49,5 +56,6 @@
    "bubble": "GO",
    "btop": 660
   }
- ]
+ ],
+ "voice": "/tmp/claude-0/-home-user-shop/043492fc-2754-5586-8b87-8b912f8c1231/scratchpad/jaune2/lancer-drop.mp3"
 }
