@@ -1,0 +1,20 @@
+{
+  "shot": 5,
+  "duration": 45,
+  "items": [
+    {"at": 0,    "end": 5,  "type": "action", "text": "patron appelle"},
+    {"at": 1.6,  "end": 5,  "type": "bubble", "who": "Patron 📞", "text": "T'es trop lent… t'es viré !", "side": "r"},
+    {"at": 5.2,  "end": 10, "type": "action", "text": "il lui reste 37 €"},
+    {"at": 10.2, "end": 15, "type": "action", "text": "découvre Équipia"},
+    {"at": 15.2, "end": 20, "type": "action", "text": "trouve son produit"},
+    {"at": 20.2, "end": 25, "type": "action", "text": "travaille jour et nuit"},
+    {"at": 25.2, "end": 30, "type": "action", "text": "première vente"},
+    {"at": 26.2, "end": 30, "type": "notif",  "text": "🛒 Nouvelle commande"},
+    {"at": 30.2, "end": 35, "type": "action", "text": "1 an plus tard"},
+    {"at": 35.3, "end": 40, "type": "bubble", "who": "Son pote", "text": "Frère, comment t'as fait ?!", "side": "l"},
+    {"at": 37.0, "end": 40, "type": "bubble", "who": "Léo", "text": "Je fais du drop.", "side": "r"},
+    {"at": 38.5, "end": 40, "type": "bubble", "who": "Son pote", "text": "Aide-moi !", "side": "l"},
+    {"at": 40.3, "end": 45, "type": "bubble", "who": "Léo", "text": "Va sur Équipia.", "side": "r"},
+    {"at": 42.0, "end": 45, "type": "cta",    "text": "Commente GO si tu veux que je te montre ↓"}
+  ]
+}

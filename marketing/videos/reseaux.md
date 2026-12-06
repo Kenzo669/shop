@@ -72,6 +72,7 @@ Format : **titre YouTube Shorts** · hashtags YouTube · hashtags Instagram · h
 | equipia-jaune-heures | Combien d'heures de paperasse par semaine ? | #shorts #entrepreneur #productivite | #entrepreneur #paperasse #productivite #independant #administratif | #entrepreneur #paperasse #productivite #independant |
 | equipia-jaune-restaurant | T'as un restaurant ? Regarde ça | #shorts #restaurant #restaurateur | #restaurant #restaurateur #restauration #cuisine #entrepreneur | #restaurant #restaurateur #restauration #cuisine |
 | equipia-jaune-lancer-drop | Tu veux te lancer en drop ? Fais-le dans cet ordre | #shorts #dropshipping #ecommerce | #dropshipping #ecommerce #businessenligne #shopify #entrepreneur | #dropshipping #ecommerce #shopify #businessenligne |
+| equipia-pixar-leo | Viré, 37 € sur le compte… 1 an plus tard | #shorts #dropshipping #histoire | #dropshipping #business #motivation #ia #entrepreneur | #dropshipping #business #ia #motivation |
 
 ---
 

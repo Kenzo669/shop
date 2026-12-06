@@ -210,5 +210,6 @@ Règle : chaque légende finit par « Commente GO si tu veux en savoir plus 👇
 | jaune-heures | Combien d'heures de paperasse par semaine ? Sois honnête 👀 👇 Commente GO, je t'explique gratuitement comment en récupérer la moitié en DM 📩 |
 | jaune-restaurant | Restaurateurs : combien de soirs par semaine tu fais la compta après le service ? 👇 Commente GO, je te dis gratuitement les 3 trucs à arrêter de faire toi-même en DM 📩 |
 | jaune-lancer-drop | Tu veux te lancer en drop ? T'en es où : idée, produit trouvé ou boutique en ligne ? 👇 Commente GO, je t'envoie gratuitement le plan étape par étape en DM 📩 |
+| pixar-leo | Viré, 37 € sur le compte… et un an plus tard 👀 (histoire fictive, faite avec l'IA) Tu veux savoir comment il a fait ? Commente GO, je t'explique gratuitement en DM 📩 |
 
 Commentaire à épingler (toutes les vidéos) : « Commente GO si tu veux en savoir plus 👇 »

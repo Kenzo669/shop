@@ -113,3 +113,15 @@ Règles :
 > Top ! C'est Équipia : equipia.eu. Crée ton compte, et dis-moi quand c'est fait : je te dis par quoi commencer pour [son métier].
 
 Puis : vérifier qu'il a créé son compte (le lendemain), et lui demander ce qui le bloque s'il n'a pas continué.
+
+## Vidéo « pixar-leo » (histoire IA)
+
+**Message 1**
+> Merci pour ton GO 🙌 Ce que Léo a fait, dans l'ordre :
+> 1) Un seul produit qui règle un problème (lui : une lampe de bureau).
+> 2) La vraie marge calculée AVANT de lancer : fournisseur + livraison + frais + pub + retours.
+> 3) Une boutique simple, une page produit.
+> 4) 3 petites pubs, on garde la meilleure.
+> Et toi, t'en es où : juste l'idée, ou t'as déjà un produit en tête ?
+
+**Message 2 (avec sa réponse)** : comme « lancer-drop » (conseil pour son étape, puis « j'ai un outil qui fait ce parcours avec toi… tu veux voir ? »).

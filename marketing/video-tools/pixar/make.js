@@ -1,0 +1,34 @@
+// Histoire IA : clips c1.mp4…cN.mp4 + textes « *action* » et bulles par-dessus.
+// node make.js <story.json> <dossier_clips> <sortie.mp4>
+const { chromium } = require("playwright");
+const { execFileSync } = require("child_process");
+const fs = require("fs"), path = require("path"), os = require("os");
+const [storyPath, clipsDir, outArg] = process.argv.slice(2);
+const S = JSON.parse(fs.readFileSync(storyPath, "utf8")), OUT = path.resolve(outArg), FPS = 30;
+const n = Math.round(S.duration / S.shot);
+(async () => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), "pixar-"));
+  const b = await chromium.launch();
+  const ctx = await b.newContext({ viewport: { width: 540, height: 960 }, deviceScaleFactor: 2 });
+  await ctx.addInitScript(`window.__STORY=${JSON.stringify(S)};`);
+  const p = await ctx.newPage();
+  await p.goto("file://" + path.join(__dirname, "template.html"));
+  for (let f = 0; f < S.duration * FPS; f++) {
+    await p.evaluate((t) => window.render(t), f / FPS);
+    await p.screenshot({ path: path.join(dir, `o${String(f).padStart(5, "0")}.png`), omitBackground: true });
+  }
+  await b.close();
+  const wav = path.join(dir, "sfx.wav");
+  execFileSync("python3", [path.join(__dirname, "sfx.py"), storyPath, wav]);
+  const ins = [], fc = [];
+  for (let i = 0; i < n; i++) {
+    ins.push("-i", path.join(clipsDir, `c${i + 1}.mp4`));
+    fc.push(`[${i}:v]scale=1080:1920:force_original_aspect_ratio=increase,crop=1080:1920,fps=${FPS},trim=0:${S.shot},setpts=PTS-STARTPTS,setsar=1[v${i}]`);
+  }
+  fc.push(`${[...Array(n).keys()].map((i) => `[v${i}]`).join("")}concat=n=${n}:v=1:a=0[bg]`, `[bg][${n}:v]overlay=0:0:format=auto[v]`, `[${n + 1}:a]loudnorm=I=-14:TP=-1.5:LRA=11[a]`);
+  execFileSync("ffmpeg", ["-v", "error", "-y", ...ins, "-framerate", String(FPS), "-i", path.join(dir, "o%05d.png"), "-i", wav,
+    "-filter_complex", fc.join(";"), "-map", "[v]", "-map", "[a]", "-c:v", "libx264", "-crf", "18", "-pix_fmt", "yuv420p",
+    "-c:a", "aac", "-b:a", "192k", "-ar", "44100", "-t", String(S.duration), "-movflags", "+faststart", OUT]);
+  fs.rmSync(dir, { recursive: true, force: true });
+  console.log("vidéo :", OUT, S.duration + "s");
+})();
