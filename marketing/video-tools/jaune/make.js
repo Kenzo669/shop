@@ -16,9 +16,11 @@ const OUT = path.resolve(process.argv[3]), FPS = 30;
     await p.screenshot({ path: path.join(dir, `f${String(f).padStart(5, "0")}.jpg`), type: "jpeg", quality: 92 });
   }
   await b.close();
-  // piste silencieuse : le son tendance s'ajoute dans TikTok / Instagram
-  execFileSync("ffmpeg", ["-v", "error", "-y", "-framerate", String(FPS), "-i", path.join(dir, "f%05d.jpg"), "-f", "lavfi", "-i", "anullsrc=r=44100:cl=stereo",
-    "-c:v", "libx264", "-crf", "18", "-pix_fmt", "yuv420p", "-c:a", "aac", "-shortest", "-movflags", "+faststart", OUT]);
+  // musique originale + bruitages (libres de droits)
+  const wav = path.join(dir, "music.wav");
+  execFileSync("python3", [path.join(__dirname, "music.py"), process.argv[2], wav]);
+  execFileSync("ffmpeg", ["-v", "error", "-y", "-framerate", String(FPS), "-i", path.join(dir, "f%05d.jpg"), "-i", wav,
+    "-af", "loudnorm=I=-14:TP=-1.5:LRA=11", "-c:v", "libx264", "-crf", "18", "-pix_fmt", "yuv420p", "-c:a", "aac", "-b:a", "192k", "-ar", "44100", "-shortest", "-movflags", "+faststart", OUT]);
   fs.rmSync(dir, { recursive: true, force: true });
   console.log("vidéo :", OUT, beats.duration + "s");
 })();
