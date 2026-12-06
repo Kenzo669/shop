@@ -66,6 +66,10 @@ Format : **titre YouTube Shorts** · hashtags YouTube · hashtags Instagram · h
 | equipia-si-nettoyage | Si j'avais une boîte de nettoyage, je chercherais plus jamais de clients | #shorts #nettoyage #entrepreneur | #nettoyage #entreprisedenettoyage #proprete #entrepreneur #menage | #nettoyage #proprete #entrepreneur #sijetais |
 | equipia-si-vtc | Si j'étais chauffeur VTC, je dépendrais plus des applis | #shorts #vtc #chauffeurvtc | #vtc #chauffeurvtc #taxi #independant #chauffeur | #vtc #chauffeurvtc #taxi #sijetais |
 | equipia-si-photographe | Si j'étais photographe, j'aurais des mariages toute l'année | #shorts #photographe #mariage | #photographe #photographemariage #mariage #freelance #photographie | #photographe #mariage #photographie #sijetais |
+| equipia-jaune-marge | Tu vends à 30 €… il te reste combien ? | #shorts #dropshipping #ecommerce | #dropshipping #ecommerce #marge #businessenligne #entrepreneur | #dropshipping #ecommerce #marge #businessenligne |
+| equipia-jaune-impaye | Un client te doit de l'argent ? Fais ça | #shorts #impayes #freelance | #impayes #facture #freelance #independant #entrepreneur | #impayes #facture #freelance #independant |
+| equipia-jaune-tarif | Indépendant : ton tarif est trop bas | #shorts #independant #freelance | #independant #freelance #tarif #entrepreneur #autoentrepreneur | #independant #freelance #tarif #entrepreneur |
+| equipia-jaune-heures | Combien d'heures de paperasse par semaine ? | #shorts #entrepreneur #productivite | #entrepreneur #paperasse #productivite #independant #administratif | #entrepreneur #paperasse #productivite #independant |
 
 ---
 

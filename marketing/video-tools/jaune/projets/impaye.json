@@ -1,0 +1,51 @@
+{
+ "duration": 11.8,
+ "beats": [
+  {
+   "at": 0,
+   "lines": [
+    "Un client",
+    "te doit",
+    "de l'argent ?"
+   ],
+   "size": 72
+  },
+  {
+   "at": 1.8,
+   "lines": [
+    "N'écris SURTOUT pas",
+    "« petit rappel »"
+   ],
+   "size": 60
+  },
+  {
+   "at": 3.8,
+   "lines": [
+    "Il y a 3 messages",
+    "qui font payer."
+   ],
+   "size": 64,
+   "sub": "Gentil. Puis ferme. Puis très clair."
+  },
+  {
+   "at": 6.4,
+   "lines": [
+    "Il te doit",
+    "combien, toi ?"
+   ],
+   "size": 72,
+   "bubble": "Dis-le en commentaire 👇"
+  },
+  {
+   "at": 8.8,
+   "lines": [
+    "Commente",
+    "GO"
+   ],
+   "size": 78,
+   "sub": "je t'envoie les 3 messages en DM, prêts à copier",
+   "bubble": "GO",
+   "btop": 660
+  }
+ ]
+}

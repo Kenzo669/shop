@@ -1,0 +1,54 @@
+{
+ "duration": 12.0,
+ "beats": [
+  {
+   "at": 0,
+   "lines": [
+    "Tu vends",
+    "un produit",
+    "à 30 € ?"
+   ],
+   "size": 72
+  },
+  {
+   "at": 1.8,
+   "lines": [
+    "Il te reste",
+    "combien",
+    "dans la poche ?"
+   ],
+   "size": 66,
+   "bubble": "Écris ton chiffre en commentaire 👇"
+  },
+  {
+   "at": 4.6,
+   "lines": [
+    "Fournisseur.",
+    "Pub.",
+    "Frais de paiement.",
+    "Retours."
+   ],
+   "size": 58
+  },
+  {
+   "at": 6.8,
+   "lines": [
+    "Parfois",
+    "moins de 3 €."
+   ],
+   "size": 72,
+   "sub": "Et parfois… moins que zéro."
+  },
+  {
+   "at": 9.0,
+   "lines": [
+    "Commente",
+    "GO"
+   ],
+   "size": 78,
+   "sub": "je t'envoie en DM le calcul exact de ta vraie marge",
+   "bubble": "GO",
+   "btop": 660
+  }
+ ]
+}

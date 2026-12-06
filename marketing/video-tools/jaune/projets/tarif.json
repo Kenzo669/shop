@@ -1,0 +1,53 @@
+{
+ "duration": 11.8,
+ "beats": [
+  {
+   "at": 0,
+   "lines": [
+    "T'es",
+    "indépendant ?"
+   ],
+   "size": 64
+  },
+  {
+   "at": 1.6,
+   "lines": [
+    "Ton tarif",
+    "est sûrement",
+    "trop bas."
+   ],
+   "size": 72
+  },
+  {
+   "at": 3.6,
+   "lines": [
+    "Charges.",
+    "Vacances.",
+    "Heures pas facturées."
+   ],
+   "size": 60,
+   "sub": "Tout ça, tu l'oublies dans ton prix."
+  },
+  {
+   "at": 6.4,
+   "lines": [
+    "Tu factures",
+    "combien",
+    "de l'heure ?"
+   ],
+   "size": 72,
+   "bubble": "Ton métier + ton tarif en commentaire 👇"
+  },
+  {
+   "at": 8.8,
+   "lines": [
+    "Commente",
+    "GO"
+   ],
+   "size": 78,
+   "sub": "je te calcule ton vrai tarif en DM",
+   "bubble": "GO",
+   "btop": 660
+  }
+ ]
+}

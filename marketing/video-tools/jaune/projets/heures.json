@@ -1,0 +1,54 @@
+{
+ "duration": 11.8,
+ "beats": [
+  {
+   "at": 0,
+   "lines": [
+    "Combien d'heures",
+    "tu passes",
+    "sur ta paperasse ?"
+   ],
+   "size": 66,
+   "sub": "par semaine"
+  },
+  {
+   "at": 2.2,
+   "lines": [
+    "Mails.",
+    "Factures.",
+    "Devis.",
+    "Relances."
+   ],
+   "size": 66
+  },
+  {
+   "at": 4.4,
+   "lines": [
+    "Écris",
+    "ton chiffre"
+   ],
+   "size": 72,
+   "bubble": "Sois honnête 👀👇"
+  },
+  {
+   "at": 6.8,
+   "lines": [
+    "Je te montre",
+    "comment en",
+    "récupérer la moitié."
+   ],
+   "size": 64
+  },
+  {
+   "at": 8.8,
+   "lines": [
+    "Commente",
+    "GO"
+   ],
+   "size": 78,
+   "sub": "je t'explique en DM",
+   "bubble": "GO",
+   "btop": 660
+  }
+ ]
+}

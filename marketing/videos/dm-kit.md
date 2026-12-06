@@ -1,0 +1,88 @@
+# Kit DM : quoi répondre à chaque « GO »
+
+Principe : la vidéo ne parle pas d'Équipia. Elle donne envie de commenter. En DM, tu **donnes d'abord** ce que tu as promis, tu **poses une question**, et tu ne parles d'Équipia qu'une fois que la personne t'a répondu.
+
+Règles :
+- Répondre dans l'heure. Répondre aussi au commentaire en public (« Envoyé en DM 📩 »), ça relance la vidéo.
+- Écrire comme un humain, pas comme une pub. Une idée par message.
+- Jamais de lien dans le 1er message (TikTok peut le bloquer). Le lien vient après une réponse.
+- Si la personne ne répond pas : une seule relance 48 h plus tard, puis on laisse.
+
+---
+
+## Vidéo « marge » (drop)
+
+**Message 1 (la valeur promise)**
+> Yo, merci pour ton GO 🙌 Voilà le vrai calcul :
+> Prix de vente
+> − prix fournisseur + livraison
+> − frais de paiement (environ 3 %)
+> − pub par vente (ton budget pub ÷ nombre de ventes)
+> − retours (compte 5 à 10 %)
+> = ta vraie marge.
+> Sur un produit à 30 €, on tombe vite sous 5 €.
+> Tu vends quoi, toi ? Je te le calcule avec tes chiffres.
+
+**Message 2 (quand il répond avec son produit)**
+> Fais le calcul avec lui, honnêtement. Puis :
+> Moi j'ai un outil qui fait ça tout seul : tu prends le produit en photo, il trouve les fournisseurs, compare les prix et te sort la vraie marge avant que tu lances quoi que ce soit. Tu veux que je te montre ?
+
+**Message 3 (s'il dit oui)**
+> C'est Équipia : equipia.eu. Tu peux tester direct. Si t'as une question, écris-moi ici, je te réponds.
+
+---
+
+## Vidéo « impayé »
+
+**Message 1**
+> Merci pour ton GO 🙌 Les 3 messages, à envoyer dans l'ordre :
+>
+> 1) J+3 après l'échéance (gentil) :
+> « Bonjour [prénom], je me permets de revenir vers vous pour la facture n° [x] de [montant], arrivée à échéance le [date]. Pouvez-vous me confirmer la date de paiement ? Merci ! »
+>
+> 2) J+10 (ferme) :
+> « Bonjour [prénom], sauf erreur de ma part, la facture n° [x] de [montant] reste impayée. Merci de procéder au règlement d'ici le [date + 5 jours]. »
+>
+> 3) J+20 (très clair) :
+> « Bonjour [prénom], malgré mes relances, la facture n° [x] de [montant] n'est toujours pas réglée. Sans paiement d'ici le [date + 7 jours], je devrai engager une procédure de recouvrement. »
+>
+> Il te doit combien, ton client ? Et ça fait combien de temps ?
+
+**Message 2 (quand il répond)**
+> Conseil adapté à sa situation (montant, délai). Puis :
+> Moi je ne relance plus à la main : j'ai un assistant qui envoie ces 3 messages tout seul, au bon moment, et qui s'arrête dès que le client paie. Tu veux voir ?
+
+**Message 3** : comme pour la marge (equipia.eu).
+
+---
+
+## Vidéo « tarif »
+
+**Message 1**
+> Merci pour ton GO 🙌 Tu fais quel métier, et tu factures combien de l'heure en ce moment ?
+> Et à peu près combien d'heures tu factures vraiment par semaine (pas les heures travaillées, celles que le client paie) ?
+
+**Message 2 (avec ses chiffres)**
+> Calcule-le avec le calculateur gratuit : equipia.eu/calculateur-tarif-independant (lien OK ici, il a déjà répondu). Donne-lui le résultat en une phrase :
+> « Avec tes charges et tes vacances, pour gagner ce que tu veux, il faudrait que tu factures [X] de l'heure. T'es à [Y]. »
+> Puis :
+> Si tu veux, j'ai aussi un outil qui fait tes devis et factures au bon tarif, et qui relance les clients pour toi. Je te montre ?
+
+---
+
+## Vidéo « heures »
+
+**Message 1**
+> Merci pour ton GO 🙌 Tu fais quoi comme métier ? Et dans ta paperasse, qu'est-ce qui te prend le plus de temps : les mails, les factures, les devis ou les relances ?
+
+**Message 2 (avec sa réponse)**
+> Donne-lui 1 astuce concrète pour ce poste-là (modèle de mail, devis type, relances programmées). Puis :
+> Moi j'ai mis des agents IA dessus : un trie les mails et prépare les réponses, un fait les factures et la TVA, un relance. Je valide en 2 minutes le matin. Tu veux que je te montre sur ton métier ?
+
+---
+
+## Quand la personne dit oui
+
+> Top ! C'est Équipia : equipia.eu. Crée ton compte, et dis-moi quand c'est fait : je te dis par quoi commencer pour [son métier].
+
+Puis : vérifier qu'il a créé son compte (le lendemain), et lui demander ce qui le bloque s'il n'a pas continué.
