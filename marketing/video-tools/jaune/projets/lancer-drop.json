@@ -1,0 +1,53 @@
+{
+ "duration": 12.0,
+ "beats": [
+  {
+   "at": 0,
+   "lines": [
+    "Tu veux",
+    "te lancer",
+    "en drop ?"
+   ],
+   "size": 72
+  },
+  {
+   "at": 1.6,
+   "lines": [
+    "Ne commence",
+    "SURTOUT pas",
+    "par la boutique."
+   ],
+   "size": 64
+  },
+  {
+   "at": 3.8,
+   "lines": [
+    "1. Le produit",
+    "2. La vraie marge",
+    "3. La boutique"
+   ],
+   "size": 56,
+   "sub": "Dans cet ordre. Pas l'inverse."
+  },
+  {
+   "at": 6.6,
+   "lines": [
+    "T'en es où,",
+    "toi ?"
+   ],
+   "size": 72,
+   "bubble": "Idée · Produit trouvé · Boutique en ligne 👇"
+  },
+  {
+   "at": 9.0,
+   "lines": [
+    "Commente",
+    "GO"
+   ],
+   "size": 78,
+   "sub": "je t'envoie le plan étape par étape en DM 📩",
+   "bubble": "GO",
+   "btop": 660
+  }
+ ]
+}

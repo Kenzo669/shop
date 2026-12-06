@@ -208,5 +208,7 @@ Règle : chaque légende finit par « Commente GO si tu veux en savoir plus 👇
 | jaune-impaye | Un client te doit de l'argent ? Il te doit combien ? 👇 Commente GO, je t'envoie les 3 messages qui font payer en DM 📩 |
 | jaune-tarif | Indépendant : ton tarif est sûrement trop bas. Tu factures combien de l'heure ? 👇 Commente GO, je te calcule ton vrai tarif en DM 📩 |
 | jaune-heures | Combien d'heures de paperasse par semaine ? Sois honnête 👀 👇 Commente GO, je t'explique comment en récupérer la moitié en DM 📩 |
+| jaune-restaurant | Restaurateurs : combien de soirs par semaine tu fais la compta après le service ? 👇 Commente GO, je te dis les 3 trucs à arrêter de faire toi-même en DM 📩 |
+| jaune-lancer-drop | Tu veux te lancer en drop ? T'en es où : idée, produit trouvé ou boutique en ligne ? 👇 Commente GO, je t'envoie le plan étape par étape en DM 📩 |
 
 Commentaire à épingler (toutes les vidéos) : « Commente GO si tu veux en savoir plus 👇 »

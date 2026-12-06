@@ -81,6 +81,33 @@ Règles :
 
 ---
 
+## Vidéo « restaurant »
+
+**Message 1**
+> Merci pour ton GO 🙌 Les 3 trucs que tu peux arrêter de faire toi-même :
+> 1) Taper tes factures et tes devis (traiteur, groupes, événements) : ça se fait en dictant.
+> 2) Trier les mails et les demandes de réservation le soir.
+> 3) Faire le planning de l'équipe à la main chaque semaine.
+> T'as quel genre de resto, et c'est quoi qui te prend le plus de temps après le service ?
+
+**Message 2 (avec sa réponse)**
+> Une astuce concrète pour ce poste-là. Puis :
+> Mes parents sont restaurateurs, je les voyais faire l'admin tous les soirs après le service. Alors j'ai créé un outil avec des agents IA qui font tout ça. Tu veux que je te montre ?
+
+## Vidéo « lancer-drop »
+
+**Message 1**
+> Merci pour ton GO 🙌 Le plan, dans l'ordre :
+> 1) Trouver UN produit qui règle un problème (pas un gadget).
+> 2) Calculer la vraie marge : fournisseur + livraison + frais de paiement + pub + retours. Si ça fait moins de 10 € par vente, on passe.
+> 3) Seulement là : la boutique, une page produit simple.
+> 4) Tester 3 pubs à petit budget, garder la meilleure.
+> T'en es où, toi : idée, produit trouvé ou boutique déjà en ligne ?
+
+**Message 2 (avec sa réponse)**
+> Le conseil pour son étape. Puis :
+> J'ai un outil qui fait ce parcours avec toi : tu prends le produit en photo, il trouve les fournisseurs, calcule la vraie marge, monte la boutique et prépare les pubs. Tu veux voir ?
+
 ## Quand la personne dit oui
 
 > Top ! C'est Équipia : equipia.eu. Crée ton compte, et dis-moi quand c'est fait : je te dis par quoi commencer pour [son métier].

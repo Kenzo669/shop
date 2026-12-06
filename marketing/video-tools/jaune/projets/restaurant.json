@@ -1,0 +1,55 @@
+{
+ "duration": 12.0,
+ "beats": [
+  {
+   "at": 0,
+   "lines": [
+    "T'as un",
+    "restaurant ?"
+   ],
+   "size": 72
+  },
+  {
+   "at": 1.6,
+   "lines": [
+    "Tu finis",
+    "le service…",
+    "et tu fais",
+    "encore la compta ?"
+   ],
+   "size": 62,
+   "sub": "Commandes. Factures. Planning. Mails."
+  },
+  {
+   "at": 4.4,
+   "lines": [
+    "Combien",
+    "de soirs",
+    "par semaine ?"
+   ],
+   "size": 70,
+   "bubble": "Écris ton chiffre 👇"
+  },
+  {
+   "at": 6.8,
+   "lines": [
+    "Il y a 3 trucs",
+    "que tu peux",
+    "arrêter de faire",
+    "toi-même."
+   ],
+   "size": 60
+  },
+  {
+   "at": 9.0,
+   "lines": [
+    "Commente",
+    "GO"
+   ],
+   "size": 78,
+   "sub": "je te dis lesquels en DM 📩",
+   "bubble": "GO",
+   "btop": 660
+  }
+ ]
+}

@@ -15,17 +15,17 @@ En réserve (ne pas proposer sans que l'utilisateur le demande) : equipia-leo-pa
 | dimanche 06/12/2026 | equipia-nuit | equipia-drop | déjà programmé |
 | lundi 07/12/2026 | equipia-jaune-marge | equipia-jaune-impaye | déjà programmé |
 | mardi 08/12/2026 | equipia-jaune-tarif | equipia-jaune-heures | déjà programmé |
-| mercredi 09/12/2026 | equipia-erreurs | equipia-paperasse | déjà programmé |
-| jeudi 10/12/2026 | equipia-mails | equipia-clients | déjà programmé |
-| vendredi 11/12/2026 | equipia-site | equipia-seul | déjà programmé |
-| samedi 12/12/2026 | equipia-artisan | equipia-vocal | déjà programmé |
-| dimanche 13/12/2026 | equipia-tva | equipia-temps | equipia-mails |
-| lundi 14/12/2026 | equipia-si-coiffeur | equipia-si-restaurant | equipia-clients |
-| mardi 15/12/2026 | equipia-si-garagiste | equipia-si-plombier | equipia-site |
-| mercredi 16/12/2026 | equipia-si-coach | equipia-si-beaute | equipia-seul |
-| jeudi 17/12/2026 | equipia-si-nettoyage | equipia-si-vtc | equipia-artisan |
-| vendredi 18/12/2026 | equipia-si-photographe | equipia-secretaire-v1 | equipia-vocal |
-| samedi 19/12/2026 | — | — | equipia-tva |
+| mercredi 09/12/2026 | equipia-jaune-restaurant | equipia-jaune-lancer-drop | déjà programmé |
+| jeudi 10/12/2026 | equipia-erreurs | equipia-paperasse | déjà programmé |
+| vendredi 11/12/2026 | equipia-mails | equipia-clients | déjà programmé |
+| samedi 12/12/2026 | equipia-site | equipia-seul | déjà programmé |
+| dimanche 13/12/2026 | equipia-artisan | equipia-vocal | equipia-mails |
+| lundi 14/12/2026 | equipia-tva | equipia-temps | equipia-clients |
+| mardi 15/12/2026 | equipia-si-coiffeur | equipia-si-restaurant | equipia-site |
+| mercredi 16/12/2026 | equipia-si-garagiste | equipia-si-plombier | equipia-seul |
+| jeudi 17/12/2026 | equipia-si-coach | equipia-si-beaute | equipia-artisan |
+| vendredi 18/12/2026 | equipia-si-nettoyage | equipia-si-vtc | equipia-vocal |
+| samedi 19/12/2026 | equipia-si-photographe | equipia-secretaire-v1 | equipia-tva |
 | dimanche 20/12/2026 | — | — | equipia-temps |
 | lundi 21/12/2026 | — | — | equipia-si-coiffeur |
 | mardi 22/12/2026 | — | — | equipia-si-restaurant |
