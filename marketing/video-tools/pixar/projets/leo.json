@@ -145,7 +145,7 @@
       "g": 1.0
     },
     {
-      "f": "joie",
+      "f": "joie2",
       "at": 27.5,
       "g": 1.0,
       "trim": true
@@ -161,28 +161,28 @@
       "g": 0.25
     },
     {
-      "f": "frere",
+      "f": "frere2",
       "at": 35.0,
       "g": 1.0,
-      "trim": true,
-      "tempo": 1.15
+      "trim": true
     },
     {
-      "f": "drop",
+      "f": "drop2",
       "at": 36.6,
       "g": 1.0,
       "trim": true
     },
     {
-      "f": "aide",
+      "f": "aide2",
       "at": 37.7,
       "g": 1.0,
       "trim": true
     },
     {
-      "f": "vasur2",
+      "f": "vasur3",
       "at": 40.0,
-      "g": 1.0
+      "g": 1.0,
+      "tempo": 1.06
     },
     {
       "f": "basse",
