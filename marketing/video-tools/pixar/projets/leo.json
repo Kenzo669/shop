@@ -47,10 +47,18 @@
       "text": "première vente"
     },
     {
-      "at": 26.2,
+      "at": 25.3,
       "end": 30,
       "type": "notif",
       "text": "🛒 Nouvelle commande"
+    },
+    {
+      "at": 27.5,
+      "end": 30,
+      "type": "bubble",
+      "who": "Léo",
+      "text": "OUAIIIS ! Ma première vente !",
+      "side": "r"
     },
     {
       "at": 30.2,
@@ -59,7 +67,7 @@
       "text": "1 an plus tard"
     },
     {
-      "at": 35.3,
+      "at": 35.0,
       "end": 40,
       "type": "bubble",
       "who": "Son pote",
@@ -67,7 +75,7 @@
       "side": "l"
     },
     {
-      "at": 37.3,
+      "at": 36.6,
       "end": 40,
       "type": "bubble",
       "who": "Léo",
@@ -75,7 +83,7 @@
       "side": "r"
     },
     {
-      "at": 38.7,
+      "at": 37.7,
       "end": 40,
       "type": "bubble",
       "who": "Son pote",
@@ -83,7 +91,7 @@
       "side": "l"
     },
     {
-      "at": 40.3,
+      "at": 40.05,
       "end": 45,
       "type": "bubble",
       "who": "Léo",
@@ -100,56 +108,11 @@
   "audioDir": "/tmp/claude-0/-home-user-shop/043492fc-2754-5586-8b87-8b912f8c1231/scratchpad/son",
   "audio": [
     {
-      "f": "patron",
+      "f": "patron2",
       "at": 1.6,
       "g": 1.0,
       "trim": true,
       "phone": true
-    },
-    {
-      "f": "boom",
-      "at": 3.4,
-      "g": 0.7
-    },
-    {
-      "f": "swoosh",
-      "at": 4.65,
-      "g": 0.4
-    },
-    {
-      "f": "swoosh",
-      "at": 9.65,
-      "g": 0.4
-    },
-    {
-      "f": "swoosh",
-      "at": 14.65,
-      "g": 0.4
-    },
-    {
-      "f": "swoosh",
-      "at": 19.65,
-      "g": 0.4
-    },
-    {
-      "f": "swoosh",
-      "at": 24.65,
-      "g": 0.4
-    },
-    {
-      "f": "swoosh",
-      "at": 29.65,
-      "g": 0.4
-    },
-    {
-      "f": "swoosh",
-      "at": 34.65,
-      "g": 0.4
-    },
-    {
-      "f": "swoosh",
-      "at": 39.65,
-      "g": 0.4
     },
     {
       "f": "pieces",
@@ -159,67 +122,75 @@
     {
       "f": "magie",
       "at": 10.5,
-      "g": 0.6
+      "g": 0.5
     },
     {
       "f": "photo",
       "at": 15.4,
-      "g": 0.5
+      "g": 0.4
     },
     {
       "f": "clavier",
       "at": 20.2,
-      "g": 0.35
+      "g": 0.5
     },
     {
       "f": "clavier",
       "at": 22.2,
-      "g": 0.35
+      "g": 0.5
     },
     {
       "f": "kaching",
-      "at": 26.2,
-      "g": 0.7
+      "at": 25.2,
+      "g": 1.0
     },
     {
-      "f": "ville",
-      "at": 30.2,
-      "g": 0.3
-    },
-    {
-      "f": "ville",
-      "at": 35.0,
-      "g": 0.2
-    },
-    {
-      "f": "frere",
-      "at": 35.3,
+      "f": "joie",
+      "at": 27.5,
       "g": 1.0,
       "trim": true
     },
     {
+      "f": "ville",
+      "at": 30.2,
+      "g": 0.4
+    },
+    {
+      "f": "ville",
+      "at": 34.8,
+      "g": 0.25
+    },
+    {
+      "f": "frere",
+      "at": 35.0,
+      "g": 1.0,
+      "trim": true,
+      "tempo": 1.15
+    },
+    {
       "f": "drop",
-      "at": 37.3,
+      "at": 36.6,
       "g": 1.0,
       "trim": true
     },
     {
       "f": "aide",
-      "at": 38.7,
+      "at": 37.7,
       "g": 1.0,
       "trim": true
     },
     {
-      "f": "vasur",
-      "at": 40.3,
-      "g": 1.0,
-      "trim": true,
-      "ss": 1.05
+      "f": "vasur2",
+      "at": 40.0,
+      "g": 1.0
     },
     {
       "f": "basse",
       "at": 42.0,
-      "g": 0.7
+      "g": 0.5
     }
-  ]
+  ],
+  "keep": {
+    "4": 2.2
+  }
 }
