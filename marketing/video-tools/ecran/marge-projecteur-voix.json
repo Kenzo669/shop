@@ -1,0 +1,112 @@
+{
+ "end": 22.8,
+ "stampAt": 16.67,
+ "ctaAt": 18.56,
+ "steps": [
+  {
+   "at": 0,
+   "img": "nom",
+   "focus": {
+    "x": 0.01,
+    "y": 0.04,
+    "w": 0.3,
+    "h": 0.2
+   },
+   "cap": "Ce produit cartonne<br>sur TikTok 👀"
+  },
+  {
+   "at": 1.82,
+   "img": "nom",
+   "cap": "Mais il te reste<br>combien <b>VRAIMENT</b> ?",
+   "focus": {
+    "x": 0.0,
+    "y": 0.02,
+    "w": 0.52,
+    "h": 0.22
+   }
+  },
+  {
+   "at": 3.48,
+   "img": "price_ttc",
+   "focus": "price_ttc",
+   "cap": "On calcule<br>dans Équipia 👇"
+  },
+  {
+   "at": 4.67,
+   "img": "price_ttc",
+   "focus": "price_ttc",
+   "cap": "On calcule<br>dans Équipia 👇",
+   "chip": "Vendu 29,90 €"
+  },
+  {
+   "at": 6.37,
+   "img": "cost_ht",
+   "focus": "cost_ht",
+   "cap": "Le produit",
+   "chip": "− 9,00 €",
+   "neg": true
+  },
+  {
+   "at": 7.71,
+   "img": "shipping_cost",
+   "focus": "shipping_cost",
+   "cap": "La livraison",
+   "chip": "− 4,50 €",
+   "neg": true
+  },
+  {
+   "at": 9.38,
+   "img": "packaging_cost",
+   "focus": "packaging_cost",
+   "cap": "Emballage<br>+ frais de paiement",
+   "chip": "− 1,20 €",
+   "neg": true
+  },
+  {
+   "at": 11.04,
+   "img": "ad_cost",
+   "focus": "ad_cost",
+   "cap": "La pub<br>pour 1 vente",
+   "chip": "− 12,00 €",
+   "neg": true
+  },
+  {
+   "at": 12.77,
+   "img": "ad_cost",
+   "focus": {
+    "x": 0.603,
+    "y": 0.614,
+    "w": 0.187,
+    "h": 0.147
+   },
+   "cap": "Et la <b>TVA</b>…<br>que tout le monde oublie",
+   "chip": "− 4,98 €",
+   "neg": true
+  },
+  {
+   "at": 15.59,
+   "img": "tableau",
+   "cap": "Résultat :",
+   "focus": {
+    "x": 0.0,
+    "y": 0.0,
+    "w": 0.38,
+    "h": 1.0
+   }
+  },
+  {
+   "at": 16.28,
+   "img": "tableau",
+   "focus": "marge",
+   "cap": "Tu <b>PERDS</b> de l'argent<br>à chaque vente 😬"
+  },
+  {
+   "at": 18.56,
+   "img": "tableau",
+   "focus": "marge",
+   "cap": "Pas besoin d'être<br>bon en maths 😉"
+  }
+ ],
+ "voice": "/tmp/claude-0/-home-user-shop/043492fc-2754-5586-8b87-8b912f8c1231/scratchpad/son/marge-voix.mp3",
+ "tempo": 1.25
+}

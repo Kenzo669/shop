@@ -1,5 +1,5 @@
 // Monte la vidéo à partir des captures (capture.js). node make.js <story.json> <dossier captures> <sortie.mp4>
-// Sans voix ni son : la musique est ajoutée dans TikTok.
+// story.voice (chemin, relatif au json) + story.tempo : voix off accélérée ; sinon piste muette.
 const { chromium } = require("playwright");
 const { execFileSync } = require("child_process");
 const fs = require("fs"), path = require("path"), os = require("os");
@@ -21,8 +21,11 @@ const steps = story.steps.map((s) => ({ ...s, focus: s.focus === undefined ? nul
     await p.screenshot({ path: path.join(tmp, `f${String(f).padStart(5, "0")}.jpg`), type: "jpeg", quality: 92 });
   }
   await b.close();
-  execFileSync("ffmpeg", ["-v", "error", "-y", "-framerate", String(FPS), "-i", path.join(tmp, "f%05d.jpg"), "-f", "lavfi", "-i", "anullsrc=r=44100:cl=stereo",
-    "-c:v", "libx264", "-crf", "18", "-pix_fmt", "yuv420p", "-c:a", "aac", "-shortest", "-movflags", "+faststart", out]);
+  const audio = story.voice
+    ? ["-i", path.resolve(path.dirname(process.argv[2]), story.voice), "-af", `atempo=${story.tempo || 1},apad,atrim=0:${story.end},loudnorm=I=-14:TP=-1.5:LRA=11`]
+    : ["-f", "lavfi", "-i", "anullsrc=r=44100:cl=stereo"];
+  execFileSync("ffmpeg", ["-v", "error", "-y", "-framerate", String(FPS), "-i", path.join(tmp, "f%05d.jpg"), ...audio,
+    "-c:v", "libx264", "-crf", "18", "-pix_fmt", "yuv420p", "-c:a", "aac", "-ar", "44100", "-t", String(story.end), "-movflags", "+faststart", out]);
   fs.rmSync(tmp, { recursive: true, force: true });
   console.log("vidéo :", out, story.end + "s");
 })();
