@@ -126,7 +126,7 @@ Puis : vérifier qu'il a créé son compte (le lendemain), et lui demander ce qu
 
 **Message 2 (avec sa réponse)** : comme « lancer-drop » (conseil pour son étape, puis « j'ai un outil qui fait ce parcours avec toi… tu veux voir ? »).
 
-## Vidéo « ebook » (guide gratuit dropshipping)
+## Vidéos « ebook » et « pixar-leo-ebook » (guide gratuit dropshipping)
 
 Avant d'envoyer : vérifier que la personne est abonnée. Sinon, envoie-le quand même (un refus fâche plus qu'il ne rapporte) et rappelle-lui de s'abonner.
 

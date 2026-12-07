@@ -220,3 +220,10 @@ Commentaire à épingler (toutes les vidéos) : « Commente GO si tu veux en sav
 > Abonne-toi + commente GO, je te l'envoie en DM 📩
 
 #dropshipping #businessenligne #ecommerce #entrepreneur #guidegratuit
+
+## equipia-pixar-leo-ebook (histoire IA + guide)
+
+> Viré… 1 an plus tard en Lambo 👀 Tout ce qu'il a fait est dans un guide gratuit (histoire fictive, faite avec l'IA).
+> Abonne-toi + commente GO, je te l'envoie en DM 📩
+
+#dropshipping #businessenligne #entrepreneur #histoire #animation
