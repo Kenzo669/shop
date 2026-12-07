@@ -9,17 +9,17 @@ const IDX = { cost_ht: 0, shipping_cost: 1, packaging_cost: 2, ad_cost: 6, price
 (async () => {
   const b = await chromium.launch();
   const ctx = await b.newContext({ baseURL: "http://localhost:3123", viewport: { width: 1000, height: 1300 }, deviceScaleFactor: 2 });
-  const p = await ctx.newPage(); const h = { origin: "http://localhost:3123" };
+  const p = await ctx.newPage(); p.setDefaultTimeout(8000); const h = { origin: "http://localhost:3123" };
   await p.request.post("/api/auth/signup", { data: { email: `e${Date.now()}@test.ch`, password: "motdepasse123", name: "Noah", orgName: "Ma Boutique", stage: "new" }, headers: h });
   await p.request.post("/api/sector", { data: { action: "set_sector", sector: "dropshipping" }, headers: h });
   await p.goto("/"); await p.waitForTimeout(6000);
-  await p.addStyleTag({ content: "nextjs-portal{display:none!important}" });
+  await p.addStyleTag({ content: "nextjs-portal{display:none!important} canvas{display:none!important} *{animation:none!important;transition:none!important}" });
   // cache le bouton flottant « Assistant » qui recouvre le formulaire
   await p.evaluate(() => document.querySelectorAll("button").forEach((x) => { if (/Assistant/.test(x.innerText) && getComputedStyle(x).position === "fixed") x.style.display = "none"; }));
-  await p.getByRole("button", { name: /Produits & rentabilité/ }).click();
-  await p.getByRole("button", { name: "+ Produit" }).click();
+  await p.getByRole("button", { name: /Produits & rentabilité/ }).dispatchEvent("click");
+  await p.getByRole("button", { name: "+ Produit" }).dispatchEvent("click");
   const form = p.locator("div.rounded-lg.border.bg-slate-50").first();
-  await form.scrollIntoViewIfNeeded();
+  await form.evaluate((e) => e.scrollIntoView({ block: "center" }));
   const shots = [];
   const snap = async (id, focus) => {
     const fb = await form.boundingBox();
@@ -35,9 +35,9 @@ const IDX = { cost_ht: 0, shipping_cost: 1, packaging_cost: 2, ad_cost: 6, price
     const inp = form.locator("label").nth(IDX[k]).locator("input");
     await inp.fill(String(P[k])); await snap(k, inp);
   }
-  await form.getByRole("button", { name: "Enregistrer" }).click();
+  await form.getByRole("button", { name: "Enregistrer" }).dispatchEvent("click");
   await p.waitForTimeout(1500);
-  const table = p.locator("table").last(); await table.scrollIntoViewIfNeeded();
+  const table = p.locator("table").last(); await table.evaluate((e) => e.scrollIntoView({ block: "center" }));
   await table.screenshot({ path: path.join(OUT, "tableau.png") });
   const tb = await table.boundingBox();
   const cell = (i) => table.locator("tbody tr").first().locator("td").nth(i).boundingBox();

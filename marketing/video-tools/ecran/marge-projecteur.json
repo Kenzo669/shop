@@ -1,0 +1,104 @@
+{
+ "end": 18.5,
+ "stampAt": 13.6,
+ "ctaAt": 15.6,
+ "steps": [
+  {
+   "at": 0,
+   "img": "nom",
+   "focus": {
+    "x": 0.01,
+    "y": 0.04,
+    "w": 0.3,
+    "h": 0.2
+   },
+   "cap": "Ce produit cartonne<br>sur TikTok 👀"
+  },
+  {
+   "at": 2.0,
+   "img": "nom",
+   "cap": "Mais il te reste<br>combien <b>VRAIMENT</b> ?",
+   "focus": {
+    "x": 0.0,
+    "y": 0.02,
+    "w": 0.52,
+    "h": 0.22
+   }
+  },
+  {
+   "at": 3.8,
+   "img": "price_ttc",
+   "focus": "price_ttc",
+   "cap": "On calcule<br>dans Équipia 👇",
+   "chip": "Vendu 29,90 €"
+  },
+  {
+   "at": 5.2,
+   "img": "cost_ht",
+   "focus": "cost_ht",
+   "cap": "Le produit",
+   "chip": "− 9,00 €",
+   "neg": true
+  },
+  {
+   "at": 6.5,
+   "img": "shipping_cost",
+   "focus": "shipping_cost",
+   "cap": "La livraison",
+   "chip": "− 4,50 €",
+   "neg": true
+  },
+  {
+   "at": 7.8,
+   "img": "packaging_cost",
+   "focus": "packaging_cost",
+   "cap": "Emballage<br>+ frais de paiement",
+   "chip": "− 1,20 €",
+   "neg": true
+  },
+  {
+   "at": 9.1,
+   "img": "ad_cost",
+   "focus": "ad_cost",
+   "cap": "La pub<br>pour 1 vente",
+   "chip": "− 12,00 €",
+   "neg": true
+  },
+  {
+   "at": 10.4,
+   "img": "ad_cost",
+   "focus": {
+    "x": 0.603,
+    "y": 0.614,
+    "w": 0.187,
+    "h": 0.147
+   },
+   "cap": "Et la <b>TVA</b>…<br>que tout le monde oublie",
+   "chip": "− 4,98 €",
+   "neg": true
+  },
+  {
+   "at": 12.1,
+   "img": "tableau",
+   "cap": "Résultat :",
+   "focus": {
+    "x": 0.0,
+    "y": 0.0,
+    "w": 0.38,
+    "h": 1.0
+   }
+  },
+  {
+   "at": 13.1,
+   "img": "tableau",
+   "focus": "marge",
+   "cap": "Tu <b>PERDS</b> de l'argent<br>à chaque vente 😬"
+  },
+  {
+   "at": 15.6,
+   "img": "tableau",
+   "focus": "marge",
+   "cap": "Pas besoin d'être<br>bon en maths 😉"
+  }
+ ]
+}

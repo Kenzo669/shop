@@ -234,3 +234,10 @@ Commentaire à épingler (toutes les vidéos) : « Commente GO si tu veux en sav
 > 1. Abonne-toi 2. Commente GO 3. Tu le reçois en DM 📩
 
 #dropshipping #businessenligne #ecommerce #entrepreneur #guidegratuit
+
+## equipia-ecran-marge (vrais écrans Équipia, sans voix)
+
+> Il cartonne sur TikTok… mais tu perds 1,78 € à chaque vente 😬 La TVA, tout le monde l'oublie.
+> Ton produit, il te rapporte combien vraiment ? 👇 Guide gratuit : abonne-toi + commente GO 📩
+
+#dropshipping #ecommerce #businessenligne #entrepreneur #marge
