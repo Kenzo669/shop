@@ -1,0 +1,50 @@
+<!doctype html>
+<html><head><meta charset="utf-8">
+<style>
+* { box-sizing: border-box; margin: 0; }
+html, body { width: 540px; height: 960px; overflow: hidden; background: #facc15; font-family: "Inter", -apple-system, "Segoe UI", Roboto, Arial, sans-serif; }
+#title { position: absolute; top: 70px; left: 0; right: 0; text-align: center; color: #18181b; font-weight: 900; font-size: 44px; line-height: 1.05; text-transform: uppercase; }
+#title span { color: #fff; background: #18181b; padding: 0 8px; border-radius: 8px; }
+.pg { position: absolute; left: 50%; top: 250px; width: 300px; margin-left: -150px; border-radius: 6px; box-shadow: 0 18px 50px rgba(0,0,0,.55); transform-origin: 50% 100%; }
+#stamp { position: absolute; left: 225px; top: 300px; white-space: nowrap; background: #ef4444; color: #fff; font-weight: 900; font-size: 28px; padding: 10px 16px; border-radius: 12px; border: 4px solid #18181b; z-index: 50; }
+#steps { position: absolute; left: 40px; right: 40px; bottom: 70px; z-index: 60; }
+.st { background: #fff; border: 3px solid #18181b; color: #18181b; font-weight: 800; font-size: 30px; padding: 14px 20px; border-radius: 16px; margin-top: 12px; box-shadow: 0 6px 0 #18181b; }
+.st b { color: #a16207; }
+</style></head>
+<body>
+<div id="title">Guide <span>dropshipping</span><br>complet · <span>gratuit</span></div>
+<div id="pages"></div>
+<div id="stamp">100 % GRATUIT</div>
+<div id="steps">
+  <div class="st"><b>1.</b> Abonne-toi</div>
+  <div class="st"><b>2.</b> Commente « GO »</div>
+  <div class="st"><b>3.</b> Reçois-le en DM 📩</div>
+</div>
+<script>
+// window.__CFG = { pages: [img urls], t: { stamp, fan, steps: [..] } }
+const C = window.__CFG, T = C.t;
+const box = document.getElementById("pages");
+const pgs = C.pages.map((src, i) => { const im = new Image(); im.src = src; im.className = "pg"; im.style.zIndex = 40 - i; box.appendChild(im); return im; });
+const clamp = (x) => Math.max(0, Math.min(1, x));
+const back = (x) => { const c = 1.7; x = clamp(x); return 1 + (c + 1) * Math.pow(x - 1, 3) + c * Math.pow(x - 1, 2); };
+const pop = (el, t0, t) => { const k = clamp((t - t0) / 0.3); el.style.opacity = k; return back((t - t0) / 0.35); };
+window.render = (t) => {
+  const ti = document.getElementById("title"); const s = pop(ti, 0, t); ti.style.transform = `scale(${0.6 + 0.4 * s})`;
+  // couverture : arrive tout de suite
+  const cv = pgs[0], sc = pop(cv, 0, t);
+  // à partir de « steps », tout le paquet remonte et rétrécit
+  const up = clamp((t - T.steps[0]) / 0.35), lift = -60 * up, shrink = 1 - 0.22 * up;
+  cv.style.transform = `translateY(${lift + 400 * (1 - sc)}px) scale(${shrink}) rotate(${-2 * sc}deg)`;
+  // pages intérieures : défilent en éventail pour montrer le contenu
+  pgs.slice(1).forEach((p, i) => {
+    const t0 = T.fan + i * 0.22, k = back((t - t0) / 0.35), n = pgs.length - 1;
+    const ang = (i - (n - 1) / 2) * 7, dx = (i - (n - 1) / 2) * 34;
+    p.style.opacity = clamp((t - t0) / 0.15);
+    p.style.transform = `translate(${dx * k + 300 * (1 - k)}px, ${lift}px) scale(${shrink * 0.92}) rotate(${ang * k + 20 * (1 - k)}deg)`;
+  });
+  const st = document.getElementById("stamp"); const ss = pop(st, T.stamp, t);
+  st.style.transform = `translateY(${lift}px) rotate(${12 - 4 * ss}deg) scale(${2.2 - 1.2 * ss})`;
+  document.querySelectorAll(".st").forEach((el, i) => { const k = pop(el, T.steps[i], t); el.style.transform = `translateY(${40 * (1 - k)}px) scale(${0.8 + 0.2 * k})`; });
+};
+</script>
+</body></html>

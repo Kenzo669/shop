@@ -227,3 +227,10 @@ Commentaire à épingler (toutes les vidéos) : « Commente GO si tu veux en sav
 > Abonne-toi + commente GO, je te l'envoie en DM 📩
 
 #dropshipping #businessenligne #entrepreneur #histoire #animation
+
+## equipia-guide-gratuit (8,8 s, sans histoire)
+
+> On t'offre un guide complet pour te lancer en dropshipping, 100 % gratuit 🎁
+> 1. Abonne-toi 2. Commente GO 3. Tu le reçois en DM 📩
+
+#dropshipping #businessenligne #ecommerce #entrepreneur #guidegratuit
