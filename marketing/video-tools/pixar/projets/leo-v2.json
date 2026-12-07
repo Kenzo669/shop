@@ -1,0 +1,122 @@
+{
+  "duration": 16.7,
+  "audioDir": "/tmp/claude-0/-home-user-shop/043492fc-2754-5586-8b87-8b912f8c1231/scratchpad/son",
+  "shots": [
+    {
+      "c": 1,
+      "from": 0,
+      "dur": 3
+    },
+    {
+      "c": 3,
+      "from": 1.5,
+      "dur": 2.5
+    },
+    {
+      "c": 5,
+      "from": 0,
+      "dur": 2.5
+    },
+    {
+      "c": 10,
+      "from": 0,
+      "dur": 2.5
+    },
+    {
+      "c": 8,
+      "from": 0,
+      "dur": 2.2
+    },
+    {
+      "c": 9,
+      "from": 0,
+      "dur": 4
+    }
+  ],
+  "items": [
+    {
+      "at": 0,
+      "end": 3,
+      "type": "action",
+      "text": "se fait virer"
+    },
+    {
+      "at": 0.1,
+      "end": 3,
+      "type": "bubble",
+      "who": "Patron 📞",
+      "text": "T'es trop lent ! T'es viré !",
+      "side": "r"
+    },
+    {
+      "at": 3.0,
+      "end": 5.5,
+      "type": "action",
+      "text": "découvre Équipia"
+    },
+    {
+      "at": 5.5,
+      "end": 8,
+      "type": "action",
+      "text": "travaille jour et nuit"
+    },
+    {
+      "at": 8.0,
+      "end": 10.5,
+      "type": "action",
+      "text": "1 an plus tard"
+    },
+    {
+      "at": 10.5,
+      "end": 12.7,
+      "type": "bubble",
+      "who": "Son pote",
+      "text": "Frère, comment t'as fait ?!",
+      "side": "l"
+    },
+    {
+      "at": 12.75,
+      "end": 16.7,
+      "type": "bubble",
+      "who": "Léo",
+      "text": "J'utilise Équipia.",
+      "side": "r"
+    },
+    {
+      "at": 14.2,
+      "end": 16.7,
+      "type": "cta",
+      "text": "Commente GO si tu veux que je te montre ↓"
+    }
+  ],
+  "audio": [
+    {
+      "f": "patron2",
+      "at": 0.05,
+      "g": 1.0,
+      "trim": true,
+      "phone": true
+    },
+    {
+      "f": "clavier",
+      "at": 5.5,
+      "g": 0.5
+    },
+    {
+      "f": "moteur",
+      "at": 8.0,
+      "g": 0.6
+    },
+    {
+      "f": "frere2",
+      "at": 10.5,
+      "g": 1.0,
+      "trim": true
+    },
+    {
+      "f": "jutilise",
+      "at": 12.7,
+      "g": 1.0
+    }
+  ]
+}
