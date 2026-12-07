@@ -13,7 +13,7 @@ En réserve (ne pas proposer sans que l'utilisateur le demande) : equipia-leo-pa
 |---|---|---|---|
 | samedi 05/12/2026 | déjà publiée (relances, le matin) | déjà publiée (devis, le matin) + idee (soir, en plus) | déjà programmé |
 | dimanche 06/12/2026 | equipia-nuit | equipia-jaune-marge | déjà programmé |
-| lundi 07/12/2026 | equipia-jaune-impaye | equipia-jaune-tarif | déjà programmé |
+| lundi 07/12/2026 | equipia-jaune-tarif | equipia-jaune-impaye | déjà programmé |
 | mardi 08/12/2026 | equipia-jaune-heures | equipia-jaune-restaurant | déjà programmé |
 | mercredi 09/12/2026 | equipia-jaune-lancer-drop | equipia-drop | déjà programmé |
 | jeudi 10/12/2026 | equipia-erreurs | equipia-paperasse | déjà programmé |
