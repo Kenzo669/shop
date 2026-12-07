@@ -125,3 +125,14 @@ Puis : vérifier qu'il a créé son compte (le lendemain), et lui demander ce qu
 > Et toi, t'en es où : juste l'idée, ou t'as déjà un produit en tête ?
 
 **Message 2 (avec sa réponse)** : comme « lancer-drop » (conseil pour son étape, puis « j'ai un outil qui fait ce parcours avec toi… tu veux voir ? »).
+
+## Vidéo « ebook » (guide gratuit dropshipping)
+
+Avant d'envoyer : vérifier que la personne est abonnée. Sinon, envoie-le quand même (un refus fâche plus qu'il ne rapporte) et rappelle-lui de s'abonner.
+
+**Message 1**
+> Merci pour ton GO 🙌 Voici le guide : 7 étapes, le calcul de la vraie marge et les erreurs à éviter. [PDF ebook-dropshipping.pdf]
+> Petite question pour t'aider : t'en es où, juste l'idée, un produit en tête, ou une boutique déjà en ligne ?
+
+**Message 2 (avec sa réponse)** : un conseil pour son étape, puis :
+> Le guide parle d'Équipia à chaque étape : c'est l'outil que j'utilise pour faire ce parcours (fournisseur par photo, marge, pubs). Tu veux que je te montre comment l'utiliser pour [son étape] ?

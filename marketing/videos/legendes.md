@@ -213,3 +213,10 @@ Règle : chaque légende finit par « Commente GO si tu veux en savoir plus 👇
 | pixar-leo | Viré, 37 € sur le compte… et un an plus tard 👀 (histoire fictive, faite avec l'IA) Tu veux savoir comment il a fait ? Commente GO, je t'explique gratuitement en DM 📩 |
 
 Commentaire à épingler (toutes les vidéos) : « Commente GO si tu veux en savoir plus 👇 »
+
+## equipia-jaune-ebook
+
+> J'ai mis tout le dropshipping dans un guide gratuit 🎁 7 étapes, la vraie marge, les erreurs à 1000 €.
+> Abonne-toi + commente GO, je te l'envoie en DM 📩
+
+#dropshipping #businessenligne #ecommerce #entrepreneur #guidegratuit

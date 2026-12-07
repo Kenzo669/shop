@@ -1,0 +1,64 @@
+{
+ "duration": 13.5,
+ "beats": [
+  {
+   "at": 0,
+   "lines": [
+    "Tout le",
+    "dropshipping",
+    "dans un guide",
+    "GRATUIT"
+   ],
+   "size": 60,
+   "lineAt": [
+    0,
+    0,
+    0,
+    1.84
+   ]
+  },
+  {
+   "at": 2.6,
+   "lines": [
+    "1. Les 7 étapes",
+    "2. La marge",
+    "3. Les erreurs",
+    "à 1000 €"
+   ],
+   "size": 48,
+   "lineAt": [
+    2.6,
+    4.08,
+    5.6,
+    6.9
+   ]
+  },
+  {
+   "at": 8.32,
+   "lines": [
+    "Tu le",
+    "veux ?"
+   ],
+   "size": 78
+  },
+  {
+   "at": 9.15,
+   "lines": [
+    "Abonne-toi",
+    "+ commente",
+    "GO"
+   ],
+   "size": 62,
+   "lineAt": [
+    9.15,
+    10.0,
+    10.4
+   ],
+   "sub": "je t'envoie le guide en DM 📩",
+   "subAt": 11.0,
+   "bubble": "GO",
+   "btop": 660
+  }
+ ],
+ "voice": "/tmp/claude-0/-home-user-shop/043492fc-2754-5586-8b87-8b912f8c1231/scratchpad/jaune2/ebook.mp3"
+}
