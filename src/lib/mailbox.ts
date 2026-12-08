@@ -47,7 +47,13 @@ export async function connectMailbox(email: string, password: string, server?: P
   try {
     await transport(s).verify();
   } catch (e) {
-    throw new Error(`Envoi refusé par ${s.smtpHost} : vérifiez l'adresse et le mot de passe d'application. (${e instanceof Error ? e.message : e})`);
+    const msg = e instanceof Error ? e.message : String(e);
+    // Erreur la plus fréquente : le mot de passe habituel au lieu d'un mot de passe d'application.
+    if (/535|Invalid login|authentication failed/i.test(msg))
+      throw new Error(
+        `Mot de passe refusé. Il faut un mot de passe d'application (16 lettres), pas votre mot de passe habituel${s.smtpHost.includes("gmail") ? " : créez-le sur myaccount.google.com/apppasswords" : ""}.`,
+      );
+    throw new Error(`Envoi refusé par ${s.smtpHost} : vérifiez l'adresse et le mot de passe d'application. (${msg})`);
   }
   const c = imap(s);
   try {
