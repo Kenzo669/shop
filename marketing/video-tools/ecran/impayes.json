@@ -1,15 +1,17 @@
 {
  "hook": {
-  "clip": "/tmp/claude-0/-home-user-shop/043492fc-2754-5586-8b87-8b912f8c1231/scratchpad/clips/c1.mp4",
-  "dur": 1.6,
-  "cap": "Ton client te doit<br><b>1 716 €</b> 😰"
+  "image": "/tmp/claude-0/-home-user-shop/043492fc-2754-5586-8b87-8b912f8c1231/scratchpad/impayes/freelance.png",
+  "cx": 0.66,
+  "audio": "/tmp/claude-0/-home-user-shop/043492fc-2754-5586-8b87-8b912f8c1231/scratchpad/impayes/client.mp3",
+  "dur": 3.1,
+  "cap": "« Le client me doit<br><b>1 716 €</b> ! » 😤"
  },
  "brand": "✦ Équipia · Factures",
  "stamp": "+1 716 € <small>RELANCÉS EN 1 CLIC</small>",
  "cta": "Abonne-toi + commente GO<small>Je t'envoie mes 3 mails de relance 📩</small>",
  "steps": [
   {
-   "at": 0,
+   "at": 0.0,
    "img": "factures",
    "focus": "retard",
    "cap": "<b>1 716 €</b> qui dorment<br>chez tes clients",
@@ -17,7 +19,7 @@
    "neg": true
   },
   {
-   "at": 2.4,
+   "at": 2.66,
    "img": "factures",
    "focus": {
     "x": 0,
@@ -28,13 +30,13 @@
    "cap": "Et toi tu n'oses<br>pas <b>relancer</b>… 😬"
   },
   {
-   "at": 4.8,
+   "at": 4.64,
    "img": "factures",
    "focus": "bouton",
    "cap": "Tu cliques<br><b>une seule fois</b> 👆"
   },
   {
-   "at": 7.0,
+   "at": 7.13,
    "img": "brouillon",
    "focus": {
     "x": 0,
@@ -45,19 +47,19 @@
    "cap": "Marc écrit<br>la relance <b>pour toi</b> ✍️"
   },
   {
-   "at": 9.6,
+   "at": 9.04,
    "img": "brouillon",
    "focus": "objet",
    "cap": "Numéro, montant,<br>échéance : <b>tout y est</b>"
   },
   {
-   "at": 11.8,
+   "at": 11.91,
    "img": "brouillon",
    "focus": "envoyer",
    "cap": "Tu relis.<br><b>Tu valides.</b> ✅"
   },
   {
-   "at": 13.8,
+   "at": 13.57,
    "img": "factures-relancees",
    "focus": {
     "x": 0.55,
@@ -69,13 +71,15 @@
    "chip": "1 relance ✓"
   },
   {
-   "at": 16.2,
+   "at": 16.43,
    "img": "factures-relancees",
    "focus": null,
    "cap": "Plus jamais<br><b>d'argent oublié</b>"
   }
  ],
- "stampAt": 16.4,
- "ctaAt": 17.6,
- "end": 21.0
+ "stampAt": 16.52,
+ "ctaAt": 18.22,
+ "end": 22.26,
+ "voice": "/tmp/claude-0/-home-user-shop/043492fc-2754-5586-8b87-8b912f8c1231/scratchpad/impayes/voix.mp3",
+ "tempo": 1.15
 }

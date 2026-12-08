@@ -32,8 +32,14 @@ const steps = story.steps.map((s) => ({ ...s, focus: s.focus === undefined ? nul
     const b2 = await chromium.launch(), p2 = await (await b2.newContext({ viewport: { width: 540, height: 960 }, deviceScaleFactor: 2 })).newPage();
     await p2.setContent(`<style>body{margin:0;font-family:Inter,Arial,sans-serif}#c{position:absolute;top:80px;left:20px;right:20px;text-align:center;color:#fff;font-weight:900;font-size:44px;line-height:1.1;text-shadow:0 3px 0 #000,0 0 18px #000,0 0 6px #000}b{color:#facc15}</style><div id=c>${hk.cap}</div>`);
     await p2.screenshot({ path: png, omitBackground: true }); await b2.close();
-    execFileSync("ffmpeg", ["-v", "error", "-y", "-i", path.resolve(path.dirname(process.argv[2]), hk.clip), "-i", png, "-f", "lavfi", "-i", "anullsrc=r=44100:cl=stereo",
-      "-filter_complex", "[0:v]scale=1080:1920:force_original_aspect_ratio=increase,crop=1080:1920,fps=30,setsar=1[v];[v][1:v]overlay=0:0[o]", "-map", "[o]", "-map", "2:a",
+    const rp = (x) => path.resolve(path.dirname(process.argv[2]), x);
+    // hook.clip (vidéo) ou hook.image (image fixe, zoom lent centré sur hook.cx = 0..1) ; hook.audio sinon silence
+    const src = hk.clip ? ["-i", rp(hk.clip)] : ["-loop", "1", "-framerate", "30", "-i", rp(hk.image)];
+    const fit = hk.clip ? "scale=1080:1920:force_original_aspect_ratio=increase,crop=1080:1920"
+      : `scale=-2:2400,crop=1350:2400:(iw-1350)*${hk.cx ?? 0.5}:0,zoompan=z='1+0.12*on/${Math.round(hk.dur * 30)}':x='iw/2-iw/zoom/2':y='ih/3-ih/zoom/3':d=1:s=1080x1920:fps=30`;
+    const aud = hk.audio ? ["-i", rp(hk.audio)] : ["-f", "lavfi", "-i", "anullsrc=r=44100:cl=stereo"];
+    execFileSync("ffmpeg", ["-v", "error", "-y", ...src, "-i", png, ...aud,
+      "-filter_complex", `[0:v]${fit},fps=30,setsar=1[v];[v][1:v]overlay=0:0[o];[2:a]aformat=sample_rates=44100:channel_layouts=stereo,apad,loudnorm=I=-14:TP=-1.5:LRA=11[a]`, "-map", "[o]", "-map", "[a]",
       "-t", String(hk.dur), "-c:v", "libx264", "-crf", "18", "-pix_fmt", "yuv420p", "-c:a", "aac", "-ar", "44100", seg]);
     fs.renameSync(out, body);
     execFileSync("ffmpeg", ["-v", "error", "-y", "-i", seg, "-i", body, "-filter_complex", "[0:v][0:a][1:v][1:a]concat=n=2:v=1:a=1[v][a]", "-map", "[v]", "-map", "[a]",
