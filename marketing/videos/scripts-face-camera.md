@@ -13,6 +13,30 @@ Règles de tournage :
 
 ---
 
+## A0. LE script à tourner en premier : « J'ai 21 ans et 7 employés que je paie pas »
+
+Pourquoi celui-là : un visage + une phrase choc dès 0 s, le résultat d'abord, puis la preuve à l'écran (vrais écrans, pas d'animation).
+Durée : 20 s. Format : toi face caméra + effet « Fond vert » de TikTok avec les captures (presentation/img/).
+
+| Temps | Ce qu'on voit | Ce que tu dis |
+|---|---|---|
+| 0–2 s | Toi en gros plan, regard caméra, sourire en coin. Texte : « 21 ans, 7 employés, 0 salaire » | « J'ai 21 ans, et j'ai sept employés que je paie pas. » |
+| 2–4 s | Tu lèves ton téléphone vers la caméra | « Non, c'est pas une arnaque. Regarde. » |
+| 4–11 s | Fond vert : office-night.jpg, puis invoices.jpg. Tu pointes du doigt | « Elle, elle trie mes mails. Lui, il fait les factures et relance les clients qui paient pas. Lui, il me trouve des clients. » |
+| 11–16 s | Retour face caméra | « C'est des agents IA. Ils bossent pendant que je dors. Le logiciel que j'utilise, c'est Équipia. » |
+| 16–20 s | Gros plan, texte « Commente GO 👇 » | « T'es indépendant et t'en as marre de l'admin ? Commente GO, je te montre. » |
+
+Tournage :
+- Une seule prise par plan, pas de « euh » : coupe dans TikTok.
+- Ton naturel, comme si tu parlais à un pote, pas comme une pub.
+- Si la 1re phrase sort mal, refais-la jusqu'à ce qu'elle claque : c'est elle qui fait 80 % du résultat.
+
+Accroches de rechange (même vidéo, tu changes juste la 1re phrase) :
+- « Mon comptable, c'est une IA. Et il relance mes clients mieux que moi. »
+- « J'ai viré l'admin de ma vie. Regarde comment. »
+
+---
+
 ## A1. Face caméra : « J'ai 7 employés et je les paie pas »
 
 **Accroche (texte à l'écran aussi) :** « J'ai 7 employés et je les paie pas. »
