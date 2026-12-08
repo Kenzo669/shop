@@ -6,8 +6,7 @@ import type { BetaRunnableTool } from "@anthropic-ai/sdk/lib/tools/BetaRunnableT
 import type Anthropic from "@anthropic-ai/sdk";
 import { addLog, db, filesDir } from "./db";
 import { AGENTS, type AgentDef } from "./agents";
-import { calendarCreate, calendarList, driveUpload, gmailRead, gmailSearch, googleConnected } from "./google";
-import { mailboxConnected, mailboxRead, mailboxSearch } from "./mailbox";
+import { agendaCreate, agendaList, calendarSource, cloudSave, cloudSource, mailRead, mailSearch, mailSource } from "./accounts";
 import { textToSpeech, voiceConfigured } from "./voice";
 import { addDays, createInvoice, listInvoices, markInvoicePaid, mondayOf, vatReturn, weekPlanning } from "./business";
 import { getCountryInfo } from "./company";
@@ -135,14 +134,14 @@ function driveTools(): AnyTool[] {
     betaZodTool({
       name: "drive_save",
       description:
-        "Dépose une copie d'un fichier de l'espace partagé dans le Google Drive connecté (dossier « Équipia »). Les tableaux .csv deviennent des Google Sheets, les .html des Google Docs.",
+        "Dépose une copie d'un fichier de l'espace partagé dans le cloud du client (Google Drive, OneDrive ou Dropbox), dossier « Équipia ».",
       inputSchema: z.object({ filename: z.string() }),
       run: async ({ filename }) => {
         const name = safeFileName(filename);
         const p = name && path.join(filesDir(), name);
         if (!p || !fs.existsSync(p)) return "Fichier introuvable dans l'espace partagé.";
-        const r = await driveUpload(name!, fs.readFileSync(p), MIME[path.extname(p).toLowerCase()] ?? "application/octet-stream");
-        return `Déposé dans Google Drive, dossier Équipia${r.webViewLink ? ` : ${r.webViewLink}` : ""}.`;
+        const r = await cloudSave(name!, fs.readFileSync(p), MIME[path.extname(p).toLowerCase()] ?? "application/octet-stream");
+        return `Déposé dans ${cloudSource()}, dossier Équipia${r.lien ? ` : ${r.lien}` : ""}.`;
       },
     }),
   ];
@@ -197,7 +196,7 @@ function mailTools(ctx: Ctx): AnyTool[] {
         reply_to_gmail_id: z
           .string()
           .optional()
-          .describe("Si c'est une réponse à un mail reçu : son id (gmail_search) ou son message_id (mail_search), pour rester dans le fil"),
+          .describe("Si c'est une réponse à un mail reçu : son reply_id (ou son id pour Outlook), pour rester dans le fil"),
       }),
       run: async ({ to, subject, body, reply_to_gmail_id }) => {
         const r = db
@@ -211,38 +210,13 @@ function mailTools(ctx: Ctx): AnyTool[] {
   ];
 }
 
-/** Outils de la vraie boîte Gmail du client (seulement si un compte Google est connecté). */
-function gmailTools(): AnyTool[] {
-  return [
-    betaZodTool({
-      name: "gmail_search",
-      description:
-        "Cherche dans la boîte Gmail connectée, avec la syntaxe de recherche Gmail. Exemples : 'is:unread newer_than:3d', 'from:client@exemple.fr', 'subject:facture'. Renvoie expéditeur, objet, date et extrait.",
-      inputSchema: z.object({
-        query: z.string(),
-        max: z.number().int().min(1).max(30).optional(),
-      }),
-      run: async ({ query, max }) => {
-        const rows = await gmailSearch(query, max ?? 15);
-        return rows.length ? JSON.stringify(rows, null, 1) : "Aucun mail trouvé.";
-      },
-    }),
-    betaZodTool({
-      name: "gmail_read",
-      description: "Lit le contenu complet d'un mail Gmail à partir de son id.",
-      inputSchema: z.object({ id: z.string() }),
-      run: async ({ id }) => JSON.stringify(await gmailRead(id), null, 1),
-    }),
-  ];
-}
-
-/** Outils de la boîte mail reliée par IMAP (Gmail, iCloud, Infomaniak… avec un mot de passe d'application). */
+/** Outils de la vraie boîte du client : Outlook, ou Gmail / iCloud / Infomaniak… en IMAP. */
 function mailboxTools(): AnyTool[] {
   return [
     betaZodTool({
       name: "mail_search",
       description:
-        "Cherche dans la boîte de réception connectée. Critères : non lus seulement, expéditeur, mot de l'objet, nombre de jours. Renvoie uid, expéditeur, objet, date et message_id.",
+        "Cherche dans la boîte de réception connectée. Critères : non lus seulement, expéditeur, mot de l'objet, nombre de jours. Renvoie id, expéditeur, objet, date (et reply_id pour répondre dans le fil).",
       inputSchema: z.object({
         unread: z.boolean().optional(),
         from: z.string().optional(),
@@ -251,16 +225,16 @@ function mailboxTools(): AnyTool[] {
         max: z.number().int().min(1).max(30).optional(),
       }),
       run: async (q) => {
-        const rows = await mailboxSearch(q);
+        const rows = await mailSearch(q);
         return rows.length ? JSON.stringify(rows, null, 1) : "Aucun mail trouvé.";
       },
     }),
     betaZodTool({
       name: "mail_read",
-      description: "Lit le contenu complet d'un mail de la boîte connectée à partir de son uid (mail_search). Ne le marque pas comme lu.",
-      inputSchema: z.object({ uid: z.number().int() }),
-      run: async ({ uid }) => {
-        const m = await mailboxRead(uid);
+      description: "Lit le contenu complet d'un mail de la boîte connectée à partir de son id (mail_search). Ne le marque pas comme lu.",
+      inputSchema: z.object({ id: z.string() }),
+      run: async ({ id }) => {
+        const m = await mailRead(id);
         return m ? JSON.stringify(m, null, 1) : "Mail introuvable.";
       },
     }),
@@ -271,17 +245,17 @@ function agendaTools(): AnyTool[] {
   return [
     betaZodTool({
       name: "calendar_list",
-      description: "Liste les rendez-vous de l'agenda Google connecté entre deux dates (AAAA-MM-JJ ou ISO 8601).",
+      description: "Liste les rendez-vous de l'agenda connecté (Google, Outlook ou Apple) entre deux dates (AAAA-MM-JJ ou ISO 8601).",
       inputSchema: z.object({ from: z.string(), to: z.string() }),
       run: async ({ from, to }) => {
-        const rows = await calendarList(from, to);
+        const rows = await agendaList(from, to);
         return rows.length ? JSON.stringify(rows, null, 1) : "Aucun rendez-vous sur cette période.";
       },
     }),
     betaZodTool({
       name: "calendar_create",
       description:
-        "Ajoute un rendez-vous dans l'agenda Google connecté. Aucune invitation n'est envoyée aux tiers. Dates au format ISO local, ex. 2026-11-20T14:00:00.",
+        "Ajoute un rendez-vous dans l'agenda connecté (Google, Outlook ou Apple). Aucune invitation n'est envoyée aux tiers. Dates au format ISO local, ex. 2026-11-20T14:00:00.",
       inputSchema: z.object({
         summary: z.string(),
         start: z.string(),
@@ -290,7 +264,7 @@ function agendaTools(): AnyTool[] {
         location: z.string().optional(),
       }),
       run: async (ev) => {
-        const r = await calendarCreate(ev);
+        const r = await agendaCreate(ev);
         return `Rendez-vous créé (${r.lien ?? r.id}).`;
       },
     }),
@@ -800,11 +774,9 @@ export function buildTools(ctx: Ctx): (AnyTool | Anthropic.Beta.BetaToolUnion)[]
   // Ordre fixe pour que le cache de prompt reste valide d'une tâche à l'autre.
   const groups = ctx.agent.tools;
   if (groups.includes("delegate")) tools.push(...delegateTools(ctx).map((t) => logged(ctx, t)));
-  const google = googleConnected();
   if (groups.includes("mail")) tools.push(...mailTools(ctx).map((t) => logged(ctx, t)));
-  if (groups.includes("mail") && google) tools.push(...gmailTools().map((t) => logged(ctx, t)));
-  else if (groups.includes("mail") && mailboxConnected()) tools.push(...mailboxTools().map((t) => logged(ctx, t)));
-  if (groups.includes("agenda") && google) tools.push(...agendaTools().map((t) => logged(ctx, t)));
+  if (groups.includes("mail") && mailSource()) tools.push(...mailboxTools().map((t) => logged(ctx, t)));
+  if (groups.includes("agenda") && calendarSource()) tools.push(...agendaTools().map((t) => logged(ctx, t)));
   if (groups.includes("compta")) tools.push(...comptaTools().map((t) => logged(ctx, t)));
   if (groups.includes("factures")) tools.push(...invoiceTools().map((t) => logged(ctx, t)));
   if (groups.includes("factures")) tools.push(...salesTools().map((t) => logged(ctx, t)));
@@ -813,7 +785,7 @@ export function buildTools(ctx: Ctx): (AnyTool | Anthropic.Beta.BetaToolUnion)[]
     tools.push(...sectorTools(groups.includes("compta")).map((t) => logged(ctx, t)));
   if (groups.includes("crm")) tools.push(...crmTools().map((t) => logged(ctx, t)));
   if (groups.includes("files")) tools.push(...fileTools().map((t) => logged(ctx, t)));
-  if (groups.includes("files") && google) tools.push(...driveTools().map((t) => logged(ctx, t)));
+  if (groups.includes("files") && cloudSource()) tools.push(...driveTools().map((t) => logged(ctx, t)));
   if (groups.includes("files") && voiceConfigured()) tools.push(...voiceTools().map((t) => logged(ctx, t)));
   if (groups.includes("site")) tools.push(...siteTools().map((t) => logged(ctx, t)));
   if (hasMethods(ctx.agent.id)) tools.push(logged(ctx, methodTool("agent", ctx.agent.id)));

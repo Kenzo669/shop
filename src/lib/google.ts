@@ -6,8 +6,7 @@ export const GOOGLE_SCOPES = [
   "openid",
   "email",
   "profile",
-  "https://www.googleapis.com/auth/gmail.readonly", // lire les mails
-  "https://www.googleapis.com/auth/gmail.send", // envoyer les mails validés
+  // Pas d'accès Gmail ici : il impose un audit de sécurité payant. Gmail passe par « Ma boîte mail » (IMAP).
   "https://www.googleapis.com/auth/calendar.events", // lire et créer des rendez-vous
   "https://www.googleapis.com/auth/drive.file", // déposer des documents dans Drive (uniquement ceux créés par Équipia)
 ];
@@ -15,7 +14,6 @@ export const GOOGLE_SCOPES = [
 const AUTH_URL = "https://accounts.google.com/o/oauth2/v2/auth";
 const TOKEN_URL = "https://oauth2.googleapis.com/token";
 const REVOKE_URL = "https://oauth2.googleapis.com/revoke";
-const GMAIL = "https://gmail.googleapis.com/gmail/v1/users/me";
 const CALENDAR = "https://www.googleapis.com/calendar/v3/calendars/primary";
 
 // Connexions lancées depuis le logiciel de bureau et terminées dans le navigateur : état → entreprise (10 minutes).
@@ -132,104 +130,6 @@ async function api<T>(url: string, init: RequestInit = {}): Promise<T> {
     throw new Error(`Google ${r.status} : ${text.slice(0, 300)}`);
   }
   return (await r.json()) as T;
-}
-
-// ---------- Gmail ----------
-
-type GmailHeader = { name: string; value: string };
-type GmailPart = { mimeType: string; body?: { data?: string }; parts?: GmailPart[]; headers?: GmailHeader[] };
-type GmailMessage = {
-  id: string;
-  threadId: string;
-  snippet: string;
-  labelIds?: string[];
-  payload: GmailPart & { headers: GmailHeader[] };
-};
-
-const header = (m: GmailMessage, name: string) =>
-  m.payload.headers.find((h) => h.name.toLowerCase() === name.toLowerCase())?.value ?? "";
-
-function decodeB64Url(data: string) {
-  return Buffer.from(data.replace(/-/g, "+").replace(/_/g, "/"), "base64").toString("utf8");
-}
-
-function extractText(part: GmailPart): string {
-  if (part.mimeType === "text/plain" && part.body?.data) return decodeB64Url(part.body.data);
-  for (const p of part.parts ?? []) {
-    const t = extractText(p);
-    if (t) return t;
-  }
-  if (part.mimeType === "text/html" && part.body?.data) {
-    return decodeB64Url(part.body.data).replace(/<style[\s\S]*?<\/style>/gi, "").replace(/<[^>]+>/g, " ").replace(/\s+/g, " ");
-  }
-  return "";
-}
-
-/** Recherche dans la boîte (même syntaxe que la barre de recherche Gmail). */
-export async function gmailSearch(query: string, max = 15) {
-  const list = await api<{ messages?: { id: string }[] }>(
-    `${GMAIL}/messages?${new URLSearchParams({ q: query, maxResults: String(max) })}`,
-  );
-  const ids = list.messages ?? [];
-  const metas = await Promise.all(
-    ids.map((m) =>
-      api<GmailMessage>(
-        `${GMAIL}/messages/${m.id}?format=metadata&metadataHeaders=From&metadataHeaders=To&metadataHeaders=Subject&metadataHeaders=Date`,
-      ),
-    ),
-  );
-  return metas.map((m) => ({
-    id: m.id,
-    thread_id: m.threadId,
-    from: header(m, "From"),
-    to: header(m, "To"),
-    subject: header(m, "Subject"),
-    date: header(m, "Date"),
-    unread: m.labelIds?.includes("UNREAD") ?? false,
-    snippet: m.snippet,
-  }));
-}
-
-export async function gmailRead(id: string) {
-  const m = await api<GmailMessage>(`${GMAIL}/messages/${encodeURIComponent(id)}?format=full`);
-  return {
-    id: m.id,
-    thread_id: m.threadId,
-    from: header(m, "From"),
-    to: header(m, "To"),
-    cc: header(m, "Cc"),
-    subject: header(m, "Subject"),
-    date: header(m, "Date"),
-    message_id: header(m, "Message-ID"),
-    body: extractText(m.payload).slice(0, 20_000),
-  };
-}
-
-const encodeHeader = (s: string) => (/^[\x20-\x7e]*$/.test(s) ? s : `=?UTF-8?B?${Buffer.from(s).toString("base64")}?=`);
-
-/** Envoie un mail depuis le compte connecté ; si replyToId est fourni, la réponse reste dans le fil. */
-export async function gmailSend(to: string, subject: string, body: string, replyToId?: string | null) {
-  let threadId: string | undefined;
-  const extra: string[] = [];
-  if (replyToId) {
-    const orig = await gmailRead(replyToId);
-    threadId = orig.thread_id;
-    if (orig.message_id) extra.push(`In-Reply-To: ${orig.message_id}`, `References: ${orig.message_id}`);
-  }
-  const raw = [
-    `To: ${to}`,
-    `Subject: ${encodeHeader(subject)}`,
-    "MIME-Version: 1.0",
-    "Content-Type: text/plain; charset=UTF-8",
-    "Content-Transfer-Encoding: base64",
-    ...extra,
-    "",
-    Buffer.from(body, "utf8").toString("base64"),
-  ].join("\r\n");
-  return api<{ id: string }>(`${GMAIL}/messages/send`, {
-    method: "POST",
-    body: JSON.stringify({ raw: Buffer.from(raw).toString("base64url"), threadId }),
-  });
 }
 
 // ---------- Google Agenda ----------

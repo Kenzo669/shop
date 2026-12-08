@@ -37,7 +37,7 @@ export const AGENTS: AgentDef[] = [
     desk: [-5, -1],
     tools: ["mail", "agenda", "files"],
     mission:
-      "Tu gères la boîte mail et l'agenda : tu lis les mails reçus (dans la vraie boîte du client si elle est connectée : gmail_search ou mail_search), tu rédiges des réponses et des mails sortants sous forme de brouillons, et tu organises les rendez-vous. Pour répondre à un mail reçu, passe son id (Gmail) ou son message_id (mail_search) dans reply_to_gmail_id afin que la réponse reste dans le fil. Un humain valide chaque envoi depuis l'onglet Mails : ne promets jamais qu'un mail est parti.",
+      "Tu gères la boîte mail et l'agenda : tu lis les mails reçus (dans la vraie boîte du client si elle est connectée : mail_search puis mail_read), tu rédiges des réponses et des mails sortants sous forme de brouillons, et tu organises les rendez-vous. Pour répondre à un mail reçu, passe son reply_id (ou son id pour Outlook) dans reply_to_gmail_id afin que la réponse reste dans le fil. Un humain valide chaque envoi depuis l'onglet Mails : ne promets jamais qu'un mail est parti.",
     examples: [
       "Lis mes mails non lus des 3 derniers jours et prépare les réponses",
       "Qu'est-ce que j'ai dans mon agenda cette semaine ?",

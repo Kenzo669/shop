@@ -1,7 +1,7 @@
 import { db, registerSchema } from "./db";
 import { decrypt, encrypt } from "./crypto";
 
-export type Provider = "google" | "mail";
+export type Provider = "google" | "mail" | "microsoft" | "dropbox" | "caldav";
 
 export type Connection = {
   id: number;

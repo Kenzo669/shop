@@ -99,6 +99,8 @@ async function start() {
       // Client OAuth Google de type « application de bureau » : pour ce type, Google ne considère pas le secret comme confidentiel.
       GOOGLE_CLIENT_ID: process.env.GOOGLE_CLIENT_ID || SERVICE.googleClientId || "",
       GOOGLE_CLIENT_SECRET: process.env.GOOGLE_CLIENT_SECRET || SERVICE.googleClientSecret || "",
+      MICROSOFT_CLIENT_ID: process.env.MICROSOFT_CLIENT_ID || SERVICE.microsoftClientId || "",
+      DROPBOX_APP_KEY: process.env.DROPBOX_APP_KEY || SERVICE.dropboxAppKey || "",
       NEXT_TELEMETRY_DISABLED: "1",
     },
   });

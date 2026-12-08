@@ -56,7 +56,7 @@ function sectorGuidance(agentId: string) {
 }
 
 function connectedAccounts() {
-  const list = listConnections().map((c) => (c.provider === "google" ? `Google (Gmail et Agenda) : ${c.account_email}` : c.provider));
+  const list = listConnections().map((c) => `${({ google: "Google (Agenda et Drive)", microsoft: "Microsoft (Outlook, agenda, OneDrive)", mail: "Boîte mail", caldav: "Agenda Apple/CalDAV", dropbox: "Dropbox" } as Record<string, string>)[c.provider] ?? c.provider} : ${c.account_email}`);
   return list.length ? list.join(" ; ") : "aucun (pas d'accès à une vraie boîte mail ni à un agenda)";
 }
 

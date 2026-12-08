@@ -7,7 +7,7 @@ import { Modal, postJson } from "./shared";
 
 type GoogleData = {
   connections: { id: number; provider: string; account_email: string; created_at: string }[];
-  available: { google: boolean };
+  available: { google: boolean; microsoft: boolean; dropbox: boolean };
 };
 type McpTool = { name: string; description: string; readOnly: boolean; destructive: boolean };
 type McpConnection = {
@@ -30,20 +30,59 @@ export default function ConnectionsModal({ notice, onClose }: { notice: { ok: bo
   const [open, setOpen] = useState<string | null>(null); // entrée du catalogue en cours de connexion
   const [googleBusy, setGoogleBusy] = useState(false);
   const [googleMsg, setGoogleMsg] = useState<string | null>(null);
-  /** Recharge les connexions ; renvoie le nombre de comptes Google reliés. */
+  /** Recharge les connexions ; renvoie la liste à jour. */
   const load = useCallback(async () => {
     fetch("/api/mcp").then((r) => r.json()).then((d) => setMcp(d.connections));
     const d = (await fetch("/api/connections").then((r) => r.json())) as GoogleData;
     setGoogle(d);
-    return d.connections.filter((c) => c.provider === "google").length;
+    return d.connections;
   }, []);
   useEffect(() => {
     void load();
   }, [load]);
 
-  const googleAccounts = google?.connections.filter((c) => c.provider === "google") ?? [];
-  const mailAccounts = google?.connections.filter((c) => c.provider === "mail") ?? [];
+  const accounts = google?.connections.filter((c) => c.provider in PROVIDER_LABEL) ?? [];
+  const has = (p: string) => accounts.some((c) => c.provider === p);
   const [mailOpen, setMailOpen] = useState(false);
+  const [calOpen, setCalOpen] = useState(false);
+
+  /** Connexion OAuth dans le navigateur habituel (exigé par Google et Microsoft), puis on attend le retour. */
+  const connectOAuth = async (provider: "google" | "microsoft" | "dropbox", name: string) => {
+    setGoogleBusy(true);
+    setGoogleMsg(null);
+    try {
+      const r = await fetch(`/api/connect/${provider}${provider === "google" ? "?mode=external" : ""}`);
+      const d = await r.json();
+      if (!r.ok || !d.url) throw new Error(d.error ?? "Connexion impossible");
+      window.open(d.url, "_blank");
+      setGoogleMsg("Terminez la connexion dans votre navigateur, puis revenez ici.");
+      const before = accounts.filter((c) => c.provider === provider).length;
+      for (let i = 0; i < 60; i++) {
+        await new Promise((ok) => setTimeout(ok, 3000));
+        if ((await load()).filter((c) => c.provider === provider).length > before) {
+          setGoogleMsg(`Compte ${name} connecté ✓`);
+          break;
+        }
+      }
+    } catch (e) {
+      setGoogleMsg(e instanceof Error ? e.message : String(e));
+    } finally {
+      setGoogleBusy(false);
+    }
+  };
+  const oauthButton = (provider: "google" | "microsoft" | "dropbox", name: string) => {
+    const ok = Boolean(google?.available[provider]);
+    return (
+      <button
+        disabled={!ok || googleBusy}
+        title={ok ? undefined : "Disponible dans une prochaine mise à jour"}
+        onClick={() => connectOAuth(provider, name)}
+        className={`rounded-md px-3 py-1.5 text-sm font-semibold ${ok ? "bg-slate-800 text-white hover:bg-slate-700" : "border text-gray-400"} disabled:opacity-60`}
+      >
+        {!ok ? "Bientôt" : googleBusy ? "En attente…" : has(provider) ? "Ajouter" : "Connecter"}
+      </button>
+    );
+  };
 
   return (
     <Modal title="Connexions" subtitle="Reliez vos outils : vos agents travaillent directement dedans." onClose={onClose} wide>
@@ -51,48 +90,32 @@ export default function ConnectionsModal({ notice, onClose }: { notice: { ok: bo
         <div className={`mb-3 rounded-md p-2 text-sm ${notice.ok ? "bg-emerald-50 text-emerald-800" : "bg-red-50 text-red-700"}`}>{notice.text}</div>
       )}
 
-      {mcp.length + googleAccounts.length + mailAccounts.length > 0 && (
+      {mcp.length + accounts.length > 0 && (
         <section className="mb-5">
-          <h3 className="mb-2 text-sm font-semibold">Connectés ({mcp.length + googleAccounts.length + mailAccounts.length})</h3>
+          <h3 className="mb-2 text-sm font-semibold">Connectés ({mcp.length + accounts.length})</h3>
           <ul className="space-y-2">
-            {mailAccounts.map((a) => (
-              <li key={`m${a.id}`} className="flex items-center gap-3 rounded-lg border border-emerald-200 bg-emerald-50/50 p-3 text-sm">
-                <Logo text="@" color="#0ea5e9" />
-                <div className="min-w-0 flex-1">
-                  <div className="font-medium">Boîte mail — lecture et envoi</div>
-                  <div className="truncate text-xs text-gray-500">{a.account_email} · Léa, Marc, Sami</div>
-                </div>
-                <button
-                  className="text-xs text-red-600 hover:underline"
-                  onClick={async () => {
-                    if (!confirm(`Déconnecter ${a.account_email} ?`)) return;
-                    await fetch(`/api/connections/${a.id}`, { method: "DELETE" });
-                    load();
-                  }}
-                >
-                  Déconnecter
-                </button>
-              </li>
-            ))}
-            {googleAccounts.map((a) => (
-              <li key={`g${a.id}`} className="flex items-center gap-3 rounded-lg border border-emerald-200 bg-emerald-50/50 p-3 text-sm">
-                <Logo text="G" color="#4285f4" />
-                <div className="min-w-0 flex-1">
-                  <div className="font-medium">Google — Gmail, Agenda et Drive</div>
-                  <div className="truncate text-xs text-gray-500">{a.account_email} · Léa, Nora</div>
-                </div>
-                <button
-                  className="text-xs text-red-600 hover:underline"
-                  onClick={async () => {
-                    if (!confirm(`Déconnecter ${a.account_email} ?`)) return;
-                    await fetch(`/api/connections/${a.id}`, { method: "DELETE" });
-                    load();
-                  }}
-                >
-                  Déconnecter
-                </button>
-              </li>
-            ))}
+            {accounts.map((a) => {
+              const l = PROVIDER_LABEL[a.provider];
+              return (
+                <li key={a.id} className="flex items-center gap-3 rounded-lg border border-emerald-200 bg-emerald-50/50 p-3 text-sm">
+                  <Logo text={l.logo} color={l.color} />
+                  <div className="min-w-0 flex-1">
+                    <div className="font-medium">{l.name}</div>
+                    <div className="truncate text-xs text-gray-500">{a.account_email} · {l.agents}</div>
+                  </div>
+                  <button
+                    className="text-xs text-red-600 hover:underline"
+                    onClick={async () => {
+                      if (!confirm(`Déconnecter ${a.account_email} ?`)) return;
+                      await fetch(`/api/connections/${a.id}`, { method: "DELETE" });
+                      load();
+                    }}
+                  >
+                    Déconnecter
+                  </button>
+                </li>
+              );
+            })}
             {mcp.map((c) => (
               <ConnectedTool key={c.id} c={c} onChange={load} />
             ))}
@@ -100,62 +123,43 @@ export default function ConnectionsModal({ notice, onClose }: { notice: { ok: bo
         </section>
       )}
 
-      <h3 className="mb-2 text-sm font-semibold">Messagerie & agenda</h3>
+      <h3 className="mb-2 text-sm font-semibold">Messagerie, agenda & cloud</h3>
+      <div className="mb-2">
+        <Card logo="M" color="#0078d4" name="Microsoft — Outlook, Hotmail, 365" desc="Mails, agenda Outlook et OneDrive : Léa répond dans le bon fil, Nora gère vos rendez-vous, vos documents vont dans OneDrive." connected={has("microsoft")}>
+          {oauthButton("microsoft", "Microsoft")}
+        </Card>
+      </div>
       <div className="mb-2">
         <Card
           logo="@"
           color="#0ea5e9"
           name="Ma boîte mail"
           desc="Gmail, iCloud, Infomaniak, Yahoo, Orange, Free… Léa lit vos mails et prépare les réponses ; les mails que vous validez partent de votre adresse."
-          connected={mailAccounts.length > 0}
+          connected={has("mail")}
         >
           <button className="rounded-md bg-slate-800 px-3 py-1.5 text-sm font-semibold text-white hover:bg-slate-700" onClick={() => setMailOpen((v) => !v)}>
-            {mailAccounts.length ? "Changer" : "Connecter"}
+            {has("mail") ? "Changer" : "Connecter"}
           </button>
         </Card>
         {mailOpen && <MailboxForm onDone={() => { setMailOpen(false); load(); }} />}
       </div>
-      <div className="mb-4 grid gap-2 sm:grid-cols-2">
-        <Card logo="G" color="#4285f4" name="Google" desc="Gmail, Agenda et Drive : Léa prépare vos réponses, Nora gère vos rendez-vous, vos documents vont dans Drive">
-          <button
-            disabled={!google?.available.google || googleBusy}
-            onClick={async () => {
-              setGoogleBusy(true);
-              setGoogleMsg(null);
-              try {
-                // Google exige le vrai navigateur : la page de connexion s'ouvre dans le navigateur habituel.
-                const r = await fetch("/api/connect/google?mode=external");
-                const d = await r.json();
-                if (!r.ok || !d.url) throw new Error(d.error ?? "Connexion impossible");
-                window.open(d.url, "_blank");
-                setGoogleMsg("Terminez la connexion dans votre navigateur, puis revenez ici.");
-                const before = googleAccounts.length;
-                for (let i = 0; i < 60; i++) {
-                  await new Promise((ok) => setTimeout(ok, 3000));
-                  const n = await load();
-                  if (n > before) {
-                    setGoogleMsg("Compte Google connecté ✓");
-                    break;
-                  }
-                }
-              } catch (e) {
-                setGoogleMsg(e instanceof Error ? e.message : String(e));
-              } finally {
-                setGoogleBusy(false);
-              }
-            }}
-            className={`rounded-md px-3 py-1.5 text-sm font-semibold ${
-              google?.available.google ? "bg-slate-800 text-white hover:bg-slate-700" : "bg-gray-100 text-gray-400"
-            } disabled:opacity-60`}
-          >
-            {googleBusy ? "En attente…" : googleAccounts.length ? "Ajouter" : "Connecter"}
+      <div className="mb-2">
+        <Card logo="A" color="#111827" name="Agenda Apple (iCloud)" desc="Nora lit et ajoute vos rendez-vous dans votre Calendrier iPhone et Mac. Marche aussi avec Infomaniak, Fastmail, Nextcloud." connected={has("caldav")}>
+          <button className="rounded-md bg-slate-800 px-3 py-1.5 text-sm font-semibold text-white hover:bg-slate-700" onClick={() => setCalOpen((v) => !v)}>
+            {has("caldav") ? "Changer" : "Connecter"}
           </button>
+        </Card>
+        {calOpen && <CaldavForm onDone={() => { setCalOpen(false); load(); }} />}
+      </div>
+      <div className="mb-4 grid gap-2 sm:grid-cols-2">
+        <Card logo="G" color="#4285f4" name="Google Agenda et Drive" desc="Nora gère vos rendez-vous, vos documents vont dans Drive" connected={has("google")}>
+          {oauthButton("google", "Google")}
+        </Card>
+        <Card logo="D" color="#0061ff" name="Dropbox" desc="Vos devis, factures et documents déposés dans Dropbox › Applications › Équipia" connected={has("dropbox")}>
+          {oauthButton("dropbox", "Dropbox")}
         </Card>
       </div>
       {googleMsg && <p className="-mt-2 mb-4 text-xs text-slate-600">{googleMsg}</p>}
-      {google && !google.available.google && (
-        <p className="-mt-2 mb-4 text-xs text-amber-700">Vos mails Gmail marchent déjà avec « Ma boîte mail » ci-dessus. Google Agenda et Drive arrivent dans une prochaine mise à jour.</p>
-      )}
 
       <h3 className="mb-2 text-sm font-semibold">Voix</h3>
       <div className="mb-4">
@@ -245,7 +249,7 @@ function MailboxForm({ onDone }: { onDone: () => void }) {
       )}
       {outlook && (
         <p className="text-xs text-amber-700">
-          Outlook et Hotmail n&apos;acceptent plus cette méthode. Les brouillons restent utilisables avec « Ouvrir dans ma messagerie ».
+          Outlook et Hotmail : utilisez plutôt la carte « Microsoft » ci-dessus.
         </p>
       )}
       {!gmail && !outlook && (
@@ -597,6 +601,57 @@ function VoiceCard() {
           {err && <p className="text-xs text-red-600">{err}</p>}
         </div>
       )}
+    </div>
+  );
+}
+
+const PROVIDER_LABEL: Record<string, { name: string; logo: string; color: string; agents: string }> = {
+  microsoft: { name: "Microsoft — mails, agenda et OneDrive", logo: "M", color: "#0078d4", agents: "Léa, Nora, Marc, Sami" },
+  mail: { name: "Boîte mail — lecture et envoi", logo: "@", color: "#0ea5e9", agents: "Léa, Marc, Sami" },
+  caldav: { name: "Agenda Apple / CalDAV", logo: "A", color: "#111827", agents: "Nora" },
+  google: { name: "Google — Agenda et Drive", logo: "G", color: "#4285f4", agents: "Nora, Léa" },
+  dropbox: { name: "Dropbox — dépôt de documents", logo: "D", color: "#0061ff", agents: "tous" },
+};
+
+function CaldavForm({ onDone }: { onDone: () => void }) {
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
+  const [serverUrl, setServerUrl] = useState("");
+  const [adv, setAdv] = useState(false);
+  const [busy, setBusy] = useState(false);
+  const [err, setErr] = useState<string | null>(null);
+  return (
+    <div className="mt-2 space-y-2 rounded-lg border bg-slate-50 p-3 text-sm">
+      <input className="w-full rounded border p-2" type="email" placeholder="Identifiant Apple (ex. prenom@icloud.com)" value={email} onChange={(e) => setEmail(e.target.value)} />
+      <input className="w-full rounded border p-2" type="password" placeholder="Mot de passe d'application" value={password} onChange={(e) => setPassword(e.target.value)} />
+      <p className="text-xs text-gray-600">
+        Apple : sur{" "}
+        <a className="underline" href="https://account.apple.com" target="_blank" rel="noreferrer">
+          account.apple.com
+        </a>{" "}
+        → Connexion et sécurité → Mots de passe pour applications → créez « Équipia » et collez le code ici.
+      </p>
+      <button type="button" className="text-xs text-gray-500 underline" onClick={() => setAdv((v) => !v)}>
+        Autre fournisseur (adresse du serveur CalDAV)
+      </button>
+      {adv && <input className="block w-full rounded border p-2" placeholder="https://… (adresse CalDAV donnée par votre fournisseur)" value={serverUrl} onChange={(e) => setServerUrl(e.target.value)} />}
+      {err && <p className="text-xs text-red-600">{err}</p>}
+      <button
+        disabled={busy || !email || !password}
+        className="rounded-md bg-slate-800 px-3 py-1.5 text-sm font-semibold text-white disabled:opacity-50"
+        onClick={async () => {
+          setBusy(true);
+          setErr(null);
+          const r = await fetch("/api/connect/caldav", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ email, password, serverUrl: adv ? serverUrl : undefined }) });
+          setBusy(false);
+          if (r.ok) return onDone();
+          const d = await r.json().catch(() => ({}));
+          setErr(d.error ?? "Connexion impossible.");
+          if (d.known === false) setAdv(true);
+        }}
+      >
+        {busy ? "Vérification…" : "Vérifier et connecter"}
+      </button>
     </div>
   );
 }
