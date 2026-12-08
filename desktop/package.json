@@ -100,6 +100,7 @@
     "googleClientId": "",
     "googleClientSecret": "",
     "microsoftClientId": "",
-    "dropboxAppKey": ""
+    "dropboxAppKey": "",
+    "ownerEmailSha256": "dde02b42ab8fc0dd46beff8467253d99c18cd7583edc3c305bf4678fc1c468e5"
   }
 }

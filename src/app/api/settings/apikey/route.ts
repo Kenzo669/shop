@@ -1,8 +1,15 @@
 import { NextResponse } from "next/server";
-import { authed } from "@/lib/auth";
+import crypto from "crypto";
+import { authed, currentSession } from "@/lib/auth";
 import { checkLicense, currentLicense, desktopMode, looksLikeApiKey, looksLikeLicense, saveApiKey } from "@/lib/apikey";
 
 export const dynamic = "force-dynamic";
+
+async function isEquipiaOwner() {
+  const want = process.env.EQUIPIA_OWNER_EMAIL_SHA256;
+  const email = (await currentSession())?.user.email?.trim().toLowerCase();
+  return Boolean(want && email && crypto.createHash("sha256").update(email).digest("hex") === want);
+}
 
 /** Formule et consommation du mois (licence Équipia). */
 async function GET_handler() {
@@ -19,7 +26,11 @@ async function POST_handler(req: Request) {
   const { key } = (await req.json().catch(() => ({}))) as { key?: string };
   const k = (key ?? "").trim();
 
-  // Seules les clés de licence Équipia sont acceptées : l'IA passe toujours par la passerelle Équipia.
+  // Clé API Claude directe : réservée au propriétaire d'Équipia (ses tests) ; les clients passent par leur licence.
+  if (looksLikeApiKey(k) && (await isEquipiaOwner())) {
+    saveApiKey(k);
+    return NextResponse.json({ ok: true, plan: "Clé API Claude (propriétaire)" });
+  }
   if (looksLikeApiKey(k)) {
     return NextResponse.json({ error: "Collez la clé de licence Équipia reçue après votre abonnement (elle commence par EQP-)." }, { status: 400 });
   }

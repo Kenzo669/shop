@@ -101,6 +101,8 @@ async function start() {
       GOOGLE_CLIENT_SECRET: process.env.GOOGLE_CLIENT_SECRET || SERVICE.googleClientSecret || "",
       MICROSOFT_CLIENT_ID: process.env.MICROSOFT_CLIENT_ID || SERVICE.microsoftClientId || "",
       DROPBOX_APP_KEY: process.env.DROPBOX_APP_KEY || SERVICE.dropboxAppKey || "",
+      // Empreinte (SHA-256) de l'adresse du propriétaire d'Équipia : lui seul peut utiliser sa propre clé API Claude.
+      EQUIPIA_OWNER_EMAIL_SHA256: SERVICE.ownerEmailSha256 || "",
       NEXT_TELEMETRY_DISABLED: "1",
     },
   });

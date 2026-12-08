@@ -28,9 +28,24 @@ p { margin: 0 0 6px; color: var(--muted); }
 code { font: 600 14px ui-monospace, Menlo, monospace; background: var(--line); padding: 2px 6px; border-radius: 6px; color: var(--ink); }
 .help { margin-top: 28px; font-size: 15px; color: var(--muted); }
 a { color: var(--accent); }
+.tuto { margin-top: 10px; border: 1px solid var(--line); border-radius: 12px; padding: 10px 14px; background: var(--bg); }
+.tuto summary { cursor: pointer; font-weight: 700; color: var(--ink); }
+.tuto[open] summary { margin-bottom: 8px; }
+ol.steps { list-style: decimal; display: block; padding-left: 22px; margin: 0; }
+ol.steps li { display: list-item; background: none; border: 0; padding: 4px 0; color: var(--muted); }
+.note { margin-top: 8px; font-size: 14px; }
+.note code { display: inline-block; margin-top: 6px; user-select: all; }
 </style>
 </head>
 <body>
+<script>
+// Ouvre directement le tuto de l'ordinateur du visiteur (ou celui demandé par le lien #tuto-mac / #tuto-windows).
+addEventListener("DOMContentLoaded", () => {
+  const id = location.hash.slice(1) || (/Mac/.test(navigator.platform) ? "tuto-mac" : /Win/.test(navigator.platform) ? "tuto-windows" : "");
+  const d = id && document.getElementById(id);
+  if (d) d.open = true;
+});
+</script>
 <div class="wrap">
   <span class="logo">✦</span>
   <h1>Merci, votre équipe IA est prête !</h1>
@@ -44,7 +59,27 @@ a { color: var(--accent); }
         <a class="btn" href="https://github.com/Kenzo669/shop/releases/latest/download/Equipia-mac-x64.dmg">Mac · Intel</a>
         <a class="btn" href="https://github.com/Kenzo669/shop/releases/latest/download/Equipia-windows-setup.exe">Windows</a>
       </div>
-      <p style="margin-top:10px">Premier lancement sur Mac : ouvrez Equipia une fois, puis Réglages Système → Confidentialité et sécurité → « Ouvrir quand même ». Sur Windows : « Informations complémentaires » → « Exécuter quand même ».</p>
+      <p style="margin-top:10px">Au premier lancement, votre ordinateur affiche un avertissement : c'est normal, Équipia est un jeune logiciel pas encore enregistré chez Apple et Microsoft. Suivez le tuto de votre ordinateur (1 minute, une seule fois) :</p>
+      <details class="tuto" id="tuto-mac">
+        <summary>Tuto Mac : « Apple n'a pas pu vérifier Equipia »</summary>
+        <ol class="steps">
+          <li>Ouvrez le fichier <code>.dmg</code> téléchargé et glissez <strong>Equipia</strong> dans le dossier <strong>Applications</strong>.</li>
+          <li>Ouvrez Equipia depuis Applications. Le message « Apple n'a pas pu vérifier… » s'affiche : cliquez sur <strong>OK</strong> (ou <strong>Terminé</strong>).</li>
+          <li>Ouvrez <strong>Réglages Système</strong> (la pomme  en haut à gauche) → <strong>Confidentialité et sécurité</strong>.</li>
+          <li>Descendez tout en bas : à côté de « Equipia a été bloqué », cliquez sur <strong>Ouvrir quand même</strong>, puis confirmez avec votre mot de passe ou Touch ID.</li>
+          <li>Equipia s'ouvre. Les fois suivantes, il s'ouvre normalement.</li>
+        </ol>
+        <p class="note">Message « Equipia est endommagé » ? Ce n'est pas le cas : ouvrez l'app <strong>Terminal</strong>, collez la ligne ci-dessous, appuyez sur Entrée, puis relancez Equipia.<br><code>xattr -cr /Applications/Equipia.app</code></p>
+      </details>
+      <details class="tuto" id="tuto-windows">
+        <summary>Tuto Windows : « Windows a protégé votre ordinateur »</summary>
+        <ol class="steps">
+          <li>Si votre navigateur bloque le téléchargement : cliquez sur <strong>…</strong> à côté du fichier → <strong>Conserver</strong> (Edge : « Conserver quand même »).</li>
+          <li>Ouvrez <code>Equipia-windows-setup.exe</code>. Une fenêtre bleue s'affiche : cliquez sur <strong>Informations complémentaires</strong> (petit lien sous le texte).</li>
+          <li>Cliquez sur <strong>Exécuter quand même</strong>. L'installation se fait toute seule et Equipia s'ouvre.</li>
+        </ol>
+        <p class="note">L'antivirus bloque le fichier ? Ouvrez <strong>Sécurité Windows</strong> → <strong>Protection contre les virus et menaces</strong> → <strong>Historique de protection</strong>, choisissez Equipia → <strong>Autoriser</strong>.</p>
+      </details>
     </div></li>
     <li><span class="n">2</span><div>
       <h2>Récupérez votre clé de licence</h2>
