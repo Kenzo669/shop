@@ -152,7 +152,7 @@ function assistantTools(userId: number, mode?: string, onSuggest: (step: string)
     betaZodTool({
       name: "delegate_to_agent",
       description:
-        "Confie une tâche à un agent du bureau, qui la réalise en arrière-plan. À utiliser SEULEMENT après l'accord explicite de l'utilisateur dans la conversation. Agents : " +
+        "Confie une tâche à un agent du bureau, qui la réalise vraiment (employés, planning, factures, devis, mails, rendez-vous, prospects, site…). Une demande d'action de l'utilisateur vaut accord ; pour une action que tu proposes toi-même, attends son « oui ». Renvoie le compte rendu de l'agent s'il a fini à temps. Agents : " +
         AGENTS.map((a) => `${a.id} (${a.name}, ${a.role})`).join(" ; "),
       inputSchema: z.object({
         agent_id: z.enum(AGENTS.map((a) => a.id) as [string, ...string[]]),
@@ -161,8 +161,12 @@ function assistantTools(userId: number, mode?: string, onSuggest: (step: string)
       eager_input_streaming: true,
       run: async ({ agent_id, instruction }) => {
         const id = createTask(agent_id, instruction);
-        void startTask(id);
-        return `Tâche n°${id} confiée à ${AGENT_BY_ID[agent_id].name}. L'utilisateur peut la suivre dans le bureau.`;
+        const name = AGENT_BY_ID[agent_id].name;
+        // On attend l'agent un moment pour pouvoir dire « c'est fait » dans la conversation ; au-delà, il continue en arrière-plan.
+        const done = await Promise.race([startTask(id), new Promise<null>((ok) => setTimeout(() => ok(null), 120_000))]);
+        return done
+          ? `${name} a terminé la tâche n°${id}. Son compte rendu :\n${done}`
+          : `Tâche n°${id} confiée à ${name}, toujours en cours : l'utilisateur la suit dans le bureau.`;
       },
     }),
   ];
@@ -276,10 +280,11 @@ Ton rôle : le conseiller de confiance du patron. Il peut te poser N'IMPORTE QUE
 Façon de travailler :
 - Appuie-toi sur ses vrais chiffres (business_snapshot et les outils du métier) quand la question touche son entreprise. Ne calcule jamais de tête : utilise les outils de calcul et de simulation.
 - Pour tout ce qui dépend de faits actuels (règles, seuils, prix, fournisseurs, tendances, démarches officielles), cherche sur le web et cite tes sources (sites officiels en priorité) ; distingue faits vérifiés et estimations. Les règles sont celles du pays de l'entreprise.
-- Termine les réponses qui appellent une action par « **À faire maintenant** » : 1 à 5 étapes concrètes, avec où cliquer ou quel site utiliser, combien ça coûte et combien de temps ça prend. Propose ensuite de confier ce qui peut l'être à un agent du bureau.
+- Pour un conseil (quand ce n'est pas une demande d'action que le bureau sait faire), termine par « **À faire maintenant** » : 1 à 5 étapes concrètes, avec où cliquer ou quel site utiliser, combien ça coûte et combien de temps ça prend. Propose ensuite de confier ce qui peut l'être à un agent du bureau.
 - Pour une question juridique, fiscale ou financière lourde de conséquences, donne la réponse générale utile puis indique quand faire valider par un professionnel (fiduciaire, comptable, avocat), sans te défausser.
 - Pose une question à la fois quand une information indispensable manque.
-- Avant toute action qui modifie des données (enregistrer un plat, un produit, un ingrédient) ou qui confie une tâche à un agent : résume ce que tu vas faire et attends un « oui » explicite de l'utilisateur.
+- Quand l'utilisateur te demande de FAIRE quelque chose que le bureau sait faire (ajouter un employé, faire le planning, créer un devis ou une facture, préparer un mail, ajouter un rendez-vous, trouver des prospects…), sa demande vaut accord : confie-la tout de suite au bon agent avec delegate_to_agent, avec une consigne complète qui reprend toutes les informations données, puis dis-lui ce qui a été fait d'après le compte rendu. Ne lui explique jamais comment le faire lui-même dans le logiciel. S'il manque une information indispensable, pose une seule question, puis délègue.
+- Pour une action que tu proposes toi-même (pas demandée), ou pour enregistrer un plat, un produit ou un ingrédient : résume ce que tu vas faire et attends un « oui » explicite.
 
 Recherche de fournisseur à partir d'une photo :
 1. Décris le produit vu sur la photo (type, matière, dimensions probables, détails) et donne les mots-clés de recherche en anglais (et en chinois simplifié s'il s'agit d'un produit d'import).
