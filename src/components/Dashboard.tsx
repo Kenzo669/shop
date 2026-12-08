@@ -50,6 +50,7 @@ type Email = {
   subject: string;
   body: string;
   agent_id: string | null;
+  attachments?: string | null;
   created_at: string;
 };
 type Transaction = {
@@ -834,6 +835,16 @@ function DraftCard({
         value={body}
         onChange={(e) => setBody(e.target.value)}
       />
+      {email.attachments && (
+        <div className="flex flex-wrap items-center gap-2 text-xs">
+          {(JSON.parse(email.attachments) as string[]).map((f) => (
+            <a key={f} className="rounded border px-2 py-1 hover:bg-gray-50" href={`/api/files/${encodeURIComponent(f)}`} target="_blank" rel="noreferrer">
+              📎 {f}
+            </a>
+          ))}
+          <span className="text-gray-500">joint à l&apos;envoi (avec « Ouvrir dans ma messagerie », ajoutez-le vous-même)</span>
+        </div>
+      )}
       <div className="flex items-center gap-2">
         <button
           className="rounded-md bg-emerald-600 px-3 py-1.5 font-semibold text-white"

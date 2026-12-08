@@ -1,9 +1,14 @@
 import { NextResponse } from "next/server";
-import { db } from "@/lib/db";
+import fs from "fs";
+import path from "path";
+import { db, filesDir } from "@/lib/db";
+import { safeFileName } from "@/lib/tools";
 import { mailSend } from "@/lib/accounts";
 import { authed } from "@/lib/auth";
 
-type Email = { id: number; status: string; to_addr: string; subject: string; body: string; reply_to_gmail_id: string | null };
+type Email = { id: number; status: string; to_addr: string; subject: string; body: string; reply_to_gmail_id: string | null; attachments: string | null };
+
+const MIME: Record<string, string> = { ".html": "text/html", ".csv": "text/csv", ".md": "text/markdown", ".txt": "text/plain", ".json": "application/json", ".mp3": "audio/mpeg" };
 
 /** Valide et envoie un brouillon (action humaine), avec modifications éventuelles. */
 async function POST_handler(req: Request, { params }: { params: Promise<{ id: string }> }) {
@@ -17,7 +22,13 @@ async function POST_handler(req: Request, { params }: { params: Promise<{ id: st
   if (!to) return NextResponse.json({ error: "destinataire manquant" }, { status: 400 });
   try {
     // Envoi depuis la vraie boîte du client (Outlook ou IMAP), dans le bon fil de discussion.
-    await mailSend(to, subject, body, email.reply_to_gmail_id);
+    const files = (JSON.parse(email.attachments ?? "[]") as string[]).map((n) => {
+      const name = safeFileName(n);
+      const p = name && path.join(filesDir(), name);
+      if (!p || !fs.existsSync(p)) throw new Error(`Pièce jointe introuvable : ${n}`);
+      return { filename: name!, content: fs.readFileSync(p), contentType: MIME[path.extname(p).toLowerCase()] ?? "application/octet-stream" };
+    });
+    await mailSend(to, subject, body, email.reply_to_gmail_id, files);
     db.prepare("UPDATE emails SET status = 'sent', to_addr = ?, subject = ?, body = ? WHERE id = ?").run(to, subject, body, email.id);
     return NextResponse.json({ ok: true });
   } catch (err) {

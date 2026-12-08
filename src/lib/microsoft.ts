@@ -1,5 +1,6 @@
 import { getConnection } from "./connections";
 import { accessTokenFor, type OAuthProvider } from "./oauth";
+import type { Attachment } from "./mailer";
 
 /** Compte Microsoft (Outlook, Hotmail, Microsoft 365) : mails, agenda et OneDrive via Microsoft Graph. */
 const GRAPH = "https://graph.microsoft.com/v1.0/me";
@@ -52,13 +53,15 @@ export async function outlookRead(id: string) {
 }
 
 /** Envoi d'un mail validé ; une réponse reste dans le fil d'origine. */
-export async function outlookSend(to: string, subject: string, text: string, replyToId?: string | null) {
+export async function outlookSend(to: string, subject: string, text: string, replyToId?: string | null, files: Attachment[] = []) {
   const toRecipients = to.split(/[,;]/).map((a) => ({ emailAddress: { address: a.trim() } })).filter((r) => r.emailAddress.address);
+  // shortcut: pièces jointes envoyées dans la requête, limite 3 Mo au total ; passer par une session d'envoi au-delà.
+  const attachments = files.map((f) => ({ "@odata.type": "#microsoft.graph.fileAttachment", name: f.filename, contentType: f.contentType, contentBytes: f.content.toString("base64") }));
   if (replyToId) {
-    await graph(`/messages/${encodeURIComponent(replyToId)}/reply`, { method: "POST", body: JSON.stringify({ message: { toRecipients }, comment: text }) });
+    await graph(`/messages/${encodeURIComponent(replyToId)}/reply`, { method: "POST", body: JSON.stringify({ message: { toRecipients, attachments }, comment: text }) });
     return;
   }
-  await graph("/sendMail", { method: "POST", body: JSON.stringify({ message: { subject, body: { contentType: "Text", content: text }, toRecipients }, saveToSentItems: true }) });
+  await graph("/sendMail", { method: "POST", body: JSON.stringify({ message: { subject, body: { contentType: "Text", content: text }, toRecipients, attachments }, saveToSentItems: true }) });
 }
 
 type Ev = { id: string; subject: string; webLink?: string; start: { dateTime: string }; end: { dateTime: string }; location?: { displayName?: string }; attendees?: { emailAddress: { address: string } }[] };

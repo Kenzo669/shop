@@ -225,6 +225,7 @@ function open(orgId: number): Database.Database {
   // Migrations légères pour les bases créées par une version précédente.
   const emailCols = (db.prepare("PRAGMA table_info(emails)").all() as { name: string }[]).map((c) => c.name);
   if (!emailCols.includes("reply_to_gmail_id")) db.exec("ALTER TABLE emails ADD COLUMN reply_to_gmail_id TEXT");
+  if (!emailCols.includes("attachments")) db.exec("ALTER TABLE emails ADD COLUMN attachments TEXT"); // JSON : noms de fichiers joints
   const taskCols = (db.prepare("PRAGMA table_info(tasks)").all() as { name: string }[]).map((c) => c.name);
   if (!taskCols.includes("cost_usd")) db.exec("ALTER TABLE tasks ADD COLUMN cost_usd REAL NOT NULL DEFAULT 0");
   if (!taskCols.includes("model")) db.exec("ALTER TABLE tasks ADD COLUMN model TEXT");

@@ -4,6 +4,7 @@ import { simpleParser } from "mailparser";
 import { getConnection, saveConnection } from "./connections";
 import { getCompanyProfile } from "./db";
 import { buildIcs } from "./caldav";
+import type { Attachment } from "./mailer";
 
 /** Boîte mail reliée par IMAP/SMTP avec un mot de passe d'application (sans passer par Google Cloud). */
 export type MailServer = { imapHost: string; imapPort: number; smtpHost: string; smtpPort: number };
@@ -70,14 +71,14 @@ export async function connectMailbox(email: string, password: string, server?: P
 }
 
 /** Envoie un mail validé depuis la vraie boîte du client, dans le bon fil si c'est une réponse. */
-export async function mailboxSend(to: string, subject: string, text: string, inReplyTo?: string | null) {
+export async function mailboxSend(to: string, subject: string, text: string, inReplyTo?: string | null, attachments: Attachment[] = []) {
   const s = secret();
   if (!s) throw new Error("Aucune boîte mail connectée.");
   const headers = inReplyTo ? { inReplyTo, references: inReplyTo } : {};
   // Un nom d'expéditeur (celui de l'entreprise) au lieu d'une adresse nue : moins de chances de finir en spam.
   const name = /^Nom\s*:\s*(.+)$/m.exec(getCompanyProfile())?.[1]?.trim();
   const from = name && name !== "Mon Entreprise" ? { name, address: s.email } : s.email;
-  const info = await transport(s).sendMail({ from, to, subject, text, ...headers });
+  const info = await transport(s).sendMail({ from, to, subject, text, attachments, ...headers });
   // Copie dans « Envoyés » : beaucoup de fournisseurs (hors Gmail) ne le font pas pour le SMTP.
   if (!/gmail\.com$/.test(s.smtpHost)) {
     const c = imap(s);
@@ -86,7 +87,7 @@ export async function mailboxSend(to: string, subject: string, text: string, inR
       const sent = (await c.list()).find((b) => b.specialUse === "\\Sent");
       if (sent) {
         const raw = await nodemailer.createTransport({ streamTransport: true, buffer: true }).sendMail({
-          from, to, subject, text, messageId: info.messageId, ...headers,
+          from, to, subject, text, attachments, messageId: info.messageId, ...headers,
         });
         await c.append(sent.path, raw.message as Buffer, ["\\Seen"]);
       }

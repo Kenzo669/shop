@@ -197,17 +197,44 @@ function mailTools(ctx: Ctx): AnyTool[] {
           .string()
           .optional()
           .describe("Si c'est une réponse à un mail reçu : son reply_id (ou son id pour Outlook), pour rester dans le fil"),
+        attachments: z
+          .array(z.string())
+          .optional()
+          .describe("Fichiers de l'entreprise à joindre (ex. « devis-DEV-2026-0001.html » renvoyé par create_quote). Obligatoire dès que le mail parle d'un document joint."),
       }),
-      run: async ({ to, subject, body, reply_to_gmail_id }) => {
+      run: async ({ to, subject, body, reply_to_gmail_id, attachments }) => {
+        const files = attachmentsFor(attachments ?? [], `${subject}\n${body}`);
+        if (typeof files === "string") return files;
         const r = db
           .prepare(
-            "INSERT INTO emails (direction, status, to_addr, subject, body, agent_id, reply_to_gmail_id) VALUES ('out', 'draft', ?, ?, ?, ?, ?)",
+            "INSERT INTO emails (direction, status, to_addr, subject, body, agent_id, reply_to_gmail_id, attachments) VALUES ('out', 'draft', ?, ?, ?, ?, ?, ?)",
           )
-          .run(to, subject, body, ctx.agent.id, reply_to_gmail_id ?? null);
-        return `Brouillon n°${r.lastInsertRowid} créé, en attente de validation humaine.`;
+          .run(to, subject, body, ctx.agent.id, reply_to_gmail_id ?? null, files.length ? JSON.stringify(files) : null);
+        return `Brouillon n°${r.lastInsertRowid} créé${files.length ? ` avec ${files.join(", ")} en pièce jointe` : ""}, en attente de validation humaine.`;
       },
     }),
   ];
+}
+
+/**
+ * Pièces jointes d'un brouillon : les fichiers demandés, sinon les devis et factures dont le numéro est cité.
+ * Un mail qui annonce une pièce jointe sans en avoir est refusé, pour ne jamais envoyer « ci-joint » sans rien.
+ */
+export function attachmentsFor(asked: string[], text: string): string[] | string {
+  const dir = filesDir();
+  const names = asked.map((n) => safeFileName(n));
+  const missing = asked.filter((_, i) => !names[i] || !fs.existsSync(path.join(dir, names[i]!)));
+  if (missing.length) return `Fichier introuvable : ${missing.join(", ")}. Vérifie le nom exact avec list_files.`;
+  const files = new Set(names as string[]);
+  if (!files.size) {
+    for (const num of text.match(/\b(?:DEV|FAC|RE|INV|FT)-\d{4}-\d{3,}\b/g) ?? []) {
+      for (const f of [`devis-${num}.html`, `facture-${num}.html`]) if (fs.existsSync(path.join(dir, f))) files.add(f);
+    }
+  }
+  if (!files.size && /ci-?joint|pi[eè]ce jointe|en annexe|attached|enclosed/i.test(text)) {
+    return "Le mail annonce une pièce jointe mais aucun fichier n'est joint : ajoute attachments (nom exact du fichier), ou retire la mention.";
+  }
+  return [...files];
 }
 
 /** Outils de la vraie boîte du client : Outlook, ou Gmail / iCloud / Infomaniak… en IMAP. */

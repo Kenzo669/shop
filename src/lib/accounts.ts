@@ -3,7 +3,7 @@ import { MICROSOFT, microsoftConnected, onedriveUpload, outlookCalendarCreate, o
 import { mailboxConnected, mailboxInvite, mailboxRead, mailboxSearch, mailboxSend } from "./mailbox";
 import { caldavConnected, caldavCreate, caldavList } from "./caldav";
 import { DROPBOX, dropboxConnected, dropboxUpload } from "./dropbox";
-import { sendMail } from "./mailer";
+import { sendMail, type Attachment } from "./mailer";
 
 /**
  * Un seul point d'entrée pour les agents : la boîte mail, l'agenda et le cloud du client,
@@ -27,10 +27,10 @@ export async function mailRead(id: string) {
 }
 
 /** Envoi d'un brouillon validé par un humain. */
-export async function mailSend(to: string, subject: string, body: string, replyTo?: string | null) {
-  if (microsoftConnected()) return outlookSend(to, subject, body, replyTo);
-  if (mailboxConnected()) return mailboxSend(to, subject, body, replyTo);
-  return sendMail(to, subject, body);
+export async function mailSend(to: string, subject: string, body: string, replyTo?: string | null, files: Attachment[] = []) {
+  if (microsoftConnected()) return outlookSend(to, subject, body, replyTo, files);
+  if (mailboxConnected()) return mailboxSend(to, subject, body, replyTo, files);
+  return sendMail(to, subject, body, files);
 }
 
 export function agendaList(from: string, to: string) {
