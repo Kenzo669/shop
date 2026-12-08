@@ -70,6 +70,33 @@ Commente GO si ça t'arrive aussi.
 
 ---
 
+## A4. Face caméra + écran : « J'ai fait un devis sans l'écrire »
+
+Pourquoi : c'est vrai, tu l'as fait aujourd'hui. Le résultat d'abord (le devis en PDF), la preuve juste après (l'enregistrement d'écran).
+Durée : 20 s. Format : toi face caméra, puis enregistrement d'écran du Mac (Cmd + Maj + 5) pendant que tu fais un vrai devis dans Équipia.
+
+| Temps | Ce qu'on voit | Ce que tu dis |
+|---|---|---|
+| 0–2 s | Toi qui tiens le téléphone vers la caméra, le devis PDF ouvert dessus. Texte : « 0 seconde à l'écrire » | « Ce devis, je l'ai pas écrit. » |
+| 2–4 s | Gros plan sur toi | « J'ai juste demandé. » |
+| 4–12 s | Écran : tu tapes dans l'Assistant « Fais un devis pour Dupont : 3 jours de conseil à 600 € HT et envoie-le-lui ». Accéléré x2 jusqu'à la réponse. | « Je tape ma demande, comme à un collègue… et en quelques secondes, le devis est fait, numéroté, avec la TVA, et le mail est prêt avec le devis en pièce jointe. » |
+| 12–16 s | Écran : onglet Mails, le brouillon avec 📎, tu cliques « Valider et envoyer » | « Moi je relis, je clique, c'est parti. » |
+| 16–20 s | Retour face caméra, texte « Commente GO 👇 » | « T'en fais combien, des devis, par semaine ? Commente GO, je te montre. » |
+
+Tournage :
+- Avant d'enregistrer l'écran, charge des données de démo ou utilise un faux client (« Dupont SARL »). Montre jamais une vraie adresse mail ou un vrai client.
+- Coupe les temps d'attente dans TikTok (outil « Vitesse » ou coupe simple).
+- Si tu fais la voix par-dessus l'écran, enregistre-la après, au calme.
+
+Accroches de rechange :
+- « Je fais mes devis en parlant à mon ordi. »
+- « Mon dernier devis m'a pris 10 secondes. »
+
+Légende : « Tu passes combien de temps sur un devis ? 👇 Commente GO, je te montre gratuitement comment le faire en 10 secondes en DM 📩 »
+Hashtags : #independant #freelance #devis #entrepreneur #ia
+
+---
+
 ## B1. Écran du vrai logiciel : la photo qui trouve le fournisseur
 
 **Accroche (ta voix, dès la 1re seconde) :** « Je prends en photo ce produit et regarde ce qui se passe. »
