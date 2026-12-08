@@ -3,6 +3,7 @@ import { ImapFlow } from "imapflow";
 import { simpleParser } from "mailparser";
 import { getConnection, saveConnection } from "./connections";
 import { getCompanyProfile } from "./db";
+import { buildIcs } from "./caldav";
 
 /** Boîte mail reliée par IMAP/SMTP avec un mot de passe d'application (sans passer par Google Cloud). */
 export type MailServer = { imapHost: string; imapPort: number; smtpHost: string; smtpPort: number };
@@ -95,6 +96,22 @@ export async function mailboxSend(to: string, subject: string, text: string, inR
       await c.logout().catch(() => {});
     }
   }
+}
+
+/** Sans agenda relié : le rendez-vous arrive dans la boîte du client, qui l'ajoute à son agenda d'un clic (Gmail, iPhone, Outlook). */
+export async function mailboxInvite(ev: { summary: string; start: string; end: string; description?: string; location?: string }) {
+  const s = secret();
+  if (!s) throw new Error("Aucune boîte mail connectée.");
+  const { uid, ics } = buildIcs(ev, "PUBLISH");
+  const quand = new Date(ev.start).toLocaleString("fr-FR", { dateStyle: "full", timeStyle: "short" });
+  await transport(s).sendMail({
+    from: { name: "Équipia", address: s.email },
+    to: s.email,
+    subject: `📅 ${ev.summary} — ${quand}`,
+    text: `Rendez-vous à ajouter à votre agenda : ${ev.summary}\n${quand}${ev.location ? `\nLieu : ${ev.location}` : ""}${ev.description ? `\n\n${ev.description}` : ""}\n\nOuvrez la pièce jointe ou cliquez sur « Ajouter à l'agenda ».`,
+    icalEvent: { method: "PUBLISH", filename: "rendez-vous.ics", content: ics },
+  });
+  return { id: uid, lien: undefined as string | undefined, parMail: s.email };
 }
 
 export type MailSummary = { uid: number; from: string; subject: string; date: string; unread: boolean; message_id: string | null };

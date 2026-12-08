@@ -1,6 +1,6 @@
 import { calendarCreate, calendarList, driveUpload, googleConnected } from "./google";
 import { MICROSOFT, microsoftConnected, onedriveUpload, outlookCalendarCreate, outlookCalendarList, outlookRead, outlookSearch, outlookSend } from "./microsoft";
-import { mailboxConnected, mailboxRead, mailboxSearch, mailboxSend } from "./mailbox";
+import { mailboxConnected, mailboxInvite, mailboxRead, mailboxSearch, mailboxSend } from "./mailbox";
 import { caldavConnected, caldavCreate, caldavList } from "./caldav";
 import { DROPBOX, dropboxConnected, dropboxUpload } from "./dropbox";
 import { sendMail } from "./mailer";
@@ -42,7 +42,8 @@ export function agendaList(from: string, to: string) {
 export function agendaCreate(ev: { summary: string; start: string; end: string; description?: string; location?: string }) {
   if (googleConnected()) return calendarCreate(ev);
   if (microsoftConnected()) return outlookCalendarCreate(ev);
-  return caldavCreate(ev);
+  if (caldavConnected()) return caldavCreate(ev);
+  return mailboxInvite(ev);
 }
 
 export async function cloudSave(name: string, content: Buffer, mime: string) {

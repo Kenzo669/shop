@@ -146,13 +146,17 @@ async function runTask(taskId: number, depth: number): Promise<string> {
   });
 
   let last: Anthropic.Beta.BetaMessage | null = null;
+  let lastText = "";
   let taskCost = 0;
   for await (const message of runner) {
     last = message;
     // Coût calculé au tarif du modèle qui a réellement répondu (il peut différer en cas de repli).
     taskCost += recordUsage(taskId, agent.id, message.model, message.usage);
     for (const block of message.content) {
-      if (block.type === "text" && block.text.trim()) addLog(taskId, "message", block.text.trim());
+      if (block.type === "text" && block.text.trim()) {
+        addLog(taskId, "message", block.text.trim());
+        lastText = block.text.trim();
+      }
       if (block.type === "server_tool_use") addLog(taskId, "tool", `${block.name} ${JSON.stringify(block.input)}`);
       if (block.type === "mcp_tool_use")
         addLog(taskId, "tool", `${block.server_name.replace(/^c\d+-/, "")} › ${block.name} ${JSON.stringify(block.input).slice(0, 300)}`);
@@ -179,7 +183,8 @@ async function runTask(taskId: number, depth: number): Promise<string> {
     .map((b) => b.text)
     .join("\n")
     .trim();
-  const result = text || "Tâche terminée.";
+  // Le dernier message peut ne contenir qu'une action : on garde alors le dernier texte écrit pendant la tâche.
+  const result = text || lastText || "Tâche terminée.";
   db.prepare("UPDATE tasks SET status = 'done', result = ?, finished_at = datetime('now') WHERE id = ?").run(
     result,
     taskId,

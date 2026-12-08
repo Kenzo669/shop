@@ -70,16 +70,23 @@ export async function caldavList(from: string, to: string) {
   return objs.flatMap((o) => parseEvents(String(o.data ?? ""))).sort((a, b) => a.debut.localeCompare(b.debut));
 }
 
-export async function caldavCreate(ev: { summary: string; start: string; end: string; description?: string; location?: string }) {
-  const { c, cal } = await open();
+type NewEvent = { summary: string; start: string; end: string; description?: string; location?: string };
+
+/** Fichier .ics d'un rendez-vous (heure « flottante » : affichée à l'heure locale du client, comme il l'a demandée). */
+export function buildIcs(ev: NewEvent, method?: string) {
   const uid = crypto.randomUUID();
-  // Heure « flottante » (sans fuseau) : affichée à l'heure locale du client, comme il l'a demandée.
   const ics = [
-    "BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//Equipia//FR", "BEGIN:VEVENT",
+    "BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//Equipia//FR", method && `METHOD:${method}`, "BEGIN:VEVENT",
     `UID:${uid}`, `DTSTAMP:${ical(new Date().toISOString())}Z`, `DTSTART:${ical(ev.start)}`, `DTEND:${ical(ev.end)}`,
     `SUMMARY:${esc(ev.summary)}`, ev.description && `DESCRIPTION:${esc(ev.description)}`, ev.location && `LOCATION:${esc(ev.location)}`,
     "END:VEVENT", "END:VCALENDAR",
   ].filter(Boolean).join("\r\n");
+  return { uid, ics };
+}
+
+export async function caldavCreate(ev: NewEvent) {
+  const { c, cal } = await open();
+  const { uid, ics } = buildIcs(ev);
   const r = await c.createCalendarObject({ calendar: cal, filename: `${uid}.ics`, iCalString: ics });
   if (!r.ok) throw new Error(`Agenda : création refusée (${r.status}).`);
   return { id: uid, lien: undefined as string | undefined };

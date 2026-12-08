@@ -242,7 +242,9 @@ function mailboxTools(): AnyTool[] {
 }
 
 function agendaTools(): AnyTool[] {
-  return [
+  // Sans agenda relié mais avec une boîte mail : création seulement, par invitation envoyée au client.
+  const real = Boolean(calendarSource());
+  return ([
     betaZodTool({
       name: "calendar_list",
       description: "Liste les rendez-vous de l'agenda connecté (Google, Outlook ou Apple) entre deux dates (AAAA-MM-JJ ou ISO 8601).",
@@ -252,10 +254,13 @@ function agendaTools(): AnyTool[] {
         return rows.length ? JSON.stringify(rows, null, 1) : "Aucun rendez-vous sur cette période.";
       },
     }),
+  ] as AnyTool[]).filter(() => real).concat([
     betaZodTool({
       name: "calendar_create",
       description:
-        "Ajoute un rendez-vous dans l'agenda connecté (Google, Outlook ou Apple). Aucune invitation n'est envoyée aux tiers. Dates au format ISO local, ex. 2026-11-20T14:00:00.",
+        real
+          ? "Ajoute un rendez-vous dans l'agenda connecté (Google, Outlook ou Apple). Aucune invitation n'est envoyée aux tiers. Dates au format ISO local, ex. 2026-11-20T14:00:00."
+          : "Aucun agenda relié : envoie le rendez-vous en invitation dans la boîte mail du client, qui l'ajoute à son agenda d'un clic. Dis-le-lui dans ta réponse. Dates au format ISO local, ex. 2026-11-20T14:00:00.",
       inputSchema: z.object({
         summary: z.string(),
         start: z.string(),
@@ -265,10 +270,11 @@ function agendaTools(): AnyTool[] {
       }),
       run: async (ev) => {
         const r = await agendaCreate(ev);
+        if ("parMail" in r) return `Invitation envoyée à ${r.parMail} : le client doit cliquer sur « Ajouter à l'agenda » dans ce mail.`;
         return `Rendez-vous créé (${r.lien ?? r.id}).`;
       },
     }),
-  ];
+  ]);
 }
 
 function comptaTools(): AnyTool[] {
@@ -776,7 +782,7 @@ export function buildTools(ctx: Ctx): (AnyTool | Anthropic.Beta.BetaToolUnion)[]
   if (groups.includes("delegate")) tools.push(...delegateTools(ctx).map((t) => logged(ctx, t)));
   if (groups.includes("mail")) tools.push(...mailTools(ctx).map((t) => logged(ctx, t)));
   if (groups.includes("mail") && mailSource()) tools.push(...mailboxTools().map((t) => logged(ctx, t)));
-  if (groups.includes("agenda") && calendarSource()) tools.push(...agendaTools().map((t) => logged(ctx, t)));
+  if (groups.includes("agenda") && (calendarSource() || mailSource())) tools.push(...agendaTools().map((t) => logged(ctx, t)));
   if (groups.includes("compta")) tools.push(...comptaTools().map((t) => logged(ctx, t)));
   if (groups.includes("factures")) tools.push(...invoiceTools().map((t) => logged(ctx, t)));
   if (groups.includes("factures")) tools.push(...salesTools().map((t) => logged(ctx, t)));

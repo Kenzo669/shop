@@ -3,6 +3,7 @@ import { allOrgIds } from "./auth";
 import { WATCH_PREFIX, createTask, startTask } from "./runner";
 import { budgetBlockReason } from "./billing";
 import { autopilotNeeded } from "./autopilot";
+import { checkNewMails } from "./mail-watch";
 
 export type Recurring = {
   id: number;
@@ -64,14 +65,23 @@ export function runDueTasks(now = localNow()) {
   return started;
 }
 
-const g = globalThis as unknown as { __bureauScheduler?: NodeJS.Timeout };
+const g = globalThis as unknown as { __bureauScheduler?: NodeJS.Timeout; __mailTick?: number; __mailBusy?: Set<number> };
 
 /** Vérifie chaque minute s'il y a des tâches automatiques à lancer. */
 export function startScheduler() {
   if (g.__bureauScheduler) return;
   g.__bureauScheduler = setInterval(() => {
+    // Toutes les 5 minutes : nouveaux mails → réponses préparées par Léa.
+    const mails = (g.__mailTick = ((g.__mailTick ?? 0) + 1) % 5) === 0;
+    const busy = (g.__mailBusy ??= new Set());
     // Chaque entreprise a sa propre base : on passe de l'une à l'autre.
     for (const orgId of allOrgIds()) {
+      if (mails && !busy.has(orgId)) {
+        busy.add(orgId);
+        runAsOrg({ orgId, userId: null, role: "system" }, () => checkNewMails())
+          .catch((err) => console.error(`[mails] entreprise ${orgId}`, err))
+          .finally(() => busy.delete(orgId));
+      }
       try {
         runAsOrg({ orgId, userId: null, role: "system" }, () => runDueTasks());
       } catch (err) {
