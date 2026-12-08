@@ -123,9 +123,21 @@ async function start() {
   }
 
   // Les liens qui ouvrent un nouvel onglet (aide, console Anthropic…) partent dans le navigateur.
+  // Les fichiers d'Équipia (devis, factures, plannings, site) : le navigateur n'a pas la session,
+  // on les télécharge depuis le logiciel puis on les ouvre avec l'application habituelle (Aperçu, Excel…).
   win.webContents.setWindowOpenHandler(({ url }) => {
-    if (/^(https?|mailto):/.test(url)) shell.openExternal(url);
+    if (url.startsWith(origin + "/")) win.webContents.downloadURL(url);
+    else if (/^(https?|mailto):/.test(url)) shell.openExternal(url);
     return { action: "deny" };
+  });
+  win.webContents.session.on("will-download", (_e, item) => {
+    const dir = path.join(app.getPath("downloads"), "Équipia");
+    fs.mkdirSync(dir, { recursive: true });
+    const file = path.join(dir, item.getFilename());
+    item.setSavePath(file);
+    item.once("done", (_ev, state) => {
+      if (state === "completed") shell.openPath(file);
+    });
   });
   win.loadURL(origin);
   checkUpdates();
