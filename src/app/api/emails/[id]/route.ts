@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { db } from "@/lib/db";
 import { sendMail } from "@/lib/mailer";
 import { gmailSend, googleConnected } from "@/lib/google";
+import { mailboxConnected, mailboxSend } from "@/lib/mailbox";
 import { authed } from "@/lib/auth";
 
 type Email = { id: number; status: string; to_addr: string; subject: string; body: string; reply_to_gmail_id: string | null };
@@ -19,6 +20,7 @@ async function POST_handler(req: Request, { params }: { params: Promise<{ id: st
   try {
     // Compte Google connecté : envoi depuis la vraie boîte du client (et dans le bon fil de discussion).
     if (googleConnected()) await gmailSend(to, subject, body, email.reply_to_gmail_id);
+    else if (mailboxConnected()) await mailboxSend(to, subject, body, email.reply_to_gmail_id);
     else await sendMail(to, subject, body);
     db.prepare("UPDATE emails SET status = 'sent', to_addr = ?, subject = ?, body = ? WHERE id = ?").run(to, subject, body, email.id);
     return NextResponse.json({ ok: true });

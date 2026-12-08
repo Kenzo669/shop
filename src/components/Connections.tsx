@@ -42,6 +42,8 @@ export default function ConnectionsModal({ notice, onClose }: { notice: { ok: bo
   }, [load]);
 
   const googleAccounts = google?.connections.filter((c) => c.provider === "google") ?? [];
+  const mailAccounts = google?.connections.filter((c) => c.provider === "mail") ?? [];
+  const [mailOpen, setMailOpen] = useState(false);
 
   return (
     <Modal title="Connexions" subtitle="Reliez vos outils : vos agents travaillent directement dedans." onClose={onClose} wide>
@@ -49,10 +51,29 @@ export default function ConnectionsModal({ notice, onClose }: { notice: { ok: bo
         <div className={`mb-3 rounded-md p-2 text-sm ${notice.ok ? "bg-emerald-50 text-emerald-800" : "bg-red-50 text-red-700"}`}>{notice.text}</div>
       )}
 
-      {mcp.length + googleAccounts.length > 0 && (
+      {mcp.length + googleAccounts.length + mailAccounts.length > 0 && (
         <section className="mb-5">
-          <h3 className="mb-2 text-sm font-semibold">Connectés ({mcp.length + googleAccounts.length})</h3>
+          <h3 className="mb-2 text-sm font-semibold">Connectés ({mcp.length + googleAccounts.length + mailAccounts.length})</h3>
           <ul className="space-y-2">
+            {mailAccounts.map((a) => (
+              <li key={`m${a.id}`} className="flex items-center gap-3 rounded-lg border border-emerald-200 bg-emerald-50/50 p-3 text-sm">
+                <Logo text="@" color="#0ea5e9" />
+                <div className="min-w-0 flex-1">
+                  <div className="font-medium">Boîte mail — lecture et envoi</div>
+                  <div className="truncate text-xs text-gray-500">{a.account_email} · Léa, Marc, Sami</div>
+                </div>
+                <button
+                  className="text-xs text-red-600 hover:underline"
+                  onClick={async () => {
+                    if (!confirm(`Déconnecter ${a.account_email} ?`)) return;
+                    await fetch(`/api/connections/${a.id}`, { method: "DELETE" });
+                    load();
+                  }}
+                >
+                  Déconnecter
+                </button>
+              </li>
+            ))}
             {googleAccounts.map((a) => (
               <li key={`g${a.id}`} className="flex items-center gap-3 rounded-lg border border-emerald-200 bg-emerald-50/50 p-3 text-sm">
                 <Logo text="G" color="#4285f4" />
@@ -80,6 +101,20 @@ export default function ConnectionsModal({ notice, onClose }: { notice: { ok: bo
       )}
 
       <h3 className="mb-2 text-sm font-semibold">Messagerie & agenda</h3>
+      <div className="mb-2">
+        <Card
+          logo="@"
+          color="#0ea5e9"
+          name="Ma boîte mail"
+          desc="Gmail, iCloud, Infomaniak, Yahoo, Orange, Free… Léa lit vos mails et prépare les réponses ; les mails que vous validez partent de votre adresse."
+          connected={mailAccounts.length > 0}
+        >
+          <button className="rounded-md bg-slate-800 px-3 py-1.5 text-sm font-semibold text-white hover:bg-slate-700" onClick={() => setMailOpen((v) => !v)}>
+            {mailAccounts.length ? "Changer" : "Connecter"}
+          </button>
+        </Card>
+        {mailOpen && <MailboxForm onDone={() => { setMailOpen(false); load(); }} />}
+      </div>
       <div className="mb-4 grid gap-2 sm:grid-cols-2">
         <Card logo="G" color="#4285f4" name="Google" desc="Gmail, Agenda et Drive : Léa prépare vos réponses, Nora gère vos rendez-vous, vos documents vont dans Drive">
           <button
@@ -119,7 +154,7 @@ export default function ConnectionsModal({ notice, onClose }: { notice: { ok: bo
       </div>
       {googleMsg && <p className="-mt-2 mb-4 text-xs text-slate-600">{googleMsg}</p>}
       {google && !google.available.google && (
-        <p className="-mt-2 mb-4 text-xs text-amber-700">La connexion Google arrive dans une prochaine mise à jour d&apos;Équipia.</p>
+        <p className="-mt-2 mb-4 text-xs text-amber-700">Vos mails Gmail marchent déjà avec « Ma boîte mail » ci-dessus. Google Agenda et Drive arrivent dans une prochaine mise à jour.</p>
       )}
 
       <h3 className="mb-2 text-sm font-semibold">Voix</h3>
@@ -176,6 +211,82 @@ function Logo({ text, color }: { text: string; color: string }) {
     <span className="grid h-9 w-9 shrink-0 place-items-center rounded-md text-sm font-bold ring-1 ring-gray-300" style={{ background: color, color: "#fff" }}>
       {text}
     </span>
+  );
+}
+
+function MailboxForm({ onDone }: { onDone: () => void }) {
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
+  const [adv, setAdv] = useState(false);
+  const [srv, setSrv] = useState({ imapHost: "", imapPort: 993, smtpHost: "", smtpPort: 465 });
+  const [busy, setBusy] = useState(false);
+  const [err, setErr] = useState<string | null>(null);
+  const domain = email.split("@")[1]?.toLowerCase() ?? "";
+  const gmail = /^(gmail|googlemail)\.com$/.test(domain);
+  const outlook = /^(outlook|hotmail|live|msn)\./.test(domain);
+  return (
+    <div className="mt-2 space-y-2 rounded-lg border bg-slate-50 p-3 text-sm">
+      <input className="w-full rounded border p-2" type="email" placeholder="Votre adresse (ex. contact@monsalon.ch)" value={email} onChange={(e) => setEmail(e.target.value)} />
+      <input
+        className="w-full rounded border p-2"
+        type="password"
+        placeholder="Mot de passe d'application (pas votre mot de passe habituel)"
+        value={password}
+        onChange={(e) => setPassword(e.target.value)}
+      />
+      {gmail && (
+        <p className="text-xs text-gray-600">
+          Gmail : activez la validation en deux étapes, puis créez un mot de passe d&apos;application sur{" "}
+          <a className="underline" href="https://myaccount.google.com/apppasswords" target="_blank" rel="noreferrer">
+            myaccount.google.com/apppasswords
+          </a>{" "}
+          (nom : Équipia) et collez les 16 lettres ici.
+        </p>
+      )}
+      {outlook && (
+        <p className="text-xs text-amber-700">
+          Outlook et Hotmail n&apos;acceptent plus cette méthode. Les brouillons restent utilisables avec « Ouvrir dans ma messagerie ».
+        </p>
+      )}
+      {!gmail && !outlook && (
+        <p className="text-xs text-gray-600">
+          iCloud, Yahoo, Orange, Free : créez un mot de passe d&apos;application dans les réglages de sécurité de votre compte. Infomaniak, OVH ou adresse
+          pro : le mot de passe de la boîte fonctionne en général.
+        </p>
+      )}
+      <button type="button" className="text-xs text-gray-500 underline" onClick={() => setAdv((v) => !v)}>
+        Réglages avancés (serveurs IMAP et SMTP)
+      </button>
+      {adv && (
+        <div className="grid grid-cols-[1fr_5rem] gap-2">
+          <input className="rounded border p-2" placeholder="Serveur IMAP (ex. imap.monhebergeur.com)" value={srv.imapHost} onChange={(e) => setSrv({ ...srv, imapHost: e.target.value })} />
+          <input className="rounded border p-2" type="number" value={srv.imapPort} onChange={(e) => setSrv({ ...srv, imapPort: Number(e.target.value) })} />
+          <input className="rounded border p-2" placeholder="Serveur SMTP (ex. smtp.monhebergeur.com)" value={srv.smtpHost} onChange={(e) => setSrv({ ...srv, smtpHost: e.target.value })} />
+          <input className="rounded border p-2" type="number" value={srv.smtpPort} onChange={(e) => setSrv({ ...srv, smtpPort: Number(e.target.value) })} />
+        </div>
+      )}
+      {err && <p className="text-xs text-red-600">{err}</p>}
+      <button
+        disabled={busy || !email || !password}
+        className="rounded-md bg-slate-800 px-3 py-1.5 text-sm font-semibold text-white disabled:opacity-50"
+        onClick={async () => {
+          setBusy(true);
+          setErr(null);
+          const r = await fetch("/api/connect/mail", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ email, password, ...(adv ? srv : {}) }),
+          });
+          setBusy(false);
+          if (r.ok) return onDone();
+          const d = await r.json().catch(() => ({}));
+          setErr(d.error ?? "Connexion impossible.");
+          if (d.known === false) setAdv(true);
+        }}
+      >
+        {busy ? "Vérification…" : "Vérifier et connecter"}
+      </button>
+    </div>
   );
 }
 

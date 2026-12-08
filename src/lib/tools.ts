@@ -7,6 +7,7 @@ import type Anthropic from "@anthropic-ai/sdk";
 import { addLog, db, filesDir } from "./db";
 import { AGENTS, type AgentDef } from "./agents";
 import { calendarCreate, calendarList, driveUpload, gmailRead, gmailSearch, googleConnected } from "./google";
+import { mailboxConnected, mailboxRead, mailboxSearch } from "./mailbox";
 import { textToSpeech, voiceConfigured } from "./voice";
 import { addDays, createInvoice, listInvoices, markInvoicePaid, mondayOf, vatReturn, weekPlanning } from "./business";
 import { getCountryInfo } from "./company";
@@ -196,7 +197,7 @@ function mailTools(ctx: Ctx): AnyTool[] {
         reply_to_gmail_id: z
           .string()
           .optional()
-          .describe("Si c'est une réponse à un mail Gmail : son identifiant (champ id de gmail_search)"),
+          .describe("Si c'est une réponse à un mail reçu : son id (gmail_search) ou son message_id (mail_search), pour rester dans le fil"),
       }),
       run: async ({ to, subject, body, reply_to_gmail_id }) => {
         const r = db
@@ -231,6 +232,37 @@ function gmailTools(): AnyTool[] {
       description: "Lit le contenu complet d'un mail Gmail à partir de son id.",
       inputSchema: z.object({ id: z.string() }),
       run: async ({ id }) => JSON.stringify(await gmailRead(id), null, 1),
+    }),
+  ];
+}
+
+/** Outils de la boîte mail reliée par IMAP (Gmail, iCloud, Infomaniak… avec un mot de passe d'application). */
+function mailboxTools(): AnyTool[] {
+  return [
+    betaZodTool({
+      name: "mail_search",
+      description:
+        "Cherche dans la boîte de réception connectée. Critères : non lus seulement, expéditeur, mot de l'objet, nombre de jours. Renvoie uid, expéditeur, objet, date et message_id.",
+      inputSchema: z.object({
+        unread: z.boolean().optional(),
+        from: z.string().optional(),
+        subject: z.string().optional(),
+        since_days: z.number().int().min(1).max(90).optional(),
+        max: z.number().int().min(1).max(30).optional(),
+      }),
+      run: async (q) => {
+        const rows = await mailboxSearch(q);
+        return rows.length ? JSON.stringify(rows, null, 1) : "Aucun mail trouvé.";
+      },
+    }),
+    betaZodTool({
+      name: "mail_read",
+      description: "Lit le contenu complet d'un mail de la boîte connectée à partir de son uid (mail_search). Ne le marque pas comme lu.",
+      inputSchema: z.object({ uid: z.number().int() }),
+      run: async ({ uid }) => {
+        const m = await mailboxRead(uid);
+        return m ? JSON.stringify(m, null, 1) : "Mail introuvable.";
+      },
     }),
   ];
 }
@@ -771,6 +803,7 @@ export function buildTools(ctx: Ctx): (AnyTool | Anthropic.Beta.BetaToolUnion)[]
   const google = googleConnected();
   if (groups.includes("mail")) tools.push(...mailTools(ctx).map((t) => logged(ctx, t)));
   if (groups.includes("mail") && google) tools.push(...gmailTools().map((t) => logged(ctx, t)));
+  else if (groups.includes("mail") && mailboxConnected()) tools.push(...mailboxTools().map((t) => logged(ctx, t)));
   if (groups.includes("agenda") && google) tools.push(...agendaTools().map((t) => logged(ctx, t)));
   if (groups.includes("compta")) tools.push(...comptaTools().map((t) => logged(ctx, t)));
   if (groups.includes("factures")) tools.push(...invoiceTools().map((t) => logged(ctx, t)));

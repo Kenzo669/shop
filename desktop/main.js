@@ -122,7 +122,7 @@ async function start() {
 
   // Les liens qui ouvrent un nouvel onglet (aide, console Anthropic…) partent dans le navigateur.
   win.webContents.setWindowOpenHandler(({ url }) => {
-    if (/^https?:/.test(url)) shell.openExternal(url);
+    if (/^(https?|mailto):/.test(url)) shell.openExternal(url);
     return { action: "deny" };
   });
   win.loadURL(origin);

@@ -2,6 +2,7 @@
 // Avant chaque lancement, une vérification sans IA évite de consommer une tâche quand il n'y a rien à faire.
 import { db } from "./db";
 import { googleConnected } from "./google";
+import { mailboxConnected } from "./mailbox";
 import { invoicesToChase, listQuotes } from "./sales";
 import { nextVatDeadline } from "./business";
 
@@ -31,7 +32,7 @@ export const AUTOPILOT: Step[] = [
     hour: 8,
     instruction:
       "Lis les mails reçus depuis hier et prépare une réponse en brouillon pour chacun de ceux qui en demandent une (demandes de devis, questions de clients, rendez-vous). Signale-moi ce qui est urgent.",
-    needed: () => googleConnected() || count("SELECT COUNT(*) AS n FROM emails WHERE direction = 'in' AND created_at >= datetime('now', '-1 day')") > 0,
+    needed: () => googleConnected() || mailboxConnected() || count("SELECT COUNT(*) AS n FROM emails WHERE direction = 'in' AND created_at >= datetime('now', '-1 day')") > 0,
   },
   {
     key: "argent",

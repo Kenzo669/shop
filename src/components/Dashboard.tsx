@@ -851,6 +851,15 @@ function DraftCard({
         >
           Valider et envoyer
         </button>
+        <a
+          className="rounded-md border px-3 py-1.5"
+          target="_blank"
+          rel="noreferrer"
+          title="Sans boîte connectée : ouvre le mail prêt à envoyer dans votre messagerie habituelle"
+          href={`mailto:${encodeURIComponent(to)}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`}
+        >
+          Ouvrir dans ma messagerie
+        </a>
         <button
           className="rounded-md border px-3 py-1.5"
           onClick={() =>
