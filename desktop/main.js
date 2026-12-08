@@ -125,15 +125,37 @@ async function start() {
   // Les liens qui ouvrent un nouvel onglet (aide, console Anthropic…) partent dans le navigateur.
   // Les fichiers d'Équipia (devis, factures, plannings, site) : le navigateur n'a pas la session,
   // on les télécharge depuis le logiciel puis on les ouvre avec l'application habituelle (Aperçu, Excel…).
+  // Les documents (devis, factures, notes) deviennent un vrai PDF, ouvert dans Aperçu ; les tableaux s'ouvrent dans Excel/Numbers.
+  const downloads = () => {
+    const dir = path.join(app.getPath("downloads"), "Équipia");
+    fs.mkdirSync(dir, { recursive: true });
+    return dir;
+  };
+  async function openAsPdf(url) {
+    const name = decodeURIComponent(new URL(url).pathname.split("/").pop()).replace(/\.\w+$/, ".pdf");
+    const w = new BrowserWindow({ show: false, webPreferences: { session: win.webContents.session, javascript: false } });
+    try {
+      if (/\.html?$/i.test(url)) await w.loadURL(url);
+      else await w.loadURL("data:text/html;charset=utf-8," + encodeURIComponent(textPage(await (await win.webContents.session.fetch(url)).text())));
+      const pdf = await w.webContents.printToPDF({ printBackground: true, pageSize: "A4" });
+      const file = path.join(downloads(), name);
+      fs.writeFileSync(file, pdf);
+      shell.openPath(file);
+    } catch {
+      win.webContents.downloadURL(url); // en dernier recours, le fichier tel quel
+    } finally {
+      w.destroy();
+    }
+  }
   win.webContents.setWindowOpenHandler(({ url }) => {
-    if (url.startsWith(origin + "/")) win.webContents.downloadURL(url);
+    // Le site internet reste une page web (ouverte dans le navigateur) ; le reste devient un PDF.
+    if (url.startsWith(origin + "/") && /\/api\/files\/(?!site-internet)[^?#]+\.(html?|md|txt)$/i.test(url)) openAsPdf(url);
+    else if (url.startsWith(origin + "/")) win.webContents.downloadURL(url);
     else if (/^(https?|mailto):/.test(url)) shell.openExternal(url);
     return { action: "deny" };
   });
   win.webContents.session.on("will-download", (_e, item) => {
-    const dir = path.join(app.getPath("downloads"), "Équipia");
-    fs.mkdirSync(dir, { recursive: true });
-    const file = path.join(dir, item.getFilename());
+    const file = path.join(downloads(), item.getFilename());
     item.setSavePath(file);
     item.once("done", (_ev, state) => {
       if (state === "completed") shell.openPath(file);
@@ -141,6 +163,20 @@ async function start() {
   });
   win.loadURL(origin);
   checkUpdates();
+}
+
+/** Texte ou Markdown écrit par un agent → page propre à imprimer (titres, gras, puces). */
+function textPage(txt) {
+  const esc = txt.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+  const body = esc
+    .split("\n")
+    .map((l) =>
+      /^### /.test(l) ? `<h3>${l.slice(4)}</h3>` : /^## /.test(l) ? `<h2>${l.slice(3)}</h2>` : /^# /.test(l) ? `<h1>${l.slice(2)}</h1>`
+        : /^\s*[-*] /.test(l) ? `<li>${l.replace(/^\s*[-*] /, "")}</li>` : l.trim() ? `<p>${l}</p>` : "",
+    )
+    .join("\n")
+    .replace(/\*\*(.+?)\*\*/g, "<b>$1</b>");
+  return `<!doctype html><meta charset="utf-8"><style>body{font:13px/1.55 -apple-system,"Segoe UI",Helvetica,sans-serif;color:#111;margin:48px}h1{font-size:22px}h2{font-size:17px;margin-top:22px}h3{font-size:14px}p{margin:4px 0}li{margin:2px 0 2px 18px}</style>${body}`;
 }
 
 // Mises à jour automatiques (Windows et Linux ; sur Mac il faut une app signée).
