@@ -130,9 +130,17 @@ Puis : vérifier qu'il a créé son compte (le lendemain), et lui demander ce qu
 
 Avant d'envoyer : vérifier que la personne est abonnée. Sinon, envoie-le quand même (un refus fâche plus qu'il ne rapporte) et rappelle-lui de s'abonner.
 
-**Message 1**
-> Merci pour ton GO 🙌 Voici le guide : 7 étapes, le calcul de la vraie marge et les erreurs à éviter. [PDF ebook-dropshipping.pdf]
-> Petite question pour t'aider : t'en es où, juste l'idée, un produit en tête, ou une boutique déjà en ligne ?
+**Message 1** (on pose la question d'abord, le guide part juste après sa réponse)
+> Merci pour ton GO 🙌 Ton guide est prêt !
+> Avant de te l'envoyer, dis-moi juste où t'en es, que je puisse te conseiller vraiment pour TON projet :
+> 1️⃣ Juste l'idée
+> 2️⃣ Un produit en tête
+> 3️⃣ Boutique déjà en ligne
+> Réponds 1, 2 ou 3 et je t'envoie tout 📩
+
+**Message 1 bis** (dès qu'il répond, ou au bout de 24 h sans réponse : on tient sa promesse)
+> Voici ton guide 👉 [lien du guide]
+> Vu que t'en es à [son étape], commence par la page [n°] : [conseil concret pour son étape].
 
 **Message 2 (avec sa réponse)** : un conseil pour son étape, puis :
 > Le guide parle d'Équipia à chaque étape : c'est l'outil que j'utilise pour faire ce parcours (fournisseur par photo, marge, pubs). Tu veux que je te montre comment l'utiliser pour [son étape] ?
