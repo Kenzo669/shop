@@ -26,6 +26,19 @@ const steps = story.steps.map((s) => ({ ...s, focus: s.focus === undefined ? nul
     : ["-f", "lavfi", "-i", "anullsrc=r=44100:cl=stereo"];
   execFileSync("ffmpeg", ["-v", "error", "-y", "-framerate", String(FPS), "-i", path.join(tmp, "f%05d.jpg"), ...audio,
     "-c:v", "libx264", "-crf", "18", "-pix_fmt", "yuv420p", "-c:a", "aac", "-ar", "44100", "-t", String(story.end), "-movflags", "+faststart", out]);
+  // accroche : story.hook = { clip, dur, cap } → clip (relatif au json) + légende, collé devant
+  if (story.hook) {
+    const hk = story.hook, png = path.join(tmp, "cap.png"), seg = path.join(tmp, "hook.mp4"), body = path.join(tmp, "body.mp4");
+    const b2 = await chromium.launch(), p2 = await (await b2.newContext({ viewport: { width: 540, height: 960 }, deviceScaleFactor: 2 })).newPage();
+    await p2.setContent(`<style>body{margin:0;font-family:Inter,Arial,sans-serif}#c{position:absolute;top:80px;left:20px;right:20px;text-align:center;color:#fff;font-weight:900;font-size:44px;line-height:1.1;text-shadow:0 3px 0 #000,0 0 18px #000,0 0 6px #000}b{color:#facc15}</style><div id=c>${hk.cap}</div>`);
+    await p2.screenshot({ path: png, omitBackground: true }); await b2.close();
+    execFileSync("ffmpeg", ["-v", "error", "-y", "-i", path.resolve(path.dirname(process.argv[2]), hk.clip), "-i", png, "-f", "lavfi", "-i", "anullsrc=r=44100:cl=stereo",
+      "-filter_complex", "[0:v]scale=1080:1920:force_original_aspect_ratio=increase,crop=1080:1920,fps=30,setsar=1[v];[v][1:v]overlay=0:0[o]", "-map", "[o]", "-map", "2:a",
+      "-t", String(hk.dur), "-c:v", "libx264", "-crf", "18", "-pix_fmt", "yuv420p", "-c:a", "aac", "-ar", "44100", seg]);
+    fs.renameSync(out, body);
+    execFileSync("ffmpeg", ["-v", "error", "-y", "-i", seg, "-i", body, "-filter_complex", "[0:v][0:a][1:v][1:a]concat=n=2:v=1:a=1[v][a]", "-map", "[v]", "-map", "[a]",
+      "-c:v", "libx264", "-crf", "18", "-pix_fmt", "yuv420p", "-c:a", "aac", "-ar", "44100", "-movflags", "+faststart", out]);
+  }
   fs.rmSync(tmp, { recursive: true, force: true });
   console.log("vidéo :", out, story.end + "s");
 })();

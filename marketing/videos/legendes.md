@@ -241,3 +241,10 @@ Commentaire à épingler (toutes les vidéos) : « Commente GO si tu veux en sav
 > Ton produit, il te rapporte combien vraiment ? 👇 Guide gratuit : abonne-toi + commente GO 📩
 
 #dropshipping #ecommerce #businessenligne #entrepreneur #marge
+
+## equipia-ecran-impayes (vrais écrans Équipia, sans voix, cible indépendants)
+
+> Ton client te doit 1 716 € et tu n'oses pas relancer ? 😬 Un clic, le mail est prêt, tu valides.
+> Abonne-toi + commente GO, je t'envoie mes 3 mails de relance 📩
+
+#impayes #facture #freelance #independant #entrepreneur

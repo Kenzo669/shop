@@ -136,3 +136,22 @@ Avant d'envoyer : vérifier que la personne est abonnée. Sinon, envoie-le quand
 
 **Message 2 (avec sa réponse)** : un conseil pour son étape, puis :
 > Le guide parle d'Équipia à chaque étape : c'est l'outil que j'utilise pour faire ce parcours (fournisseur par photo, marge, pubs). Tu veux que je te montre comment l'utiliser pour [son étape] ?
+
+## Vidéo « ecran-impayes » (3 mails de relance)
+
+**Message 1** (la valeur d'abord, à copier tel quel)
+> Merci pour ton GO 🙌 Voici mes 3 mails de relance, à envoyer dans l'ordre :
+>
+> **1. J+1 après l'échéance (rappel amical)**
+> Bonjour [Prénom], sauf erreur de ma part, la facture [n°] de [montant] (échéance le [date]) n'est pas encore réglée. Un oubli arrive à tout le monde ! Tu peux la régler par virement (coordonnées sur la facture). Si c'est déjà fait, ignore ce message. Belle journée !
+>
+> **2. J+10 (ferme et poli)**
+> Bonjour [Prénom], je reviens vers toi pour la facture [n°] de [montant], échue depuis le [date]. Peux-tu me dire à quelle date le paiement sera fait ? Merci d'avance.
+>
+> **3. J+30 (dernier rappel)**
+> Bonjour [Prénom], malgré mes deux relances, la facture [n°] de [montant] reste impayée. Sans règlement sous 8 jours, je devrai appliquer les pénalités de retard prévues sur la facture et engager une mise en demeure. Je préfère qu'on règle ça simplement : dis-moi où ça bloque.
+>
+> Petite question : combien tu as en factures impayées en ce moment, à peu près ?
+
+**Message 2 (avec sa réponse)**
+> [Montant], c'est pas rien. Le plus dur c'est de penser à relancer au bon moment. Moi j'utilise Équipia : il voit les factures en retard, écrit la bonne relance selon l'étape, tu valides et c'est parti. Tu veux que je te montre sur tes factures ?

@@ -33,6 +33,10 @@ html, body { width: 540px; height: 960px; overflow: hidden; font-family: "Inter"
 // window.__CFG = { dir, shots: {id: focus}, steps: [{at, img, focus|null, cap, chip, neg, total}], stampAt, ctaAt, end }
 const C = window.__CFG, S = C.steps;
 const $ = (id) => document.getElementById(id);
+// textes propres à chaque vidéo (par défaut : vidéo marge)
+if (C.brand) $("brand").textContent = C.brand;
+if (C.stamp) $("stamp").firstElementChild.innerHTML = C.stamp;
+if (C.cta) $("cta").innerHTML = C.cta;
 const im = $("im"), card = $("card"), ring = $("ring"), tap = $("tap");
 const CW = 500, CH = 380;
 const clamp = (x) => Math.max(0, Math.min(1, x)), ease = (x) => 1 - Math.pow(1 - clamp(x), 3);
