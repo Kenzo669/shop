@@ -226,8 +226,6 @@ function MailboxForm({ onDone }: { onDone: () => void }) {
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState<string | null>(null);
   const domain = email.split("@")[1]?.toLowerCase() ?? "";
-  const gmail = /^(gmail|googlemail)\.com$/.test(domain);
-  const outlook = /^(outlook|hotmail|live|msn)\./.test(domain);
   return (
     <div className="mt-2 space-y-2 rounded-lg border bg-slate-50 p-3 text-sm">
       <input className="w-full rounded border p-2" type="email" placeholder="Votre adresse (ex. contact@monsalon.ch)" value={email} onChange={(e) => setEmail(e.target.value)} />
@@ -238,27 +236,8 @@ function MailboxForm({ onDone }: { onDone: () => void }) {
         value={password}
         onChange={(e) => setPassword(e.target.value)}
       />
-      {gmail && (
-        <p className="text-xs text-gray-600">
-          Gmail : activez la validation en deux étapes, puis créez un mot de passe d&apos;application sur{" "}
-          <a className="underline" href="https://myaccount.google.com/apppasswords" target="_blank" rel="noreferrer">
-            myaccount.google.com/apppasswords
-          </a>{" "}
-          (nom : Équipia) et collez les 16 lettres ici.
-        </p>
-      )}
-      {outlook && (
-        <p className="text-xs text-amber-700">
-          Outlook et Hotmail : utilisez plutôt la carte « Microsoft » ci-dessus.
-        </p>
-      )}
-      {!gmail && !outlook && (
-        <p className="text-xs text-gray-600">
-          iCloud, Yahoo, Orange, Free : créez un mot de passe d&apos;application dans les réglages de sécurité de votre compte. Infomaniak, OVH ou adresse
-          pro : le mot de passe de la boîte fonctionne en général.
-        </p>
-      )}
-      <button type="button" className="text-xs text-gray-500 underline" onClick={() => setAdv((v) => !v)}>
+      <MailTutorial domain={domain} />
+      <button type="button" className="block text-xs text-gray-500 underline" onClick={() => setAdv((v) => !v)}>
         Réglages avancés (serveurs IMAP et SMTP)
       </button>
       {adv && (
@@ -631,7 +610,7 @@ function CaldavForm({ onDone }: { onDone: () => void }) {
         </a>{" "}
         → Connexion et sécurité → Mots de passe pour applications → créez « Équipia » et collez le code ici.
       </p>
-      <button type="button" className="text-xs text-gray-500 underline" onClick={() => setAdv((v) => !v)}>
+      <button type="button" className="block text-xs text-gray-500 underline" onClick={() => setAdv((v) => !v)}>
         Autre fournisseur (adresse du serveur CalDAV)
       </button>
       {adv && <input className="block w-full rounded border p-2" placeholder="https://… (adresse CalDAV donnée par votre fournisseur)" value={serverUrl} onChange={(e) => setServerUrl(e.target.value)} />}
@@ -652,6 +631,54 @@ function CaldavForm({ onDone }: { onDone: () => void }) {
       >
         {busy ? "Vérification…" : "Vérifier et connecter"}
       </button>
+    </div>
+  );
+}
+
+/** Tuto pas à pas, avec les liens directs, selon l'adresse tapée par le client. */
+const TUTOS: [RegExp, { name: string; steps: [string, string?][] }][] = [
+  [/^(gmail|googlemail)\.com$/, { name: "Gmail", steps: [
+    ["Activez la validation en deux étapes (si ce n'est pas déjà fait)", "https://myaccount.google.com/signinoptions/twosv"],
+    ["Créez un mot de passe d'application : nom « Equipia », puis Créer", "https://myaccount.google.com/apppasswords"],
+    ["Copiez les 16 lettres de la case jaune et collez-les ci-dessus"],
+  ] }],
+  [/^(icloud|me|mac)\.com$/, { name: "iCloud", steps: [
+    ["Ouvrez « Connexion et sécurité » de votre compte Apple", "https://account.apple.com/account/manage/section/security"],
+    ["Mots de passe pour applications → + → nom « Equipia »"],
+    ["Copiez le code (xxxx-xxxx-xxxx-xxxx) et collez-le ci-dessus"],
+  ] }],
+  [/^(yahoo|ymail)\./, { name: "Yahoo", steps: [
+    ["Ouvrez la page des mots de passe d'application", "https://login.yahoo.com/myaccount/security/app-password"],
+    ["Nom « Equipia », puis Générer"],
+    ["Copiez le code et collez-le ci-dessus"],
+  ] }],
+  [/^(outlook|hotmail|live|msn)\./, { name: "Outlook", steps: [["Outlook et Hotmail n'acceptent pas cette méthode : utilisez la carte « Microsoft » ci-dessus."]] }],
+];
+
+function MailTutorial({ domain }: { domain: string }) {
+  if (!domain.includes(".")) return <p className="text-xs text-gray-500">Tapez votre adresse : le tuto pour votre messagerie s&apos;affiche ici.</p>;
+  const t = TUTOS.find(([re]) => re.test(domain))?.[1] ?? {
+    name: "votre messagerie",
+    steps: [["Infomaniak, OVH, Orange, Free, adresse pro : le mot de passe habituel de la boîte marche en général. S'il est refusé, cherchez « mot de passe d'application » dans les réglages de sécurité de votre compte."]] as [string, string?][],
+  };
+  return (
+    <div className="rounded-md border border-sky-200 bg-sky-50 p-2 text-xs text-slate-700">
+      <div className="mb-1 font-semibold">Tuto {t.name} (1 minute)</div>
+      <ol className="list-decimal space-y-1 pl-4">
+        {t.steps.map(([txt, url]) => (
+          <li key={txt}>
+            {txt}
+            {url && (
+              <>
+                {" "}
+                <a className="font-semibold text-sky-700 underline" href={url} target="_blank" rel="noreferrer">
+                  Ouvrir →
+                </a>
+              </>
+            )}
+          </li>
+        ))}
+      </ol>
     </div>
   );
 }
