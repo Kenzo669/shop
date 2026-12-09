@@ -15,7 +15,7 @@ En réserve (ne pas proposer sans que l'utilisateur le demande) : equipia-leo-pa
 | dimanche 06/12/2026 | equipia-nuit | equipia-jaune-marge | déjà programmé |
 | lundi 07/12/2026 | equipia-jaune-tarif | equipia-jaune-impaye | déjà programmé |
 | mardi 08/12/2026 | equipia-jaune-heures | equipia-jaune-restaurant | déjà programmé |
-| mercredi 09/12/2026 | equipia-jaune-lancer-drop | equipia-drop | déjà programmé |
+| mercredi 09/12/2026 | non publiée (décalée au soir) | equipia-jaune-lancer-drop | déjà programmé |
 | jeudi 10/12/2026 | equipia-erreurs | equipia-paperasse | déjà programmé |
 | vendredi 11/12/2026 | equipia-mails | equipia-clients | déjà programmé |
 | samedi 12/12/2026 | equipia-site | equipia-seul | déjà programmé |
@@ -26,7 +26,7 @@ En réserve (ne pas proposer sans que l'utilisateur le demande) : equipia-leo-pa
 | jeudi 17/12/2026 | equipia-si-coach | equipia-si-beaute | equipia-artisan |
 | vendredi 18/12/2026 | equipia-si-nettoyage | equipia-si-vtc | equipia-vocal |
 | samedi 19/12/2026 | equipia-si-photographe | equipia-secretaire-v1 | equipia-tva |
-| dimanche 20/12/2026 | — | — | equipia-temps |
+| dimanche 20/12/2026 | equipia-drop | — | equipia-temps |
 | lundi 21/12/2026 | — | — | equipia-si-coiffeur |
 | mardi 22/12/2026 | — | — | equipia-si-restaurant |
 | mercredi 23/12/2026 | — | — | equipia-si-garagiste |
