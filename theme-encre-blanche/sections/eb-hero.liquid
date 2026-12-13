@@ -94,7 +94,8 @@
         {%- endif -%}
         </div>
         {%- if col_key != '' -%}
-          <div class="slots">
+          <input type="hidden" name="properties[Couleurs]" value="" data-prop disabled>
+          <div class="slots" data-colslots>
             <p>Couleur : <b data-colname>{{ cur[col_key] }}</b></p>
             <div class="slot">
               {%- for c in col_opt.values -%}
