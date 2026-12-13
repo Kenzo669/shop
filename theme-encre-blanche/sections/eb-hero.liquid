@@ -29,64 +29,74 @@
     {%- else -%}
       {%- form 'product', p, class: 'buy', id: form_id -%}
         <h3>{{ section.settings.buy_title }}</h3>
-        <div>
-        {%- for v in p.variants -%}
-          {%- liquid
-            assign n = v.title | split: ' ' | first | plus: 0
-            if n < 1
-              assign n = 1
-            endif
-            assign tag = blank
-            if forloop.index == section.settings.badge1_pos
-              assign tag = section.settings.badge1_text
-              assign tagc = ''
-            elsif forloop.index == section.settings.badge2_pos
-              assign tag = section.settings.badge2_text
-              assign tagc = ' r'
-            endif
-          -%}
-          <label class="opt">
-            {%- if tag != blank -%}<span class="tag{{ tagc }}">{{ tag }}</span>{%- endif -%}
-            <input type="radio" name="id" value="{{ v.id }}" data-n="{{ n }}" data-price="{{ v.price | money }}" {% if v.id == cur.id %}checked{% endif %} {% unless v.available %}disabled{% endunless %}>
-            <span class="dot"></span>
-            <span><b>{{ v.title }}</b><small>{% if v.available %}{{ n }} stylo{% if n > 1 %}s{% endif %} blanc{% if n > 1 %}s{% endif %} offert{% if n > 1 %}s{% endif %}{% else %}Épuisé{% endif %}</small></span>
-            <span class="pr">{{ v.price | money }}
-              {%- if v.compare_at_price > v.price %} <s>{{ v.compare_at_price | money }}</s>{% endif -%}
-              {%- if n > 1 %}<small>{{ v.price | divided_by: n | money }} / carnet</small>{% endif -%}
-            </span>
-          </label>
-        {%- endfor -%}
-        </div>
-        {%- if colors.size > 0 -%}
-          <div class="slots" data-slots><p>Couleur des pages</p></div>
-          <input type="hidden" name="properties[Couleurs]" value="" data-prop>
-        {%- endif -%}
-        <button type="submit" name="add" class="add" {% unless p.available %}disabled{% endunless %}>
+        <input type="hidden" name="id" value="{{ cur.id }}" data-id>
+        <div data-cards></div>
+        <div class="slots" data-slots hidden></div>
+        <input type="hidden" name="properties[Couleurs]" value="" data-prop disabled>
+        <button type="submit" name="add" class="add" data-add {% unless p.available %}disabled{% endunless %}>
           {%- if p.available -%}Ajouter au panier · <span data-total>{{ cur.price | money }}</span>{%- else -%}Épuisé{%- endif -%}
         </button>
         {%- if section.settings.fine != blank -%}<p class="fine">{{ section.settings.fine }}</p>{%- endif -%}
+        <noscript><select name="id" class="field">{%- for v in p.variants -%}<option value="{{ v.id }}" {% if v.id == cur.id %}selected{% endif %} {% unless v.available %}disabled{% endunless %}>{{ v.title }} · {{ v.price | money }}</option>{%- endfor -%}</select></noscript>
       {%- endform -%}
-      <script type="application/json" id="colors-{{ section.id }}">[{%- for b in colors -%}{"name":{{ b.settings.name | json }},"hex":"{{ b.settings.hex }}"}{% unless forloop.last %},{% endunless %}{%- endfor -%}]</script>
+      <script type="application/json" id="data-{{ section.id }}">{
+        "product": {{ p | json }},
+        "current": {{ cur.id | json }},
+        "currency": {{ cart.currency.iso_code | json }},
+        "badges": [{"pos": {{ section.settings.badge1_pos | default: 0 | json }}, "text": {{ section.settings.badge1_text | json }}, "c": ""}, {"pos": {{ section.settings.badge2_pos | default: 0 | json }}, "text": {{ section.settings.badge2_text | json }}, "c": " r"}],
+        "colors": [{%- for b in colors -%}{"name": {{ b.settings.name | json }}, "hex": "{{ b.settings.hex }}"}{% unless forloop.last %},{% endunless %}{%- endfor -%}]
+      }</script>
       <script>
       {
         const f=document.getElementById({{ form_id | json }});
-        const C=JSON.parse(document.getElementById({{ 'colors-' | append: section.id | json }}).textContent||'[]');
-        const box=f.querySelector('[data-slots]'),prop=f.querySelector('[data-prop]'),tot=f.querySelector('[data-total]');
-        let picks=[];
-        const paint=h=>f.closest('section').querySelectorAll('.art .pg').forEach(p=>p.setAttribute('fill',h));
+        const D=JSON.parse(document.getElementById({{ 'data-' | append: section.id | json }}).textContent);
+        const P=D.product,V=P.variants,C=D.colors;
+        const money=c=>new Intl.NumberFormat('de-CH',{style:'currency',currency:D.currency||'CHF'}).format(c/100);
         const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+        const low=s=>String(s).toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'');
+        const FB={vert:'#2f5d42',bleu:'#2a43b8',jaune:'#e8b923',noir:'#1c1c1c',rose:'#e07aa0',framboise:'#b0345a',rouge:'#c0392b',violet:'#6b3fa0',orange:'#e67e22',marron:'#6b4a2f',gris:'#6f6f6f',blanc:'#f4f4f4',beige:'#d9c7a7'};
+        const hexOf=name=>{const n=low(name);const b=C.find(c=>low(c.name).startsWith(n)||n.startsWith(low(c.name)));if(b)return b.hex;const k=Object.keys(FB).find(k=>n.includes(k));return k?FB[k]:'#888'};
+        const names=(P.options||[]).map(o=>typeof o==='string'?o:o.name);
+        const vals=i=>[...new Set(V.map(v=>v.options[i]))];
+        let li=names.findIndex(n=>/lot|pack|quantit|bundle/i.test(n));
+        if(li<0)li=names.findIndex((n,i)=>vals(i).every(x=>/^\d/.test(x)));
+        let ci=names.findIndex((n,i)=>i!==li&&/coul|colo/i.test(n));
+        if(ci<0&&names.length===2&&li>=0)ci=1-li;
+        const lots=li>=0?vals(li):V.map(v=>v.title);
+        const cols=ci>=0?vals(ci):[];
+        const start=V.find(v=>v.id===D.current)||V[0];
+        let lot=li>=0?start.options[li]:start.title, col=ci>=0?start.options[ci]:null, picks=[];
+        const box=f.querySelector('[data-cards]'),slots=f.querySelector('[data-slots]'),idIn=f.querySelector('[data-id]'),prop=f.querySelector('[data-prop]'),tot=f.querySelector('[data-total]'),add=f.querySelector('[data-add]');
+        const count=l=>parseInt(l,10)||1;
+        const match=(l,c)=>V.find(v=>(li<0?v.title===l:v.options[li]===l)&&(ci<0||v.options[ci]===c));
+        const lotVars=l=>V.filter(v=>li<0?v.title===l:v.options[li]===l);
+        const paint=h=>f.closest('section').querySelectorAll('.art .pg').forEach(p=>p.setAttribute('fill',h));
         function render(){
-          const r=f.querySelector('input[name=id]:checked');if(!r)return;
-          if(tot)tot.textContent=r.dataset.price;
-          if(!box||!C.length)return;
-          const n=+r.dataset.n||1;
-          picks=Array.from({length:n},(_,i)=>picks[i]??i%C.length);
-          box.innerHTML='<p>Couleur des pages</p>'+picks.map((p,i)=>'<div class="slot"><span>'+(n>1?'Carnet '+(i+1):'Couleur')+'</span>'+C.map((c,k)=>'<button type="button" class="sw" style="background:'+esc(c.hex)+'" data-s="'+i+'" data-c="'+k+'" aria-pressed="'+(p===k)+'" aria-label="'+esc(c.name)+'" title="'+esc(c.name)+'"></button>').join('')+'</div>').join('');
-          prop.value=picks.map(k=>C[k].name).join(', ');
-          paint(C[picks[0]].hex);
+          box.innerHTML=lots.map((l,i)=>{
+            const vs=lotVars(l),pr=Math.min(...vs.map(v=>v.price)),n=count(l),ok=vs.some(v=>v.available);
+            const cmp=Math.max(0,...vs.map(v=>v.compare_at_price||0));
+            const bd=D.badges.find(b=>b.pos===i+1&&b.text);
+            return '<label class="opt">'+(bd?'<span class="tag'+bd.c+'">'+esc(bd.text)+'</span>':'')+
+              '<input type="radio" name="eb-lot" value="'+i+'"'+(l===lot?' checked':'')+(ok?'':' disabled')+'><span class="dot"></span>'+
+              '<span><b>'+esc(l)+'</b><small>'+(ok?n+(n>1?' stylos blancs offerts':' stylo blanc offert'):'Épuisé')+'</small></span>'+
+              '<span class="pr">'+money(pr)+(cmp>pr?' <s>'+money(cmp)+'</s>':'')+(n>1?'<small>'+money(pr/n)+' / carnet</small>':'')+'</span></label>'}).join('');
+          if(cols.length){
+            slots.hidden=false;
+            slots.innerHTML='<p>Couleur : <b>'+esc(col)+'</b></p><div class="slot">'+cols.map((c,k)=>{const v=match(lot,c);return '<button type="button" class="sw" data-col="'+k+'" style="background:'+hexOf(c)+'" aria-pressed="'+(c===col)+'" aria-label="'+esc(c)+'" title="'+esc(c)+'"'+(v&&v.available?'':' disabled')+'></button>'}).join('')+'</div>';
+            paint(hexOf(col));
+          }else if(C.length){
+            const n=count(lot);picks=Array.from({length:n},(_,i)=>picks[i]??i%C.length);
+            slots.hidden=false;prop.disabled=false;
+            slots.innerHTML='<p>Couleur des pages</p>'+picks.map((p,i)=>'<div class="slot"><span>'+(n>1?'Carnet '+(i+1):'Couleur')+'</span>'+C.map((c,k)=>'<button type="button" class="sw" data-s="'+i+'" data-c="'+k+'" style="background:'+esc(c.hex)+'" aria-pressed="'+(p===k)+'" aria-label="'+esc(c.name)+'" title="'+esc(c.name)+'"></button>').join('')+'</div>').join('');
+            prop.value=picks.map(k=>C[k].name).join(', ');
+            paint(C[picks[0]].hex);
+          }
+          const v=match(lot,col);
+          if(v){idIn.value=v.id;if(tot)tot.textContent=money(v.price)}
+          if(add)add.disabled=!(v&&v.available);
         }
-        f.addEventListener('change',render);
-        f.addEventListener('click',e=>{const s=e.target.closest('[data-s]');if(!s)return;picks[+s.dataset.s]=+s.dataset.c;render();paint(C[+s.dataset.c].hex)});
+        f.addEventListener('change',e=>{if(e.target.name==='eb-lot'){lot=lots[+e.target.value];const v=match(lot,col);if(cols.length&&!(v&&v.available)){const a=lotVars(lot).find(x=>x.available);if(a)col=a.options[ci]}render()}});
+        f.addEventListener('click',e=>{const c=e.target.closest('[data-col]'),s=e.target.closest('[data-s]');if(c){col=cols[+c.dataset.col];render()}if(s){picks[+s.dataset.s]=+s.dataset.c;render();paint(C[+s.dataset.c].hex)}});
         render();
       }
       </script>
