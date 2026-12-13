@@ -1,0 +1,17 @@
+{%- liquid
+  assign tag = blank
+  assign tagc = ''
+  if i == s.badge1_pos
+    assign tag = s.badge1_text
+  elsif i == s.badge2_pos
+    assign tag = s.badge2_text
+    assign tagc = ' r'
+  endif
+-%}
+<label class="opt">
+  {%- if tag != blank -%}<span class="tag{{ tagc }}">{{ tag }}</span>{%- endif -%}
+  <input type="radio" name="eb-lot" value="{{ label | escape }}" {% if sel %}checked{% endif %} {% unless ok %}disabled{% endunless %}>
+  <span class="dot"></span>
+  <span><b>{{ label }}</b><small>{% if ok %}{{ n }} stylo{% if n > 1 %}s{% endif %} blanc{% if n > 1 %}s{% endif %} offert{% if n > 1 %}s{% endif %}{% else %}Épuisé{% endif %}</small></span>
+  <span class="pr">{{ price | money }}{% if n > 1 %}<small>{{ price | divided_by: n | money }} / carnet</small>{% endif %}</span>
+</label>

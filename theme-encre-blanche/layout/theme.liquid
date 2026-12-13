@@ -12,6 +12,7 @@
     :root{--bg:{{ settings.color_bg }};--card:#fff;--ink:{{ settings.color_ink }};--mute:#5c5a55;--line:#dcd7cc;--hero:{{ settings.color_hero }};--acc:{{ settings.color_accent }}}
   </style>
   {{ 'base.css' | asset_url | stylesheet_tag }}
+  <script src="{{ 'eb-bundle.js' | asset_url }}" defer></script>
   {{ content_for_header }}
 </head>
 <body>
