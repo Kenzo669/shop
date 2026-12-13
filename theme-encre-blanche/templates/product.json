@@ -1,0 +1,181 @@
+{
+  "sections": {
+    "hero": {
+      "type": "eb-hero",
+      "blocks": {
+        "c1": {
+          "type": "color",
+          "settings": {
+            "name": "Vert forêt",
+            "hex": "#2f5d42"
+          }
+        },
+        "c2": {
+          "type": "color",
+          "settings": {
+            "name": "Bleu cobalt",
+            "hex": "#2a43b8"
+          }
+        },
+        "c3": {
+          "type": "color",
+          "settings": {
+            "name": "Framboise",
+            "hex": "#b0345a"
+          }
+        },
+        "c4": {
+          "type": "color",
+          "settings": {
+            "name": "Noir craie",
+            "hex": "#1c1c1c"
+          }
+        }
+      },
+      "block_order": [
+        "c1",
+        "c2",
+        "c3",
+        "c4"
+      ],
+      "settings": {
+        "title": ""
+      }
+    },
+    "steps": {
+      "type": "eb-steps",
+      "blocks": {
+        "s1": {
+          "type": "step",
+          "settings": {
+            "title": "Choisis ton lot",
+            "text": "Un carnet pour essayer, ou plusieurs pour séparer les notes, les croquis et les listes."
+          }
+        },
+        "s2": {
+          "type": "step",
+          "settings": {
+            "title": "Mélange les couleurs",
+            "text": "Chaque carnet peut avoir sa couleur. Le stylo blanc est fourni avec chacun."
+          }
+        },
+        "s3": {
+          "type": "step",
+          "settings": {
+            "title": "Écris en blanc",
+            "text": "L'encre gel blanche se lit nettement sur les pages foncées. Elle sèche en quelques secondes."
+          }
+        }
+      },
+      "block_order": [
+        "s1",
+        "s2",
+        "s3"
+      ],
+      "settings": {}
+    },
+    "colors": {
+      "type": "eb-colors",
+      "blocks": {
+        "c1": {
+          "type": "color",
+          "settings": {
+            "name": "Vert forêt",
+            "hex": "#2f5d42",
+            "hw": "pour les idées"
+          }
+        },
+        "c2": {
+          "type": "color",
+          "settings": {
+            "name": "Bleu cobalt",
+            "hex": "#2a43b8",
+            "hw": "pour les cours"
+          }
+        },
+        "c3": {
+          "type": "color",
+          "settings": {
+            "name": "Framboise",
+            "hex": "#b0345a",
+            "hw": "pour les dessins"
+          }
+        },
+        "c4": {
+          "type": "color",
+          "settings": {
+            "name": "Noir craie",
+            "hex": "#1c1c1c",
+            "hw": "pour tout le reste"
+          }
+        }
+      },
+      "block_order": [
+        "c1",
+        "c2",
+        "c3",
+        "c4"
+      ],
+      "settings": {}
+    },
+    "guarantee": {
+      "type": "eb-guarantee",
+      "settings": {}
+    },
+    "faq": {
+      "type": "eb-faq",
+      "blocks": {
+        "q1": {
+          "type": "q",
+          "settings": {
+            "q": "Quel stylo faut-il utiliser ?",
+            "a": "<p>Le stylo gel blanc fourni est fait pour ces pages. Les marqueurs peinture et les crayons de couleur clairs marchent aussi très bien.</p>"
+          }
+        },
+        "q2": {
+          "type": "q",
+          "settings": {
+            "q": "Combien de pages, quel format ?",
+            "a": "<p>Format A5, environ 120 pages de papier épais.</p>"
+          }
+        },
+        "q3": {
+          "type": "q",
+          "settings": {
+            "q": "Quels délais de livraison ?",
+            "a": "<p>Comptez environ 8 à 15 jours ouvrés. Un numéro de suivi est envoyé par e-mail dès l'expédition.</p>"
+          }
+        },
+        "q4": {
+          "type": "q",
+          "settings": {
+            "q": "Puis-je mélanger les couleurs dans un lot ?",
+            "a": "<p>Oui. Dans chaque lot, tu choisis la couleur de chaque carnet.</p>"
+          }
+        },
+        "q5": {
+          "type": "q",
+          "settings": {
+            "q": "Comment se passe un retour ?",
+            "a": "<p>Écris-nous dans les 30 jours après réception. On t'envoie l'adresse de retour et on rembourse dès réception du colis.</p>"
+          }
+        }
+      },
+      "block_order": [
+        "q1",
+        "q2",
+        "q3",
+        "q4",
+        "q5"
+      ],
+      "settings": {}
+    }
+  },
+  "order": [
+    "hero",
+    "steps",
+    "colors",
+    "guarantee",
+    "faq"
+  ]
+}

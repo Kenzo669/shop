@@ -1,0 +1,23 @@
+<footer class="foot band"><div class="wrap">
+  <div><div class="logo">{{ shop.name }}</div><p style="opacity:.8">{{ section.settings.tagline }}</p></div>
+  <div><b>Boutique</b>
+    <a href="{{ routes.all_products_collection_url }}">Tous les produits</a>
+    <a href="{{ routes.search_url }}">Recherche</a>
+  </div>
+  <div><b>Infos</b>
+    {%- for policy in shop.policies -%}<a href="{{ policy.url }}">{{ policy.title }}</a>{%- endfor -%}
+  </div>
+  <div><b>Contact</b>
+    {%- if section.settings.email != blank -%}<a href="mailto:{{ section.settings.email }}">{{ section.settings.email }}</a>{%- endif -%}
+    <span style="opacity:.6;font-size:14px">© {{ 'now' | date: '%Y' }} {{ shop.name }}</span>
+  </div>
+</div></footer>
+{% schema %}
+{
+  "name": "Pied de page",
+  "settings": [
+    { "type": "text", "id": "tagline", "label": "Phrase", "default": "Carnets à pages colorées et stylos blancs." },
+    { "type": "text", "id": "email", "label": "E-mail de contact" }
+  ]
+}
+{% endschema %}

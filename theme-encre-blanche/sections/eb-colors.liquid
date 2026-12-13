@@ -1,0 +1,19 @@
+<section class="band" id="couleurs" style="padding-top:0"><div class="wrap">
+  <h2>{{ section.settings.title }}</h2>
+  <div class="colors">
+    {%- for b in section.blocks -%}
+      <div class="cc" style="background:{{ b.settings.hex }}" {{ b.shopify_attributes }}><span class="hw">{{ b.settings.hw }}</span><b>{{ b.settings.name }}</b></div>
+    {%- endfor -%}
+  </div>
+</div></section>
+{% schema %}
+{
+  "name": "Couleurs",
+  "settings": [ { "type": "text", "id": "title", "label": "Titre", "default": "Quatre couleurs de pages" } ],
+  "blocks": [ { "type": "color", "name": "Couleur", "settings": [
+    { "type": "text", "id": "name", "label": "Nom", "default": "Vert forêt" },
+    { "type": "color", "id": "hex", "label": "Couleur", "default": "#2f5d42" },
+    { "type": "text", "id": "hw", "label": "Mot manuscrit", "default": "pour les idées" } ] } ],
+  "presets": [ { "name": "Couleurs" } ]
+}
+{% endschema %}

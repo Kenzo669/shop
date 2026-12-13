@@ -1,0 +1,17 @@
+{%- if section.settings.bar != blank -%}<div class="bar">{{ section.settings.bar }}</div>{%- endif -%}
+<header class="nav"><div class="wrap">
+  <a class="logo" href="{{ routes.root_url }}">{{ shop.name }}</a>
+  {%- for link in section.settings.menu.links -%}
+    <a class="l" href="{{ link.url }}">{{ link.title }}</a>
+  {%- endfor -%}
+  <a class="cartbtn" href="{{ routes.cart_url }}">Panier <b>{{ cart.item_count }}</b></a>
+</div></header>
+{% schema %}
+{
+  "name": "En-tête",
+  "settings": [
+    { "type": "text", "id": "bar", "label": "Bandeau d'annonce", "default": "Un stylo blanc offert avec chaque carnet" },
+    { "type": "link_list", "id": "menu", "label": "Menu", "default": "main-menu" }
+  ]
+}
+{% endschema %}

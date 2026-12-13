@@ -1,0 +1,31 @@
+<section class="band"><div class="wrap narrow">
+  <h1>Ton panier</h1>
+  {%- if cart.item_count > 0 -%}
+  <form action="{{ routes.cart_url }}" method="post">
+    {%- for item in cart.items -%}
+      <div class="it">
+        <div>
+          <a href="{{ item.url }}"><b>{{ item.product.title }}</b></a>
+          {%- unless item.product.has_only_default_variant %}<small>{{ item.variant.title }}</small>{% endunless -%}
+          {%- for prop in item.properties -%}
+            {%- assign first_char = prop.first | slice: 0 -%}
+            {%- if prop.last != blank and first_char != '_' -%}<small>{{ prop.first }} : {{ prop.last }}</small>{%- endif -%}
+          {%- endfor -%}
+          <a href="{{ item.url_to_remove }}" style="color:var(--acc);font-size:14px">Retirer</a>
+        </div>
+        <div class="r">
+          <b>{{ item.final_line_price | money }}</b>
+          <input type="number" name="updates[]" value="{{ item.quantity }}" min="0" aria-label="Quantité">
+        </div>
+      </div>
+    {%- endfor -%}
+    <div class="tot"><span>Total</span><span>{{ cart.total_price | money }}</span></div>
+    <p class="fine" style="text-align:left">Frais de port et taxes calculés à l'étape suivante.</p>
+    <button type="submit" name="update" class="ghost">Mettre à jour</button>
+    <button type="submit" name="checkout" class="add">Passer commande</button>
+  </form>
+  {%- else -%}
+    <p>Ton panier est vide.</p>
+    <a class="add" href="{{ routes.root_url }}" style="max-width:320px">Voir les carnets</a>
+  {%- endif -%}
+</div></section>

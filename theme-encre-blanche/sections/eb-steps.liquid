@@ -1,0 +1,18 @@
+<section class="band" id="comment"><div class="wrap">
+  <h2>{{ section.settings.title }}</h2>
+  <div class="steps">
+    {%- for b in section.blocks -%}
+      <div class="step" {{ b.shopify_attributes }}><div class="n">{{ forloop.index }}</div><h3>{{ b.settings.title }}</h3><p>{{ b.settings.text }}</p></div>
+    {%- endfor -%}
+  </div>
+</div></section>
+{% schema %}
+{
+  "name": "Étapes",
+  "settings": [ { "type": "text", "id": "title", "label": "Titre", "default": "Trois étapes, zéro prise de tête" } ],
+  "blocks": [ { "type": "step", "name": "Étape", "settings": [
+    { "type": "text", "id": "title", "label": "Titre", "default": "Étape" },
+    { "type": "textarea", "id": "text", "label": "Texte" } ] } ],
+  "presets": [ { "name": "Étapes" } ]
+}
+{% endschema %}

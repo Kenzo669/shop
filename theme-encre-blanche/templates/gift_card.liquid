@@ -1,0 +1,12 @@
+{% layout none %}
+<!doctype html>
+<html lang="{{ request.locale.iso_code }}">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Carte cadeau · {{ shop.name }}</title>{{ content_for_header }}</head>
+<body style="font-family:system-ui,sans-serif;padding:24px">
+  <h1>{{ shop.name }}</h1>
+  <p>Carte cadeau : {{ gift_card.balance | money }}</p>
+  <p>Code : <b>{{ gift_card.code | format_code }}</b></p>
+  {%- if gift_card.expired %}<p>Cette carte a expiré.</p>{% endif -%}
+  <a href="{{ shop.url }}">Aller à la boutique</a>
+</body>
+</html>

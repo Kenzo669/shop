@@ -1,0 +1,12 @@
+<section class="band"><div class="wrap">
+  <h1>Recherche</h1>
+  <form action="{{ routes.search_url }}" method="get" role="search" style="max-width:520px">
+    <input class="field" type="search" name="q" value="{{ search.terms | escape }}" placeholder="Rechercher" aria-label="Rechercher">
+    <input type="hidden" name="type" value="product">
+  </form>
+  {%- if search.performed -%}
+    {%- paginate search.results by 24 -%}
+      <div class="grid">{%- for r in search.results -%}{%- if r.object_type == 'product' -%}{% render 'product-card', p: r %}{%- endif -%}{%- else -%}<p>Aucun résultat.</p>{%- endfor -%}</div>
+    {%- endpaginate -%}
+  {%- endif -%}
+</div></section>

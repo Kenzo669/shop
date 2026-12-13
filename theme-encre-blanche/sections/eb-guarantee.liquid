@@ -1,0 +1,14 @@
+<section class="guar band"><div class="wrap">
+  <h2>{{ section.settings.title }}</h2>
+  <p>{{ section.settings.text }}</p>
+</div></section>
+{% schema %}
+{
+  "name": "Garantie",
+  "settings": [
+    { "type": "text", "id": "title", "label": "Titre", "default": "30 jours pour changer d'avis" },
+    { "type": "textarea", "id": "text", "label": "Texte", "default": "Pas convaincu·e ? Renvoie ton carnet dans les 30 jours et on te rembourse." }
+  ],
+  "presets": [ { "name": "Garantie" } ]
+}
+{% endschema %}

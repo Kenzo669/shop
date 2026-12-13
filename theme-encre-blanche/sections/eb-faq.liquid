@@ -1,0 +1,21 @@
+<section class="band" id="faq"><div class="wrap split">
+  <div><h2>{{ section.settings.title }}</h2><p style="color:var(--mute)">{{ section.settings.text }}</p></div>
+  <div>
+    {%- for b in section.blocks -%}
+      <details {{ b.shopify_attributes }}><summary>{{ b.settings.q }}</summary><div class="rte">{{ b.settings.a }}</div></details>
+    {%- endfor -%}
+  </div>
+</div></section>
+{% schema %}
+{
+  "name": "FAQ",
+  "settings": [
+    { "type": "text", "id": "title", "label": "Titre", "default": "Questions fréquentes" },
+    { "type": "text", "id": "text", "label": "Texte", "default": "Une autre question ? Écris-nous, on répond sous 24 h en semaine." }
+  ],
+  "blocks": [ { "type": "q", "name": "Question", "settings": [
+    { "type": "text", "id": "q", "label": "Question", "default": "Question" },
+    { "type": "richtext", "id": "a", "label": "Réponse", "default": "<p>Réponse</p>" } ] } ],
+  "presets": [ { "name": "FAQ" } ]
+}
+{% endschema %}

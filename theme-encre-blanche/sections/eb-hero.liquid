@@ -1,0 +1,124 @@
+{%- liquid
+  assign p = section.settings.product
+  if p == blank and product
+    assign p = product
+  endif
+  assign cur = p.selected_or_first_available_variant
+  assign colors = section.blocks | where: 'type', 'color'
+  assign first_hex = colors.first.settings.hex | default: '#2f5d42'
+  assign form_id = 'buy-' | append: section.id
+-%}
+<section class="hero band" id="top"><div class="wrap">
+  <div class="art">
+    {%- if section.settings.media == 'image' and p.featured_image -%}
+      {{ p.featured_image | image_url: width: 1200 | image_tag: loading: 'eager', sizes: '(max-width: 860px) 100vw, 50vw', alt: p.featured_image.alt | default: p.title }}
+    {%- else -%}
+      {% render 'eb-notebook', color: first_hex %}
+    {%- endif -%}
+  </div>
+  <div>
+    <h1>{{ section.settings.title | default: p.title }}</h1>
+    {%- if section.settings.text != blank -%}<div class="lead">{{ section.settings.text }}</div>{%- endif -%}
+    <ul class="ticks">
+      {%- if section.settings.tick_1 != blank %}<li>{{ section.settings.tick_1 }}</li>{% endif -%}
+      {%- if section.settings.tick_2 != blank %}<li>{{ section.settings.tick_2 }}</li>{% endif -%}
+      {%- if section.settings.tick_3 != blank %}<li>{{ section.settings.tick_3 }}</li>{% endif -%}
+    </ul>
+    {%- if p == blank -%}
+      <div class="buy"><h3>Choisis ton produit</h3><p>Dans l'éditeur de thème, sélectionne le produit à vendre dans cette section.</p></div>
+    {%- else -%}
+      {%- form 'product', p, class: 'buy', id: form_id -%}
+        <h3>{{ section.settings.buy_title }}</h3>
+        <div>
+        {%- for v in p.variants -%}
+          {%- liquid
+            assign n = v.title | split: ' ' | first | plus: 0
+            if n < 1
+              assign n = 1
+            endif
+            assign tag = blank
+            if forloop.index == section.settings.badge1_pos
+              assign tag = section.settings.badge1_text
+              assign tagc = ''
+            elsif forloop.index == section.settings.badge2_pos
+              assign tag = section.settings.badge2_text
+              assign tagc = ' r'
+            endif
+          -%}
+          <label class="opt">
+            {%- if tag != blank -%}<span class="tag{{ tagc }}">{{ tag }}</span>{%- endif -%}
+            <input type="radio" name="id" value="{{ v.id }}" data-n="{{ n }}" data-price="{{ v.price | money }}" {% if v.id == cur.id %}checked{% endif %} {% unless v.available %}disabled{% endunless %}>
+            <span class="dot"></span>
+            <span><b>{{ v.title }}</b><small>{% if v.available %}{{ n }} stylo{% if n > 1 %}s{% endif %} blanc{% if n > 1 %}s{% endif %} offert{% if n > 1 %}s{% endif %}{% else %}Épuisé{% endif %}</small></span>
+            <span class="pr">{{ v.price | money }}
+              {%- if v.compare_at_price > v.price %} <s>{{ v.compare_at_price | money }}</s>{% endif -%}
+              {%- if n > 1 %}<small>{{ v.price | divided_by: n | money }} / carnet</small>{% endif -%}
+            </span>
+          </label>
+        {%- endfor -%}
+        </div>
+        {%- if colors.size > 0 -%}
+          <div class="slots" data-slots><p>Couleur des pages</p></div>
+          <input type="hidden" name="properties[Couleurs]" value="" data-prop>
+        {%- endif -%}
+        <button type="submit" name="add" class="add" {% unless p.available %}disabled{% endunless %}>
+          {%- if p.available -%}Ajouter au panier · <span data-total>{{ cur.price | money }}</span>{%- else -%}Épuisé{%- endif -%}
+        </button>
+        {%- if section.settings.fine != blank -%}<p class="fine">{{ section.settings.fine }}</p>{%- endif -%}
+      {%- endform -%}
+      <script type="application/json" id="colors-{{ section.id }}">[{%- for b in colors -%}{"name":{{ b.settings.name | json }},"hex":"{{ b.settings.hex }}"}{% unless forloop.last %},{% endunless %}{%- endfor -%}]</script>
+      <script>
+      {
+        const f=document.getElementById({{ form_id | json }});
+        const C=JSON.parse(document.getElementById({{ 'colors-' | append: section.id | json }}).textContent||'[]');
+        const box=f.querySelector('[data-slots]'),prop=f.querySelector('[data-prop]'),tot=f.querySelector('[data-total]');
+        let picks=[];
+        const paint=h=>f.closest('section').querySelectorAll('.art .pg').forEach(p=>p.setAttribute('fill',h));
+        const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+        function render(){
+          const r=f.querySelector('input[name=id]:checked');if(!r)return;
+          if(tot)tot.textContent=r.dataset.price;
+          if(!box||!C.length)return;
+          const n=+r.dataset.n||1;
+          picks=Array.from({length:n},(_,i)=>picks[i]??i%C.length);
+          box.innerHTML='<p>Couleur des pages</p>'+picks.map((p,i)=>'<div class="slot"><span>'+(n>1?'Carnet '+(i+1):'Couleur')+'</span>'+C.map((c,k)=>'<button type="button" class="sw" style="background:'+esc(c.hex)+'" data-s="'+i+'" data-c="'+k+'" aria-pressed="'+(p===k)+'" aria-label="'+esc(c.name)+'" title="'+esc(c.name)+'"></button>').join('')+'</div>').join('');
+          prop.value=picks.map(k=>C[k].name).join(', ');
+          paint(C[picks[0]].hex);
+        }
+        f.addEventListener('change',render);
+        f.addEventListener('click',e=>{const s=e.target.closest('[data-s]');if(!s)return;picks[+s.dataset.s]=+s.dataset.c;render();paint(C[+s.dataset.c].hex)});
+        render();
+      }
+      </script>
+    {%- endif -%}
+  </div>
+</div></section>
+{% schema %}
+{
+  "name": "Produit en lots",
+  "settings": [
+    { "type": "product", "id": "product", "label": "Produit (laisser vide sur la page produit)" },
+    { "type": "select", "id": "media", "label": "Visuel", "default": "illustration", "options": [
+      { "value": "illustration", "label": "Illustration du carnet" },
+      { "value": "image", "label": "Photo du produit" } ] },
+    { "type": "text", "id": "title", "label": "Titre", "default": "Des carnets à pages colorées, à écrire au stylo blanc" },
+    { "type": "richtext", "id": "text", "label": "Texte", "default": "<p>Des pages vert forêt, bleues, framboise ou noires. Le blanc ressort comme de la craie, alors tes notes et tes dessins deviennent des petites affiches.</p>" },
+    { "type": "text", "id": "tick_1", "label": "Point fort 1", "default": "Un stylo gel blanc offert avec chaque carnet" },
+    { "type": "text", "id": "tick_2", "label": "Point fort 2", "default": "Couverture souple, pages épaisses" },
+    { "type": "text", "id": "tick_3", "label": "Point fort 3", "default": "Retour possible sous 30 jours" },
+    { "type": "text", "id": "buy_title", "label": "Titre du choix", "default": "Compose ton lot" },
+    { "type": "header", "content": "Badges sur les lots" },
+    { "type": "number", "id": "badge1_pos", "label": "Badge 1 : numéro du lot (1 = premier)", "default": 2 },
+    { "type": "text", "id": "badge1_text", "label": "Badge 1 : texte", "default": "Le plus choisi" },
+    { "type": "number", "id": "badge2_pos", "label": "Badge 2 : numéro du lot", "default": 4 },
+    { "type": "text", "id": "badge2_text", "label": "Badge 2 : texte", "default": "Idée cadeau" },
+    { "type": "text", "id": "fine", "label": "Petite ligne sous le bouton", "default": "Paiement sécurisé · TWINT, cartes, Apple Pay, Google Pay" }
+  ],
+  "blocks": [
+    { "type": "color", "name": "Couleur de pages", "limit": 12, "settings": [
+      { "type": "text", "id": "name", "label": "Nom", "default": "Vert forêt" },
+      { "type": "color", "id": "hex", "label": "Couleur", "default": "#2f5d42" } ] }
+  ],
+  "presets": [ { "name": "Produit en lots" } ]
+}
+{% endschema %}

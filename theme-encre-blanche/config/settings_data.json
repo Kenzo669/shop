@@ -1,0 +1,11 @@
+{
+  "current": "Default",
+  "presets": {
+    "Default": {
+      "color_hero": "#1f3d2b",
+      "color_bg": "#f4f1ea",
+      "color_ink": "#141414",
+      "color_accent": "#c2365a"
+    }
+  }
+}

@@ -1,0 +1,4 @@
+<a class="card" href="{{ p.url }}">
+  {%- if p.featured_image -%}{{ p.featured_image | image_url: width: 600 | image_tag: loading: 'lazy', alt: p.title }}{%- endif -%}
+  <div><b>{{ p.title }}</b><br>{% if p.price_varies %}Dès {% endif %}{{ p.price_min | money }}</div>
+</a>

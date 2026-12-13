@@ -1,0 +1,39 @@
+[
+  {
+    "name": "theme_info",
+    "theme_name": "Encre Blanche",
+    "theme_version": "1.0.0",
+    "theme_author": "Encre Blanche",
+    "theme_documentation_url": "https://help.shopify.com/manual/online-store/themes",
+    "theme_support_url": "https://help.shopify.com"
+  },
+  {
+    "name": "Couleurs",
+    "settings": [
+      {
+        "type": "color",
+        "id": "color_hero",
+        "label": "Fond foncé (en-tête, haut de page)",
+        "default": "#1f3d2b"
+      },
+      {
+        "type": "color",
+        "id": "color_bg",
+        "label": "Fond clair",
+        "default": "#f4f1ea"
+      },
+      {
+        "type": "color",
+        "id": "color_ink",
+        "label": "Texte",
+        "default": "#141414"
+      },
+      {
+        "type": "color",
+        "id": "color_accent",
+        "label": "Accent",
+        "default": "#c2365a"
+      }
+    ]
+  }
+]

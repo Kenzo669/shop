@@ -1,0 +1,4 @@
+<section class="band"><div class="wrap">
+  <h1>Collections</h1>
+  <div class="grid">{%- for c in collections -%}<a class="card" href="{{ c.url }}">{%- if c.featured_image -%}{{ c.featured_image | image_url: width: 600 | image_tag: loading: 'lazy', alt: c.title }}{%- endif -%}<div><b>{{ c.title }}</b></div></a>{%- endfor -%}</div>
+</div></section>
